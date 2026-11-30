@@ -1,0 +1,17 @@
+.edge {
+  position: relative;
+  inline-size: 100%;
+  block-size: 60px;
+  overflow: hidden;
+  line-height: 0;
+  pointer-events: none;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  max-width: none;
+}

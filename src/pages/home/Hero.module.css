@@ -6,6 +6,8 @@
   background: var(--sky-pic);
   margin-block-start: calc(-1 * var(--nav-height));
   padding-block-start: var(--nav-height);
+  /* cqi = 1% of the hero width = 1% of the picture width (HeroTicker). */
+  container-type: inline-size;
 
   /* Text sits on the saturated picture sky: see --sky-ink-* in tokens. */
   --color-ink-soft: var(--sky-ink-soft);
@@ -26,6 +28,9 @@
   padding-block: var(--space-8) max(calc(var(--space-7) + 60px), 27vw);
   padding-inline: var(--gutter);
   min-width: 0;
+  /* Above the pixel-dissolve canvas at the bottom of the hero. */
+  position: relative;
+  z-index: 1;
 }
 
 @media (min-width: 1024px) {
@@ -37,18 +42,13 @@
   }
 }
 
-/* Below 1024px the tall crop is used (frame height = 177.7vw). Its roof is
-   ~46vw above the bottom and the tree ~41vw: the content box ends 16px above
-   the roof. Phones keep a little more, the text there spans over the house. */
+/* Below 1024px the tall crop is used (frame height = 177.7cqi). The project
+   cards stand on its roof (53.3cqi above the bottom) and are 3 rows of 3rem
+   tall: the text ends 20px above them. That also keeps it above the tree crown
+   (~47cqi). */
 @media (max-width: 1023px) {
   .inner {
-    padding-block-end: calc(46vw + var(--space-4));
-  }
-}
-
-@media (max-width: 699px) {
-  .inner {
-    padding-block-end: 53vw;
+    padding-block-end: calc(53.3cqi + 9rem + 1.25rem);
   }
 }
 
@@ -170,13 +170,20 @@
   border-color: var(--color-ink);
 }
 
-.visual {
-  position: relative;
-  min-width: 0;
-}
-
 .edge {
   position: absolute;
   inset-inline: 0;
   bottom: -1px;
+  /* The lower 60%: room for the scattered band to rise while scrolling
+     (it stays under the text, which is above it in z-order). */
+  block-size: 60%;
+}
+
+/* Marks the hero's bottom for the nav (useSkySentinel). */
+.sentinel {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  block-size: 1px;
+  pointer-events: none;
 }

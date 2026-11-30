@@ -35,6 +35,15 @@
   bottom: -1px;
 }
 
+/* Marks the header's bottom for the nav (useSkySentinel). */
+.sentinel {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  block-size: 1px;
+  pointer-events: none;
+}
+
 .breadcrumb a {
   display: inline-flex;
   gap: var(--space-2);

@@ -66,8 +66,35 @@
   border-color: var(--color-ink-muted);
 }
 
+.selectWrap {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
 .select {
-  padding-inline-end: var(--space-6);
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline-end: 2.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Chevron: 1rem in from the end edge (the left one in RTL), centred. */
+.selectWrap::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: 1rem;
+  top: 50%;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  /* Physical borders on purpose: the chevron points down in both directions. */
+  border-right: 2px solid var(--color-ink-soft);
+  border-bottom: 2px solid var(--color-ink-soft);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
 }
 
 .chips {

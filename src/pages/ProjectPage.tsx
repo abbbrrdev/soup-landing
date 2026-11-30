@@ -10,7 +10,9 @@ import { homeHref, projectHref } from '../routing/routes';
 import { Counter } from '../components/Counter';
 import { InstallCommand } from '../components/InstallCommand';
 import { LinkGroups } from '../components/LinkGroups';
-import { PixelDivider } from '../components/PixelDivider';
+import { PixelEdge } from '../components/PixelEdge';
+import { useSkySentinel } from '../lib/navOverSky';
+import { usePixelAssemble } from '../lib/pixelAssemble';
 import { ProjectImage } from '../components/ProjectImage';
 import { SafeText } from '../components/SafeText';
 import { StatusBadge } from '../components/StatusBadge';
@@ -52,6 +54,11 @@ export function ProjectPage({ site, project }: ProjectPageProps) {
   const prev = index > 0 ? order[index - 1] : undefined;
   const next = index >= 0 ? order[index + 1] : undefined;
 
+  // Blocks that assemble from pixels when scrolled to (see lib/pixelAssemble).
+  const detailsRef = usePixelAssemble<HTMLElement>();
+  const numbersRef = usePixelAssemble<HTMLDListElement>();
+  const installRef = usePixelAssemble<HTMLElement>();
+  const featuresRef = usePixelAssemble<HTMLUListElement>();
   const imageSrc = resolveImageSrc(project.image);
   // Not a local file: never requested (offline rule), offered as a link or shown as text instead.
   const imageLink = project.image && !imageSrc ? safeUrl(project.image) : undefined;
@@ -103,7 +110,7 @@ export function ProjectPage({ site, project }: ProjectPageProps) {
           ) : null}
 
           {hasDetails ? (
-            <aside className={styles.details} aria-labelledby="details-title">
+            <aside ref={detailsRef} className={styles.details} aria-labelledby="details-title">
               <h2 id="details-title" className={styles.sectionTitle}>
                 Details
               </h2>
@@ -190,6 +197,7 @@ export function ProjectPage({ site, project }: ProjectPageProps) {
                     Key numbers
                   </h2>
                   <dl
+                    ref={numbersRef}
                     className={styles.highlights}
                     data-long={sizing.long || undefined}
                     style={
@@ -215,7 +223,11 @@ export function ProjectPage({ site, project }: ProjectPageProps) {
               ) : null}
 
               {project.install ? (
-                <section className={styles.section} aria-labelledby="install-title">
+                <section
+                  ref={installRef}
+                  className={styles.section}
+                  aria-labelledby="install-title"
+                >
                   <h2 id="install-title" className={styles.sectionTitle}>
                     Install
                   </h2>
@@ -228,7 +240,7 @@ export function ProjectPage({ site, project }: ProjectPageProps) {
                   <h2 id="features-title" className={styles.sectionTitle}>
                     What it can do
                   </h2>
-                  <ul className={styles.features}>
+                  <ul ref={featuresRef} className={styles.features}>
                     {project.features.map((f, i) => (
                       <li key={i} className={styles.feature}>
                         <span className={styles.featureNumber} aria-hidden="true">
@@ -285,6 +297,7 @@ interface ProjectHeaderProps {
 }
 
 function ProjectHeader({ project, updated }: ProjectHeaderProps) {
+  const sentinel = useSkySentinel<HTMLSpanElement>();
   const [active, setActive] = useState(false);
   const sticker = statusMeta(project.status)?.sticker;
 
@@ -351,7 +364,8 @@ function ProjectHeader({ project, updated }: ProjectHeaderProps) {
           </p>
         </div>
       </div>
-      <PixelDivider fill="var(--color-bg)" className={styles.edge} immediate />
+      <PixelEdge fill="var(--color-bg)" className={styles.edge} />
+      <span ref={sentinel} className={styles.sentinel} aria-hidden="true" />
     </header>
   );
 }

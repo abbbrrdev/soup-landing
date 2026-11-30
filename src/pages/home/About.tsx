@@ -4,6 +4,7 @@ import { SafeText } from '../../components/SafeText';
 import { LinkGroups } from '../../components/LinkGroups';
 import { Sticker } from '../../components/Sticker';
 import { useIsDark } from '../../lib/useTheme';
+import { usePixelAssemble } from '../../lib/pixelAssemble';
 import styles from './About.module.css';
 
 interface AboutProps {
@@ -14,6 +15,7 @@ export function About({ company }: AboutProps) {
   const mailto = company.contactEmail ? safeUrl(`mailto:${company.contactEmail}`) : undefined;
   const hasAside = Boolean(company.contactEmail) || company.links.length > 0;
   const dark = useIsDark();
+  const assemble = usePixelAssemble<HTMLElement>();
 
   return (
     <section id="about" className={styles.section} aria-labelledby="about-title" tabIndex={-1}>
@@ -56,7 +58,7 @@ export function About({ company }: AboutProps) {
         </div>
 
         {hasAside ? (
-          <aside className={styles.aside} aria-label="Contact and links">
+          <aside ref={assemble} className={styles.aside} aria-label="Contact and links">
             <Sticker name="you-got-this" size={72} className={styles.sticker} />
             {company.contactEmail ? (
               <div className={styles.block}>

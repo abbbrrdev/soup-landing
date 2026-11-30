@@ -1,0 +1,214 @@
+/* Placed over the house roof, in the picture's own coordinates: the hero is an
+   inline-size container (cqi = 1% of its width) and the picture spans its full
+   width, standing on its bottom edge.
+   Wide crop (16:9, height 56.28cqi): roof ridge at 52% → 48% of 56.28 = 27cqi
+   above the bottom; house centre at x ≈ 80%.
+   Tall crop (9:16, height 177.7cqi): roof at 70% → 30% of 177.7 = 53.3cqi. */
+
+.ticker {
+  --card-h: 2.5rem;
+  --pitch: calc(var(--card-h) + 0.5rem);
+
+  position: absolute;
+  z-index: 2;
+  bottom: 27cqi;
+  inline-size: max(280px, 21cqi);
+  left: calc(78cqi - max(280px, 21cqi) / 2);
+  perspective: 1200px;
+  pointer-events: none;
+}
+
+@media (max-width: 1023px) {
+  .ticker {
+    bottom: 53.3cqi;
+    inline-size: 62cqi;
+    /* Centre at 78%, but never past the right gutter. */
+    left: min(78cqi - 31cqi, 100cqi - 62cqi - var(--gutter));
+  }
+}
+
+.stack {
+  position: relative;
+  block-size: calc(3 * var(--pitch));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* A calm tilt: easy to read, still a stack in space. */
+  transform: rotateY(-6deg) rotateX(3deg) rotateZ(-1.5deg);
+  transform-origin: 50% 100%;
+}
+
+.stack[data-count='1'] {
+  block-size: var(--pitch);
+}
+
+.stack[data-count='2'] {
+  block-size: calc(2 * var(--pitch));
+}
+
+/* Rows are counted from the top: slot 0 is the oldest card, slot 2 (the
+   bottom one, at the roof) the newest. Cards step to the right like a ladder. */
+.item {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  inline-size: calc(100% - 18px);
+  pointer-events: auto;
+  transition:
+    transform 700ms var(--ease-standard),
+    opacity 700ms var(--ease-standard);
+}
+
+.item[data-slot='0'] {
+  transform: translate(0, 0);
+}
+
+.item[data-slot='1'] {
+  transform: translate(9px, var(--pitch));
+}
+
+.item[data-slot='2'] {
+  transform: translate(18px, calc(2 * var(--pitch)));
+}
+
+/* Waiting at the roof: just below the bottom row, a bit smaller, invisible. */
+.item[data-slot='3'] {
+  transform: translate(18px, calc(2 * var(--pitch) + 12px)) scale(0.96);
+  opacity: 0;
+}
+
+/* The top card rises less than one card height and fades. */
+.item[data-state='leaving'] {
+  transform: translate(-0.5rem, calc(-0.8 * var(--card-h))) scale(0.98);
+  opacity: 0;
+}
+
+.item[data-state='parked'] {
+  transition: none;
+}
+
+/* Dark glass, one line: ● status · name. */
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  block-size: var(--card-h);
+  padding-inline: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background-color: var(--ticker-fill);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.22),
+    inset -1px -1px 0 rgb(0 0 0 / 0.3),
+    inset 0 0 10px rgb(255 255 255 / 0.05),
+    0 10px 24px -12px rgb(0 0 0 / 0.55);
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+  min-width: 0;
+  /* Day: denser than a plain .55 — over the white clouds the text needs it for AA. */
+  --ticker-fill: rgb(22 40 34 / 0.78);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .card {
+    --ticker-fill: rgb(22 40 34 / 0.92);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .card {
+    --ticker-fill: rgb(10 16 36 / 0.6);
+  }
+}
+
+:root[data-theme='dark'] .card {
+  --ticker-fill: rgb(10 16 36 / 0.6);
+}
+
+.card:hover .name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.card:focus-visible {
+  outline-color: #fff;
+}
+
+.dot {
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background: var(--status-other-dot);
+}
+
+.card[data-status='released'] .dot {
+  background: #4fd88a;
+  /* "Running": the ready ones pulse softly. */
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.card[data-status='beta'] .dot {
+  background: #f2bd4b;
+}
+
+.card[data-status='in_development'] .dot {
+  background: #7fa4f2;
+}
+
+.card[data-status='archived'] .dot {
+  background: #b3ad9f;
+}
+
+.card[data-status='other'] .dot {
+  background: #e8e8e8;
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 4px rgb(79 216 138 / 0.25);
+  }
+}
+
+.status {
+  flex: none;
+  font-size: var(--fs-small);
+  color: rgb(255 255 255 / 0.85);
+  max-inline-size: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--fs-small);
+  font-weight: 650;
+}
+
+.more {
+  position: absolute;
+  inset-block-end: calc(-1 * var(--space-5));
+  inset-inline-start: 1.5rem;
+  pointer-events: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item {
+    transition: none;
+  }
+
+  .card .dot {
+    animation: none !important;
+  }
+}

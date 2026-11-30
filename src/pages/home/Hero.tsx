@@ -1,18 +1,20 @@
 import type { Site } from '../../data/types';
 import { summarizeStatuses } from '../../lib/status';
 import { HeroScene } from '../../components/HeroScene';
-import { PixelDivider } from '../../components/PixelDivider';
-import { ProjectMap } from './ProjectMap';
+import { PixelEdge } from '../../components/PixelEdge';
+import { useSkySentinel } from '../../lib/navOverSky';
+import { HeroTicker } from './HeroTicker';
 import styles from './Hero.module.css';
 
 interface HeroProps {
   site: Site;
 }
 
-/** First screen: who the company is (name + tagline), what it has (summary line + map). */
+/** First screen: who the company is (name + tagline), what it has (summary line + live project cards). */
 export function Hero({ site }: HeroProps) {
   const { company, projects } = site;
   const summary = summarizeStatuses(projects);
+  const sentinel = useSkySentinel<HTMLSpanElement>();
 
   return (
     <section className={styles.hero} aria-labelledby="page-title">
@@ -51,13 +53,14 @@ export function Hero({ site }: HeroProps) {
             </div>
           ) : null}
         </div>
-
-        <div className={styles.visual}>
-          <ProjectMap company={company} projects={projects} />
-        </div>
       </div>
 
-      <PixelDivider fill="var(--color-bg)" className={styles.edge} immediate />
+      {/* Over the house roof, in the picture's coordinates (see HeroTicker.module.css). */}
+      <HeroTicker projects={projects} />
+
+      {/* The landscape dissolves into the page as the hero scrolls away. */}
+      <PixelEdge fill="var(--color-bg)" className={styles.edge} scroll />
+      <span ref={sentinel} className={styles.sentinel} aria-hidden="true" />
     </section>
   );
 }

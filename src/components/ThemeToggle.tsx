@@ -8,7 +8,7 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      className={styles.toggle}
+      className={`${styles.toggle} glass`}
       onClick={toggle}
       aria-label={label}
       title={label}

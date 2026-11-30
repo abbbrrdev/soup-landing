@@ -5,6 +5,7 @@ import { isKnownStatus, statusMeaning, statusMeta } from '../lib/status';
 import { SafeText } from './SafeText';
 import { StatusBadge } from './StatusBadge';
 import { Sticker } from './Sticker';
+import { usePixelAssemble } from '../lib/pixelAssemble';
 import styles from './ProjectCard.module.css';
 
 interface ProjectCardProps {
@@ -24,9 +25,11 @@ export function ProjectCard({ project, wide = false, parent, subprojects }: Proj
   const [active, setActive] = useState(false);
   const sticker = statusMeta(project.status)?.sticker;
   const titleId = `${projectAnchorId(project.id)}-title`;
+  const assemble = usePixelAssemble<HTMLElement>();
 
   return (
     <article
+      ref={assemble}
       id={projectAnchorId(project.id)}
       tabIndex={-1}
       className={styles.card}

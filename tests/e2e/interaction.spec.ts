@@ -34,7 +34,11 @@ test.describe('search and filters', () => {
     await expect(page.locator('#status-released')).toHaveCount(0);
   });
 
-  test('a map link to a filtered-out card clears the filters and lands on it', async ({ page }) => {
+  test('a hero card link to a filtered-out card clears the filters and lands on it', async ({
+    page,
+  }) => {
+    // Reduced motion: the hero cards stand still (no cycling), so the first three are fixed.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(`${baseUrl(real)}/`, { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: /^In development/ }).click();
     await expect(page.locator('#p-soup-cli')).toHaveCount(0);
@@ -86,5 +90,40 @@ test.describe('keyboard', () => {
     await page.getByRole('link', { name: 'Soup CLI' }).first().click();
     await expect(page.locator('h1#page-title')).toContainText('Soup CLI');
     await expect(page.getByRole('link', { name: 'Layer streaming' }).first()).toBeVisible();
+  });
+});
+
+test.describe('cards assembling from pixels', () => {
+  test('no mask without user input; a card below the fold gets one after a wheel and loses it in view', async ({
+    page,
+  }) => {
+    const maskOf = (el: Element) => {
+      const style = getComputedStyle(el);
+      return style.maskImage || style.getPropertyValue('-webkit-mask-image') || 'none';
+    };
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${baseUrl(synthetic)}/`, { waitUntil: 'networkidle' });
+    const cards = page.locator('#projects article');
+    const last = cards.last();
+
+    // Nothing is masked by default: full-page screenshots and checks see everything.
+    const masks = await cards.evaluateAll((els) =>
+      els.map((el) => getComputedStyle(el).maskImage || 'none'),
+    );
+    expect(masks.every((m) => m === 'none')).toBe(true);
+
+    // The first real scroll arms the effect for cards still below the viewport.
+    await page.mouse.move(700, 450);
+    await page.mouse.wheel(0, 200);
+    await expect.poll(() => last.evaluate(maskOf)).toContain('dissolve-');
+
+    // Scroll to it with the wheel: once it is fully in view the mask is gone.
+    for (let i = 0; i < 80; i += 1) {
+      const box = await last.boundingBox();
+      if (box && box.y > 60 && box.y + box.height < 860) break;
+      await page.mouse.wheel(0, 400);
+      await page.waitForTimeout(60);
+    }
+    await expect.poll(() => last.evaluate(maskOf)).toBe('none');
   });
 });

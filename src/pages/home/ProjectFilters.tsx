@@ -85,19 +85,24 @@ export function ProjectFilters({
           <label htmlFor={categoryId} className={styles.label}>
             Category
           </label>
-          <select
-            id={categoryId}
-            className={styles.select}
-            value={filters.category}
-            onChange={(e) => onChange({ ...filters, category: e.target.value })}
-          >
-            <option value="">All categories</option>
-            {categories.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+          {/* Own chevron (the wrapper's ::after); a long category is cut with an
+              ellipsis in the closed select, the options show it in full. */}
+          <span className={styles.selectWrap}>
+            <select
+              id={categoryId}
+              className={styles.select}
+              value={filters.category}
+              title={filters.category || 'All categories'}
+              onChange={(e) => onChange({ ...filters, category: e.target.value })}
+            >
+              <option value="">All categories</option>
+              {categories.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </span>
         </div>
       ) : null}
 

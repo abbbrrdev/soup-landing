@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { normalizeProject } from '../data/normalize';
 import type { Project } from '../data/types';
 import { groupProjects } from './groupProjects';
-import { mapEntries, ringPositions } from './projectMap';
 import { presentStatuses, summarizeStatuses } from './status';
 
 function project(id: string, status: string, extra: Record<string, unknown> = {}): Project {
@@ -52,43 +51,5 @@ describe('groupProjects', () => {
     ]);
     expect(groups.map((g) => g.key)).toEqual(['beta', 'other']);
     expect(groups[0]?.projects.map((p) => p.id)).toEqual(['mid', 'alpha', 'zeta']);
-  });
-});
-
-describe('mapEntries', () => {
-  it('places a child right after its parent and links it to the parent', () => {
-    const entries = mapEntries([
-      project('child', 'beta', { parent: 'root' }),
-      project('root', 'released'),
-      project('other', 'beta'),
-    ]);
-    expect(entries.map((e) => [e.project.id, e.parentId])).toEqual([
-      ['root', undefined],
-      ['child', 'root'],
-      ['other', undefined],
-    ]);
-  });
-
-  it('links dangling parents and cycles to the company without looping', () => {
-    const entries = mapEntries([
-      project('orphan', 'beta', { parent: 'missing' }),
-      project('a', 'beta', { parent: 'b' }),
-      project('b', 'beta', { parent: 'a' }),
-    ]);
-    expect(entries).toHaveLength(3);
-    expect(entries.every((e) => e.parentId === undefined)).toBe(true);
-  });
-});
-
-describe('ringPositions', () => {
-  it('keeps every point inside the box', () => {
-    for (let n = 1; n <= 8; n += 1) {
-      for (const { x, y } of ringPositions(n)) {
-        expect(x).toBeGreaterThanOrEqual(0);
-        expect(x).toBeLessThanOrEqual(100);
-        expect(y).toBeGreaterThanOrEqual(0);
-        expect(y).toBeLessThanOrEqual(100);
-      }
-    }
   });
 });

@@ -131,3 +131,49 @@ ol {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- liquid glass (nav pills, theme button, hero cards) ----------
+   Same technique as glass3d.dev, written by hand: a blurred, saturated
+   backdrop, a thin translucent fill, a bevel from inset highlights/shadows,
+   a soft outer shadow and a faint noise grain. Used on a handful of
+   elements only: backdrop-filter is expensive. */
+
+.glass {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--glass-fill);
+  backdrop-filter: blur(14px) saturate(160%) brightness(1.05);
+  -webkit-backdrop-filter: blur(14px) saturate(160%) brightness(1.05);
+  box-shadow:
+    inset 1px 1px 0 var(--glass-highlight),
+    inset -1px -1px 0 var(--glass-edge),
+    inset 0 0 12px var(--glass-inner),
+    var(--glass-shadow);
+}
+
+/* Grain: a tiny SVG noise, barely visible. */
+.glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='96' height='96' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* No backdrop blur (older browsers): a solid fill keeps the text readable. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background-color: var(--glass-solid);
+  }
+}
+
+/* Cards assembling from pixels (src/lib/pixelAssemble.ts sets the mask image). */
+[data-assemble] {
+  mask-size: 64px 64px;
+  mask-repeat: repeat;
+  -webkit-mask-size: 64px 64px;
+  -webkit-mask-repeat: repeat;
+}

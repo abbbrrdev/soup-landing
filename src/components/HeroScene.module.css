@@ -73,7 +73,9 @@
   inline-size: 100%;
   block-size: 100%;
   max-width: none;
-  image-rendering: pixelated;
+  /* Smooth scaling: the tree and boy patches (HeroLife) are scaled the same way,
+     so they line up with the picture. */
+  image-rendering: auto;
   /* Soften the picture's top edge into the flat sky colour: no visible seam. */
   mask-image: linear-gradient(to bottom, transparent, #000 8%);
 }

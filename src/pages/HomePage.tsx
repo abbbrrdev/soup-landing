@@ -1,5 +1,5 @@
 import type { Site } from '../data/types';
-import { PixelDivider } from '../components/PixelDivider';
+import { PixelEdge } from '../components/PixelEdge';
 import { Hero } from './home/Hero';
 import { ProjectsSection } from './home/ProjectsSection';
 import { About } from './home/About';
@@ -16,7 +16,7 @@ export function HomePage({ site }: HomePageProps) {
     <main id="main" tabIndex={-1}>
       <Hero site={site} />
       <ProjectsSection projects={projects} />
-      <PixelDivider fill="var(--sky-pic)" />
+      <PixelEdge fill="var(--sky-pic)" />
       <About company={company} />
     </main>
   );

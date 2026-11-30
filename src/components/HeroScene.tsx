@@ -54,8 +54,8 @@ const FRAMES: Record<Theme, Record<Crop, FrameSpec>> = {
       height: 941,
       clouds: [
         { file: 'day-16x9-cloud0', x: 83.7, y: 32.6, w: 13.9 },
-        { file: 'day-16x9-cloud1', x: 65.6, y: 45.6, w: 27.3 },
-        { file: 'day-16x9-cloud2', x: 1.4, y: 47.3, w: 15.7 },
+        { file: 'day-16x9-cloud1', x: 65.6, y: 28.6, w: 27.3 },
+        { file: 'day-16x9-cloud2', x: 1.4, y: 32.8, w: 15.7 },
       ],
       chimney: { x: 91.8, y: 53.5 },
     },
@@ -65,7 +65,7 @@ const FRAMES: Record<Theme, Record<Crop, FrameSpec>> = {
       clouds: [
         { file: 'day-9x16-cloud0', x: 70.8, y: 12.1, w: 24.8 },
         { file: 'day-9x16-cloud1', x: 4.3, y: 34.6, w: 26.1 },
-        { file: 'day-9x16-cloud2', x: 52.0, y: 53.5, w: 43.5 },
+        { file: 'day-9x16-cloud2', x: 52, y: 53.5, w: 43.5 },
       ],
       chimney: { x: 89.0, y: 72.8 },
     },
@@ -76,8 +76,8 @@ const FRAMES: Record<Theme, Record<Crop, FrameSpec>> = {
       height: 941,
       clouds: [
         { file: 'night-16x9-cloud1', x: 84.6, y: 33.2, w: 12.7 },
-        { file: 'night-16x9-cloud2', x: 66.1, y: 45.9, w: 23.4 },
-        { file: 'night-16x9-cloud3', x: 1.7, y: 48.6, w: 14.2 },
+        { file: 'night-16x9-cloud2', x: 66.1, y: 29.8, w: 23.4 },
+        { file: 'night-16x9-cloud3', x: 1.7, y: 34.6, w: 14.2 },
       ],
       chimney: { x: 91.8, y: 53.5 },
       window: { x: 76.9, y: 64.3, w: 11.3, h: 10 },
@@ -175,9 +175,11 @@ interface FrameProps {
   /** Mount the animated characters (current crop, after idle). */
   life: boolean;
   running: boolean;
+  /** Reduced motion: no animation patches over the picture. */
+  still: boolean;
 }
 
-function Frame({ theme, crop, life, running }: FrameProps) {
+function Frame({ theme, crop, life, running, still }: FrameProps) {
   const spec = FRAMES[theme][crop];
   const ratio: Vars = { '--ratio': `${spec.width} / ${spec.height}` };
 
@@ -258,8 +260,6 @@ function Frame({ theme, crop, life, running }: FrameProps) {
         ))}
       </span>
 
-      {life ? <GroundLife theme={theme} crop={crop} running={running} /> : null}
-
       {theme === 'night'
         ? FIREFLIES.map((f, i) => (
             <span
@@ -274,6 +274,8 @@ function Frame({ theme, crop, life, running }: FrameProps) {
             />
           ))
         : null}
+
+      {life ? <GroundLife theme={theme} crop={crop} running={running} still={still} /> : null}
     </div>
   );
 }
@@ -341,8 +343,20 @@ export function HeroScene() {
           data-theme-scene={layer.theme}
           data-entering={layer.entering || undefined}
         >
-          <Frame theme={layer.theme} crop="wide" life={ready && !tall} running={running} />
-          <Frame theme={layer.theme} crop="tall" life={ready && tall} running={running} />
+          <Frame
+            theme={layer.theme}
+            crop="wide"
+            life={ready && !tall}
+            running={running}
+            still={reduced}
+          />
+          <Frame
+            theme={layer.theme}
+            crop="tall"
+            life={ready && tall}
+            running={running}
+            still={reduced}
+          />
           {ready ? <SkyLife theme={layer.theme} running={running} /> : null}
         </div>
       ))}

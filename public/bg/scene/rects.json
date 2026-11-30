@@ -1,0 +1,146 @@
+{
+ "day-16x9": {
+  "tree": {
+   "left": 0.0,
+   "top": 51.01,
+   "width": 19.677,
+   "height": 25.93,
+   "frame_px": [
+    329,
+    244
+   ],
+   "frames": 8,
+   "kb": 99,
+   "gutter_px": 8,
+   "sheet_px": [
+    2688,
+    244
+   ]
+  },
+  "boy": {
+   "left": 10.048,
+   "top": 80.871,
+   "width": 4.785,
+   "height": 12.859,
+   "frame_px": [
+    80,
+    121
+   ],
+   "frames": 6,
+   "kb": 22,
+   "gutter_px": 8,
+   "sheet_px": [
+    520,
+    121
+   ]
+  }
+ },
+ "night-16x9": {
+  "tree": {
+   "left": 0.0,
+   "top": 51.01,
+   "width": 19.677,
+   "height": 25.93,
+   "frame_px": [
+    329,
+    244
+   ],
+   "frames": 8,
+   "kb": 61,
+   "gutter_px": 8,
+   "sheet_px": [
+    2688,
+    244
+   ]
+  },
+  "boy": {
+   "left": 10.108,
+   "top": 80.871,
+   "width": 5.263,
+   "height": 12.859,
+   "frame_px": [
+    88,
+    121
+   ],
+   "frames": 6,
+   "kb": 21,
+   "gutter_px": 8,
+   "sheet_px": [
+    568,
+    121
+   ]
+  }
+ },
+ "day-9x16": {
+  "tree": {
+   "left": 0.0,
+   "top": 73.565,
+   "width": 25.93,
+   "height": 9.51,
+   "frame_px": [
+    244,
+    159
+   ],
+   "frames": 8,
+   "kb": 54,
+   "gutter_px": 8,
+   "sheet_px": [
+    2008,
+    159
+   ]
+  },
+  "boy": {
+   "left": 13.709,
+   "top": 85.287,
+   "width": 6.057,
+   "height": 5.144,
+   "frame_px": [
+    57,
+    86
+   ],
+   "frames": 6,
+   "kb": 14,
+   "gutter_px": 8,
+   "sheet_px": [
+    382,
+    86
+   ]
+  }
+ },
+ "night-9x16": {
+  "tree": {
+   "left": 0.0,
+   "top": 73.565,
+   "width": 25.93,
+   "height": 9.51,
+   "frame_px": [
+    244,
+    159
+   ],
+   "frames": 8,
+   "kb": 33,
+   "gutter_px": 8,
+   "sheet_px": [
+    2008,
+    159
+   ]
+  },
+  "boy": {
+   "left": 13.603,
+   "top": 85.287,
+   "width": 6.908,
+   "height": 5.144,
+   "frame_px": [
+    65,
+    86
+   ],
+   "frames": 6,
+   "kb": 13,
+   "gutter_px": 8,
+   "sheet_px": [
+    430,
+    86
+   ]
+  }
+ }
+}
