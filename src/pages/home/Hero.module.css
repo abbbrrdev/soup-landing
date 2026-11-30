@@ -1,0 +1,182 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  /* The picture is drawn by HeroScene; this is only the colour before it loads. */
+  background: var(--sky-pic);
+  margin-block-start: calc(-1 * var(--nav-height));
+  padding-block-start: var(--nav-height);
+
+  /* Text sits on the saturated picture sky: see --sky-ink-* in tokens. */
+  --color-ink-soft: var(--sky-ink-soft);
+  --color-ink-muted: var(--sky-ink-muted);
+  --color-accent: var(--sky-accent);
+}
+
+/* ---------- layout ---------- */
+
+.inner {
+  display: grid;
+  gap: var(--space-7);
+  align-items: center;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  /* The bottom padding keeps the text above the landscape: the house starts at
+     ~53% of the wide picture (frame height = 56.3vw), so its lower 48% ≈ 27vw. */
+  padding-block: var(--space-8) max(calc(var(--space-7) + 60px), 27vw);
+  padding-inline: var(--gutter);
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .inner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--space-6);
+    min-block-size: min(46rem, calc(100svh - var(--nav-height) - 3.75rem));
+    padding-block: var(--space-7) max(calc(var(--space-6) + 60px), 27vw);
+  }
+}
+
+/* Below 1024px the tall crop is used (frame height = 177.7vw). Its roof is
+   ~46vw above the bottom and the tree ~41vw: the content box ends 16px above
+   the roof. Phones keep a little more, the text there spans over the house. */
+@media (max-width: 1023px) {
+  .inner {
+    padding-block-end: calc(46vw + var(--space-4));
+  }
+}
+
+@media (max-width: 699px) {
+  .inner {
+    padding-block-end: 53vw;
+  }
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--fs-h1);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.name {
+  color: var(--color-ink);
+}
+
+/* Two-tone headline: the tagline is the grey continuation of the name. */
+.tagline {
+  color: var(--color-ink-muted);
+  font-size: clamp(1.5rem, 1.15rem + 1.5vw, 2.375rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  color: var(--color-ink-soft);
+  min-width: 0;
+}
+
+.summary li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.summary li[data-key='total'] {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.dot {
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border-radius: 2px;
+  background: var(--status-other-dot);
+}
+
+.summary li[data-key='released'] .dot {
+  background: var(--status-released-dot);
+}
+.summary li[data-key='beta'] .dot {
+  background: var(--status-beta-dot);
+}
+.summary li[data-key='in_development'] .dot {
+  background: var(--status-in_development-dot);
+}
+.summary li[data-key='archived'] .dot {
+  background: var(--status-archived-dot);
+}
+.summary li[data-key='other'] .dot {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--status-other-dot);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+  padding-inline: var(--space-5);
+  border-radius: var(--radius-pill);
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    transform var(--motion-fast) var(--ease-standard),
+    background-color var(--motion-fast) var(--ease-standard);
+}
+
+.primary {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+
+.primary:hover {
+  transform: translateY(-1px);
+}
+
+.secondary {
+  border: 1px solid var(--color-border-strong);
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+}
+
+.secondary:hover {
+  border-color: var(--color-ink);
+}
+
+.visual {
+  position: relative;
+  min-width: 0;
+}
+
+.edge {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+}

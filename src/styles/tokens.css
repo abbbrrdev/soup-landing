@@ -1,0 +1,172 @@
+/* Design tokens — "Soft": warm off-white paper, calm grotesque, mono labels,
+   a soft day sky (light) / warm night sky (dark). Components only ever use
+   these variables, so the dark theme is a pure token swap. */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --color-bg: #f7f4ee;
+  --color-surface: #fffdf9;
+  --color-surface-sunken: #f0ebe1;
+
+  /* Ink. --color-ink-muted is the grey half of two-tone headings (large text, ≥ 3:1). */
+  --color-ink: #1d1b17;
+  --color-ink-soft: #5b564c;
+  --color-ink-muted: #736c60;
+
+  --color-border: #e6dfd2;
+  --color-border-strong: #cdc3b0;
+
+  --color-accent: #b4491f;
+  --color-focus: #1d1b17;
+
+  /* Picture sky: hero, project header and About share the top colour of the
+     hero picture, fading down to a pale blue. On it, text uses the --sky-ink-*
+     tokens (AA: soft ≥ 4.5:1, muted ≥ 3:1 for large text, accent ≥ 4.5:1). */
+  --sky-pic: #77b6f6;
+  --sky-pic-low: #cfe4fa;
+  --sky-ink-soft: #22304a;
+  --sky-ink-muted: #2c4a72;
+  --sky-accent: #74290a;
+
+  /* Paper sky (footer, featured card wash) */
+  --sky-top: #c9ddef;
+  --sky-low: #f3f1ea;
+
+  /* Status: text/background for badges, --dot for the map and legend */
+  --status-released-fg: #1d5e3b;
+  --status-released-bg: #def0e1;
+  --status-released-dot: #2f9a5c;
+  --status-beta-fg: #7d5200;
+  --status-beta-bg: #f9edcf;
+  --status-beta-dot: #d99a16;
+  --status-in_development-fg: #2a4783;
+  --status-in_development-bg: #e2e9f7;
+  --status-in_development-dot: #4a74d1;
+  --status-archived-fg: #5b564c;
+  --status-archived-bg: #ece7dc;
+  --status-archived-dot: #9a9384;
+  --status-other-fg: #1d1b17;
+  --status-other-bg: transparent;
+  --status-other-dot: #1d1b17;
+
+  --font-sans:
+    'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial,
+    sans-serif;
+  --font-mono:
+    'Space Mono', ui-monospace, 'SFMono-Regular', 'Menlo', 'Consolas', 'Noto Sans Mono', monospace;
+
+  /* Type scale */
+  --fs-label: 0.75rem;
+  --fs-small: 0.875rem;
+  --fs-body: 1rem;
+  --fs-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --fs-h3: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --fs-h2: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+  --fs-h1: clamp(2.25rem, 1.5rem + 3.6vw, 4.25rem);
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 7rem;
+
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  --content-max: 74rem;
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+  /* Real height is measured at runtime (SiteNav); this is the first-paint fallback. */
+  --nav-height: 3.5rem;
+
+  --shadow-card: 0 1px 0 rgb(29 27 23 / 0.04), 0 8px 24px -12px rgb(29 27 23 / 0.12);
+
+  --motion-fast: 120ms;
+  --motion-base: 240ms;
+  --motion-slow: 600ms;
+  --ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Night sky. Kept in one place and applied both for the system preference
+   (unless the visitor picked light) and for an explicit dark choice. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --color-bg: #17150f;
+    --color-surface: #211e17;
+    --color-surface-sunken: #1c1a14;
+    --color-ink: #f3eee3;
+    --color-ink-soft: #bbb39f;
+    --color-ink-muted: #918a77;
+    --color-border: #332f25;
+    --color-border-strong: #4a4434;
+    --color-accent: #e58357;
+    --color-focus: #f3eee3;
+    --sky-top: #141b2c;
+    --sky-low: #19170f;
+    --sky-pic: #06103a;
+    --sky-pic-low: #0c1a4e;
+    --sky-ink-soft: #c6cde4;
+    --sky-ink-muted: #a3aed3;
+    --sky-accent: #e58357;
+    --status-released-fg: #93d9ae;
+    --status-released-bg: #1f3427;
+    --status-released-dot: #5cc285;
+    --status-beta-fg: #f0c674;
+    --status-beta-bg: #392e14;
+    --status-beta-dot: #e6ad3a;
+    --status-in_development-fg: #a9c1f0;
+    --status-in_development-bg: #212b42;
+    --status-in_development-dot: #7499e6;
+    --status-archived-fg: #bbb39f;
+    --status-archived-bg: #2b281f;
+    --status-archived-dot: #8f8875;
+    --status-other-fg: #f3eee3;
+    --status-other-dot: #f3eee3;
+    --shadow-card: 0 1px 0 rgb(0 0 0 / 0.2), 0 8px 24px -12px rgb(0 0 0 / 0.5);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #17150f;
+  --color-surface: #211e17;
+  --color-surface-sunken: #1c1a14;
+  --color-ink: #f3eee3;
+  --color-ink-soft: #bbb39f;
+  --color-ink-muted: #918a77;
+  --color-border: #332f25;
+  --color-border-strong: #4a4434;
+  --color-accent: #e58357;
+  --color-focus: #f3eee3;
+  --sky-top: #141b2c;
+  --sky-low: #19170f;
+  --sky-pic: #06103a;
+  --sky-pic-low: #0c1a4e;
+  --sky-ink-soft: #c6cde4;
+  --sky-ink-muted: #a3aed3;
+  --sky-accent: #e58357;
+  --status-released-fg: #93d9ae;
+  --status-released-bg: #1f3427;
+  --status-released-dot: #5cc285;
+  --status-beta-fg: #f0c674;
+  --status-beta-bg: #392e14;
+  --status-beta-dot: #e6ad3a;
+  --status-in_development-fg: #a9c1f0;
+  --status-in_development-bg: #212b42;
+  --status-in_development-dot: #7499e6;
+  --status-archived-fg: #bbb39f;
+  --status-archived-bg: #2b281f;
+  --status-archived-dot: #8f8875;
+  --status-other-fg: #f3eee3;
+  --status-other-dot: #f3eee3;
+  --shadow-card: 0 1px 0 rgb(0 0 0 / 0.2), 0 8px 24px -12px rgb(0 0 0 / 0.5);
+}

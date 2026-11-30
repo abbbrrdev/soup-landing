@@ -1,0 +1,43 @@
+.footer {
+  background: var(--sky-low);
+  border-block-start: 1px dashed var(--color-border-strong);
+}
+
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-block: var(--space-6);
+  padding-inline: var(--gutter);
+  min-width: 0;
+}
+
+.name {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  min-width: 0;
+}
+
+.links {
+  flex: 1 1 auto;
+}
+
+.top {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-ink-soft);
+}
+
+.top:hover {
+  color: var(--color-ink);
+}

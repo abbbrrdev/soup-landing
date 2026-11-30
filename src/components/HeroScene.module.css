@@ -1,0 +1,270 @@
+/* The scene fills the hero. Each crop (frame) keeps the picture's aspect ratio,
+   spans the full width and stands on the bottom edge; whatever sky the picture
+   does not cover above it is the layer's flat colour, sampled from the
+   picture's top row. All overlays are positioned in % of the frame. */
+
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  /* Top-row colour of each picture, so the sky above the frame continues it. */
+  background: #75b4f4;
+}
+
+.layer[data-theme-scene='night'] {
+  background: #07133e;
+}
+
+@media (max-width: 1023px) {
+  .layer {
+    background: #79b9fa;
+  }
+
+  .layer[data-theme-scene='night'] {
+    background: #040b33;
+  }
+}
+
+.layer[data-entering] {
+  animation: fade-in 400ms ease-out both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.frame {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  aspect-ratio: var(--ratio);
+  overflow: clip;
+  /* cqi in HeroLife (leaf fall) = 1% of the frame width. */
+  container-type: inline-size;
+}
+
+.frame[data-crop='tall'] {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .frame[data-crop='wide'] {
+    display: none;
+  }
+
+  .frame[data-crop='tall'] {
+    display: block;
+  }
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  max-width: none;
+  image-rendering: pixelated;
+  /* Soften the picture's top edge into the flat sky colour: no visible seam. */
+  mask-image: linear-gradient(to bottom, transparent, #000 8%);
+}
+
+/* ---------- clouds ---------- */
+
+.cloudTrack {
+  position: absolute;
+  inset-inline: 0;
+  block-size: 0;
+  animation: drift linear infinite;
+  will-change: transform;
+}
+
+.cloud {
+  position: absolute;
+  top: 0;
+  display: block;
+  block-size: auto;
+  max-width: none;
+  image-rendering: pixelated;
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
+    transform: translateX(var(--to));
+  }
+}
+
+/* ---------- chimney smoke ---------- */
+
+.smoke {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+}
+
+.puff {
+  position: absolute;
+  left: -3px;
+  top: -6px;
+  inline-size: 6px;
+  block-size: 6px;
+  background: #e9eef3;
+  opacity: 0;
+  animation: puff 3.5s steps(10) infinite;
+}
+
+.layer[data-theme-scene='night'] .puff {
+  background: #9aa6c8;
+}
+
+@keyframes puff {
+  0% {
+    transform: translate(0, 0) scale(0.7);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(18px, -46px) scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* ---------- night ---------- */
+
+.star {
+  position: absolute;
+  inline-size: 2px;
+  block-size: 2px;
+  background: #f6efd9;
+  animation: twinkle 4s steps(4) infinite;
+}
+
+.star[data-big] {
+  inline-size: 3px;
+  block-size: 3px;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+.glow {
+  position: absolute;
+  background: radial-gradient(closest-side, rgb(255 196 110 / 0.55), rgb(255 170 80 / 0));
+  mix-blend-mode: screen;
+  animation: breathe 4s ease-in-out infinite;
+}
+
+.lamp {
+  position: absolute;
+  inline-size: 3%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(closest-side, rgb(255 205 120 / 0.6), rgb(255 180 90 / 0));
+  mix-blend-mode: screen;
+  animation: breathe 4s ease-in-out infinite;
+  animation-delay: -2s;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.led {
+  position: absolute;
+  inline-size: 3px;
+  block-size: 3px;
+  background: #5cf08f;
+  box-shadow: 0 0 4px #5cf08f;
+  animation: blink 2.1s steps(1) infinite;
+}
+
+.led[data-tone='blue'] {
+  background: #6fd3ff;
+  box-shadow: 0 0 4px #6fd3ff;
+  animation-duration: 1.4s;
+}
+
+@keyframes blink {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  61%,
+  100% {
+    opacity: 0.25;
+  }
+}
+
+.firefly {
+  position: absolute;
+  inline-size: 3px;
+  block-size: 3px;
+  background: #d8f56a;
+  box-shadow: 0 0 6px #d8f56a;
+  opacity: 0;
+  animation: firefly 9s ease-in-out infinite;
+}
+
+@keyframes firefly {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(14px, -10px);
+    opacity: 0.4;
+  }
+  75% {
+    transform: translate(-6px, -18px);
+    opacity: 0.9;
+  }
+}
+
+/* ---------- motion control ---------- */
+
+.scene[data-paused] * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene * {
+    animation: none !important;
+  }
+
+  /* Particles only make sense in motion; the static picture stays. */
+  .puff,
+  .firefly {
+    display: none;
+  }
+}

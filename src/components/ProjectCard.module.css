@@ -1,0 +1,223 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform var(--motion-base) var(--ease-standard),
+    border-color var(--motion-base) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-border-strong);
+  }
+}
+
+.card:focus-within {
+  border-color: var(--color-border-strong);
+}
+
+/* Featured: wider (see the grid in ProjectsSection) with a soft sky wash on top. */
+.card[data-featured] {
+  border-color: var(--color-border-strong);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--sky-top) 45%, transparent), transparent 10rem),
+    var(--color-surface);
+}
+
+.body,
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.side {
+  flex: 1 1 auto;
+}
+
+/* Wide card: text on the left, facts and the link on the right. */
+@media (min-width: 900px) {
+  .card[data-wide] {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    column-gap: var(--space-7);
+    row-gap: var(--space-3);
+  }
+
+  .card[data-wide] .top {
+    grid-column: 1 / -1;
+  }
+
+  .card[data-wide] .body {
+    max-width: 44rem;
+  }
+
+  .card[data-wide] .facts {
+    margin-block-start: 0;
+    padding-block-start: 0;
+    padding-inline-start: var(--space-5);
+    border-block-start: 0;
+    border-inline-start: 1px dashed var(--color-border-strong);
+  }
+
+  .card[data-wide] .cta {
+    margin-inline-start: var(--space-5);
+  }
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-block-start: var(--space-1);
+}
+
+.featured,
+.category {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+  min-width: 0;
+}
+
+.featured {
+  color: var(--color-accent);
+}
+
+.sticker {
+  /* Pulled up into the padding only: it never reaches down into the name. */
+  margin-block: calc(-1 * var(--space-3)) calc(-1 * var(--space-2));
+  margin-inline-end: calc(-1 * var(--space-2));
+  transform: rotate(4deg);
+}
+
+.name {
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  min-width: 0;
+}
+
+.tagline {
+  font-size: var(--fs-lead);
+  line-height: 1.4;
+  color: var(--color-ink);
+  min-width: 0;
+}
+
+.summary {
+  color: var(--color-ink-soft);
+  min-width: 0;
+}
+
+.facts {
+  display: grid;
+  gap: var(--space-3);
+  margin-block-start: var(--space-1);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px dashed var(--color-border-strong);
+  font-size: var(--fs-small);
+  min-width: 0;
+}
+
+.fact {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.fact dt {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+.fact dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.fact a {
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 3px;
+}
+
+.fact a:hover {
+  text-decoration-color: currentColor;
+}
+
+.meaning {
+  font-weight: 600;
+}
+
+.note {
+  color: var(--color-ink-soft);
+}
+
+.inlineList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+
+.cta {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: auto;
+  padding-block: var(--space-2);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color var(--motion-fast) var(--ease-standard),
+    color var(--motion-fast) var(--ease-standard);
+}
+
+.cta:hover {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+
+.arrow {
+  transition: transform var(--motion-fast) var(--ease-standard);
+}
+
+.cta:hover .arrow {
+  transform: translateX(3px);
+}
+
+@media (max-width: 479px) {
+  .card {
+    padding: var(--space-4);
+  }
+}

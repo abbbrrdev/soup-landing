@@ -1,0 +1,18 @@
+# dependencies and build output
+node_modules
+dist
+dist-stress
+dist.zip
+*.tsbuildinfo
+*.local
+
+# test artefacts
+playwright-report
+test-results
+.e2e-sites
+site.synthetic40.json
+
+# private notes, prompts and the kit's brief (not part of the submission)
+_private
+
+.DS_Store

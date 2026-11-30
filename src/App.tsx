@@ -1,0 +1,91 @@
+import { useEffect, useRef, useState } from 'react';
+import { loadSite, type LoadResult } from './data/loadSite';
+import { findProjectById } from './data/normalize';
+import { useHashRoute } from './routing/useHashRoute';
+import { HomePage } from './pages/HomePage';
+import { ProjectPage } from './pages/ProjectPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { LoadErrorPage } from './pages/LoadErrorPage';
+import { LoadingScreen } from './pages/LoadingScreen';
+import { SiteNav } from './components/SiteNav';
+import { SiteFooter } from './components/SiteFooter';
+import { SkipLink } from './components/SkipLink';
+
+export function App() {
+  const [result, setResult] = useState<LoadResult | undefined>(undefined);
+  const route = useHashRoute();
+
+  useEffect(() => {
+    let cancelled = false;
+    loadSite().then((r) => {
+      if (!cancelled) setResult(r);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const firstNavigation = useRef(true);
+  const loaded = result !== undefined;
+
+  // Route changes: a home anchor (#projects, #p-<id>) scrolls to that element;
+  // any other route starts at the top with focus on its heading for screen readers.
+  useEffect(() => {
+    if (!loaded) return;
+    const isFirst = firstNavigation.current;
+    firstNavigation.current = false;
+
+    if (route.name === 'home' && route.anchor) {
+      const target = document.getElementById(route.anchor);
+      if (target) {
+        const smooth = !isFirst && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+        if (!isFirst) target.focus({ preventScroll: true });
+      }
+      return;
+    }
+    window.scrollTo(0, 0);
+    if (!isFirst) document.getElementById('page-title')?.focus();
+  }, [route, loaded]);
+
+  useEffect(() => {
+    if (!result?.ok) return;
+    const company = result.site.company.name;
+    if (route.name === 'project') {
+      const project = findProjectById(result.site.projects, route.id);
+      document.title = project ? `${project.name} · ${company}` : `Not found · ${company}`;
+    } else if (route.name === 'not-found') {
+      document.title = `Not found · ${company}`;
+    } else {
+      document.title = company;
+    }
+  }, [route, result]);
+
+  if (!result) return <LoadingScreen />;
+  if (!result.ok) return <LoadErrorPage reason={result.reason} />;
+
+  const { site } = result;
+
+  let page;
+  if (route.name === 'home') {
+    page = <HomePage site={site} />;
+  } else if (route.name === 'project') {
+    const project = findProjectById(site.projects, route.id);
+    page = project ? (
+      <ProjectPage key={project.id} site={site} project={project} />
+    ) : (
+      <NotFoundPage company={site.company} />
+    );
+  } else {
+    page = <NotFoundPage company={site.company} />;
+  }
+
+  return (
+    <>
+      <SkipLink />
+      <SiteNav company={site.company} />
+      {page}
+      <SiteFooter company={site.company} />
+    </>
+  );
+}

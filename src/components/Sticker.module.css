@@ -1,0 +1,22 @@
+.sticker {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.still,
+.video {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  transition: opacity var(--motion-fast) linear;
+}
+
+.still[data-hidden],
+.video[data-hidden] {
+  opacity: 0;
+}

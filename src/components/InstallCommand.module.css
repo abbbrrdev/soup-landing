@@ -1,0 +1,71 @@
+/* Always dark, in both themes: it is a terminal. */
+.terminal {
+  --term-bg: #1b1913;
+  --term-ink: #f3eee3;
+  --term-soft: #a89f8a;
+  overflow: hidden;
+  background: var(--term-bg);
+  color: var(--term-ink);
+  border: 1px solid #2f2b22;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-4);
+  border-block-end: 1px solid #2f2b22;
+}
+
+.lights {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.lights span {
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 2px;
+  background: #4a4434;
+}
+
+.label {
+  flex: 1 1 auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--term-soft);
+}
+
+/* The CopyButton is ink-on-paper elsewhere; invert it here. */
+.bar button {
+  background: var(--term-ink);
+  color: var(--term-bg);
+  border-color: var(--term-ink);
+}
+
+.code {
+  margin: 0;
+  padding: var(--space-5) var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.prompt {
+  color: #e58357;
+  user-select: none;
+}
+
+/* Keep the keyboard focus ring visible on the dark window. */
+.bar button:focus-visible {
+  outline-color: var(--term-ink);
+}

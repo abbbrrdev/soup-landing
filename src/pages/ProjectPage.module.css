@@ -1,0 +1,489 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ---------- header: a slice of the same sky as the home hero ---------- */
+
+.header {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--sky-pic) 0%, var(--sky-pic-low) 100%);
+  --color-ink-soft: var(--sky-ink-soft);
+  --color-ink-muted: var(--sky-ink-muted);
+  --color-accent: var(--sky-accent);
+  margin-block-start: calc(-1 * var(--nav-height));
+  padding-block-start: var(--nav-height);
+}
+
+.headerInner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: var(--content-max);
+  margin-inline: auto;
+  /* Bottom padding leaves room for the 60px pixel edge. */
+  padding-block: var(--space-6) calc(var(--space-6) + 60px);
+  padding-inline: var(--gutter);
+  min-width: 0;
+}
+
+.edge {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+}
+
+.breadcrumb a {
+  display: inline-flex;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-ink-soft);
+}
+
+.breadcrumb a:hover {
+  color: var(--color-ink);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+  min-width: 0;
+}
+
+.meta li {
+  min-width: 0;
+}
+
+.featured {
+  color: var(--color-accent);
+}
+
+.headline {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 52rem;
+  min-width: 0;
+  font-size: var(--fs-h1);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+}
+
+/* Two-tone: the tagline is the grey continuation of the name. */
+.tagline {
+  color: var(--color-ink-muted);
+  font-size: clamp(1.375rem, 1.1rem + 1.2vw, 2.125rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.sticker {
+  transform: rotate(6deg);
+}
+
+@media (max-width: 639px) {
+  .sticker {
+    inline-size: 64px !important;
+    block-size: 64px !important;
+  }
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  min-width: 0;
+}
+
+.canUse {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+}
+
+.canUse strong {
+  font-weight: 600;
+}
+
+.note {
+  color: var(--color-ink-soft);
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+.muted {
+  color: var(--color-ink-soft);
+}
+
+/* ---------- body: content column + details column ---------- */
+
+.body {
+  display: grid;
+  gap: var(--space-7);
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-block: var(--space-7) var(--space-8);
+  padding-inline: var(--gutter);
+  min-width: 0;
+}
+
+/* Without long content (no highlights, install, features, description) the
+   page is short: no big empty band before Previous / Next. */
+.body:not([data-has-main]) {
+  padding-block-end: var(--space-6);
+}
+
+/* Phones and tablets: one column in DOM order — intro, details, long content.
+   Wide screens: details move to a right column next to everything else. */
+@media (min-width: 900px) {
+  .body[data-has-details] {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+    grid-template-areas:
+      'intro details'
+      'main details';
+    /* The 1fr row absorbs a tall details column, so the intro never gets stretched. */
+    grid-template-rows: auto 1fr;
+    column-gap: var(--space-8);
+    align-items: start;
+  }
+
+  .body[data-has-details] > .intro {
+    grid-area: intro;
+  }
+
+  .body[data-has-details] > .main {
+    grid-area: main;
+  }
+
+  .body[data-has-details] > .details {
+    grid-area: details;
+  }
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.summary {
+  max-width: 46rem;
+  font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+}
+
+.audience {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  max-width: 46rem;
+  padding-block-start: var(--space-4);
+  border-block-start: 1px dashed var(--color-border-strong);
+  color: var(--color-ink-soft);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.sectionTitle {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+/* Highlights: big numbers */
+.highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--space-5) var(--space-6);
+  min-width: 0;
+}
+
+.highlight {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-ink);
+  min-width: 0;
+  /* The value's size is computed from the cell width (cqi). */
+  container-type: inline-size;
+}
+
+/* One size for the whole list: the largest at which the longest value
+   (--chars, set on the list) fits a cell on one line. ~0.6em per character
+   for Inter semibold with tight tracking; capped between 1.5rem and 3.5rem. */
+.highlightValue {
+  font-size: clamp(1.5rem, calc(100cqi / (var(--chars, 4) * 0.6)), 3.5rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  white-space: nowrap; /* never split "3.32 GB" or "666666" */
+  min-width: 0;
+}
+
+/* Beyond 12 characters it is not really a number: let it wrap between words. */
+.highlights[data-long] .highlightValue {
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+.highlightLabel {
+  margin: 0;
+  color: var(--color-ink-soft);
+  font-size: var(--fs-small);
+  min-width: 0;
+}
+
+/* Features */
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.feature {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-width: 0;
+}
+
+.featureNumber {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  color: var(--color-ink-soft);
+}
+
+.featureTitle {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  min-width: 0;
+}
+
+.featureText {
+  color: var(--color-ink-soft);
+  font-size: var(--fs-small);
+  min-width: 0;
+}
+
+/* Description */
+.description {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 44rem;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--color-ink-soft);
+}
+
+/* ---------- details column ---------- */
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .details {
+    position: sticky;
+    top: calc(var(--nav-height) + var(--space-5));
+  }
+}
+
+.facts {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.facts:empty {
+  display: none;
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: baseline;
+  padding-block: var(--space-2);
+  border-block-start: 1px dashed var(--color-border);
+  min-width: 0;
+}
+
+.fact dt {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+.fact dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.fact a {
+  font-weight: 500;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 3px;
+}
+
+.fact a:hover {
+  text-decoration-color: currentColor;
+}
+
+.inlineList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.tags li {
+  padding-block: 0.125rem;
+  padding-inline: var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-small);
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 379px) {
+  .fact {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+}
+
+/* ---------- previous / next ---------- */
+
+.neighbours {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-block-end: var(--space-8);
+  padding-inline: var(--gutter);
+  min-width: 0;
+}
+
+.neighbour {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  min-width: 0;
+  transition:
+    transform var(--motion-base) var(--ease-standard),
+    border-color var(--motion-base) var(--ease-standard);
+}
+
+.neighbour[data-direction='next'] {
+  grid-column: 2;
+  align-items: flex-end;
+  text-align: end;
+}
+
+.neighbour:hover {
+  border-color: var(--color-ink);
+  transform: translateY(-2px);
+}
+
+.neighbourName {
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 559px) {
+  .neighbours {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .neighbour[data-direction='next'] {
+    grid-column: auto;
+  }
+}

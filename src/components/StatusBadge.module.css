@@ -1,0 +1,65 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-1);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--status-other-fg);
+  background: var(--status-other-bg);
+  flex-wrap: wrap;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.badge[data-status='released'] {
+  color: var(--status-released-fg);
+  background: var(--status-released-bg);
+  border-color: transparent;
+}
+.badge[data-status='beta'] {
+  color: var(--status-beta-fg);
+  background: var(--status-beta-bg);
+  border-color: transparent;
+}
+.badge[data-status='in_development'] {
+  color: var(--status-in_development-fg);
+  background: var(--status-in_development-bg);
+  border-color: transparent;
+}
+.badge[data-status='archived'] {
+  color: var(--status-archived-fg);
+  background: var(--status-archived-bg);
+  border-color: transparent;
+}
+.badge[data-status='other'] {
+  border-style: dashed;
+}
+
+.dot {
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+.label {
+  min-width: 0;
+}
+
+.sep {
+  opacity: 0.5;
+}
+
+.note {
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--color-ink-soft);
+  min-width: 0;
+}

@@ -1,0 +1,11 @@
+dist
+node_modules
+assets-src
+public/stickers
+# Data files are replaced by the judges and kept byte-for-byte as given in the kit.
+public/site.json
+site*.json
+package-lock.json
+# Task notes (not project code)
+_private
+.e2e-sites

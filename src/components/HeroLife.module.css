@@ -1,0 +1,265 @@
+/* Sprite sheets: frames side by side, shown one at a time through
+   background-position. Positions are % of the frame (ground) or of the hero (sky);
+   the frame is an inline-size container, so cqi = 1% of its width. */
+
+.tree,
+.boy,
+.grass,
+.leaf,
+.bird {
+  position: absolute;
+  display: block;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* ---------- tree: one wind blowing right ---------- */
+
+.tree {
+  aspect-ratio: 489 / 450;
+  background-size: 300% 100%;
+  /* Two slow sways (1 s a frame), then a gust: two quick ones (0.5 s a frame). */
+  animation: tree-sway 12s infinite;
+}
+
+.tree[data-theme-life='night'] {
+  filter: brightness(0.85);
+}
+
+@keyframes tree-sway {
+  0%,
+  33.333%,
+  66.667%,
+  83.333%,
+  100% {
+    background-position-x: 0%;
+    animation-timing-function: steps(1, end);
+  }
+  8.333%,
+  25%,
+  41.667%,
+  58.333%,
+  70.833%,
+  79.167%,
+  87.5%,
+  95.833% {
+    background-position-x: 50%;
+    animation-timing-function: steps(1, end);
+  }
+  16.667%,
+  50%,
+  75%,
+  91.667% {
+    background-position-x: 100%;
+    animation-timing-function: steps(1, end);
+  }
+}
+
+/* ---------- grass ---------- */
+
+.grass {
+  bottom: 0;
+  aspect-ratio: 286 / 90;
+  background-size: 300% 100%;
+  animation: grass-sway 2.8s infinite;
+}
+
+@keyframes grass-sway {
+  0%,
+  100% {
+    background-position-x: 0%;
+    animation-timing-function: steps(1, end);
+  }
+  25%,
+  75% {
+    background-position-x: 50%;
+    animation-timing-function: steps(1, end);
+  }
+  50% {
+    background-position-x: 100%;
+    animation-timing-function: steps(1, end);
+  }
+}
+
+/* ---------- falling leaves ---------- */
+
+.leaf {
+  background-size: 100% 100%;
+  opacity: 0;
+  animation: leaf-fall 8s linear infinite;
+}
+
+/* Falls during the first 70% of the cycle, then rests out of sight. */
+@keyframes leaf-fall {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  18% {
+    transform: translate(calc(var(--dx) * 0.2 + 1cqi), calc(var(--dy) * 0.25)) rotate(50deg);
+  }
+  35% {
+    transform: translate(calc(var(--dx) * 0.45 - 0.5cqi), calc(var(--dy) * 0.5)) rotate(-25deg);
+  }
+  52% {
+    transform: translate(calc(var(--dx) * 0.72 + 1cqi), calc(var(--dy) * 0.75)) rotate(70deg);
+  }
+  64% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(15deg);
+    opacity: 0;
+  }
+}
+
+/* ---------- the boy ---------- */
+
+.boy {
+  background-size: 600% 100%;
+}
+
+/* Night: the torch in his hand lights the book. */
+.bookGlow {
+  position: absolute;
+  left: 62%;
+  top: 56%;
+  inline-size: 70%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(closest-side, rgb(255 214 130 / 0.55), rgb(255 190 90 / 0));
+  mix-blend-mode: screen;
+  opacity: 0.85;
+  animation: glow 3s ease-in-out infinite;
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ---------- birds (day) ---------- */
+
+/* Above the headline: the band between the nav and the h1. */
+.flock {
+  position: absolute;
+  left: 0;
+  top: calc(var(--nav-height) + 14px);
+  inline-size: 0;
+  block-size: 0;
+  opacity: 0;
+  /* 16 s across the hero, then ~9 s of empty sky. */
+  animation: flock-pass 25s linear infinite;
+  animation-delay: -18s;
+}
+
+@keyframes flock-pass {
+  0% {
+    transform: translateX(-12vw);
+    opacity: 1;
+  }
+  64% {
+    transform: translateX(108vw);
+    opacity: 1;
+  }
+  64.1%,
+  100% {
+    transform: translateX(108vw);
+    opacity: 0;
+  }
+}
+
+.arc {
+  position: absolute;
+  inset: 0;
+  animation: flock-arc 25s ease-in-out infinite;
+  animation-delay: -18s;
+}
+
+@keyframes flock-arc {
+  0% {
+    transform: translateY(10px);
+  }
+  32% {
+    transform: translateY(-8px);
+  }
+  64%,
+  100% {
+    transform: translateY(6px);
+  }
+}
+
+.bird {
+  inline-size: calc(max(18px, 1.75vw) * var(--scale, 1));
+  aspect-ratio: 44 / 45;
+  background-size: 200% 100%;
+  animation: flap 0.25s infinite;
+}
+
+@keyframes flap {
+  0% {
+    background-position-x: 0%;
+    animation-timing-function: steps(1, end);
+  }
+  50%,
+  100% {
+    background-position-x: 100%;
+    animation-timing-function: steps(1, end);
+  }
+}
+
+/* ---------- shooting star (night) ---------- */
+
+.shootingStar {
+  position: absolute;
+  inline-size: 56px;
+  block-size: 2px;
+  background: linear-gradient(90deg, rgb(246 239 217 / 0), rgb(246 239 217 / 0.6) 70%, #fff 70%);
+  transform-origin: 100% 50%;
+  rotate: 28deg;
+  opacity: 0;
+  animation: shoot 1s steps(14) forwards;
+}
+
+@keyframes shoot {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    translate: 150px 80px;
+    opacity: 0;
+  }
+}
+
+/* ---------- reduced motion: still picture, no particles ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .leaf,
+  .flock,
+  .shootingStar {
+    display: none;
+  }
+
+  .tree,
+  .grass {
+    background-position-x: 0%;
+  }
+
+  .bookGlow {
+    opacity: 0.85;
+  }
+}

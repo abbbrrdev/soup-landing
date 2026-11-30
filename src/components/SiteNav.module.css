@@ -1,0 +1,81 @@
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-block-end: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-block: var(--space-2);
+  padding-inline: var(--gutter);
+  min-width: 0;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1 1 auto;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+/* A 2×2 pixel mark, the site's only "logo"; the company name stays text. */
+.mark {
+  flex: none;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  background:
+    linear-gradient(var(--color-ink) 0 0) 0 0 / 50% 50% no-repeat,
+    linear-gradient(var(--color-accent) 0 0) 100% 100% / 50% 50% no-repeat;
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: none;
+}
+
+.nav a {
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-ink-soft);
+  transition:
+    color var(--motion-fast) var(--ease-standard),
+    background-color var(--motion-fast) var(--ease-standard);
+}
+
+.nav a:hover {
+  color: var(--color-ink);
+  background: var(--color-surface-sunken);
+}
+
+@media (max-width: 380px) {
+  .nav a {
+    padding-inline: var(--space-2);
+  }
+}

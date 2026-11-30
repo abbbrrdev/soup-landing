@@ -1,0 +1,8 @@
+Fonts bundled in this build:
+
+- Inter (regular + semibold, Latin / Latin Extended / Cyrillic subsets)
+  https://github.com/rsms/inter — SIL Open Font License 1.1
+- Space Mono (regular + bold, Latin subset)
+  https://github.com/googlefonts/spacemono — SIL Open Font License 1.1
+
+Full license text: https://openfontlicense.org
