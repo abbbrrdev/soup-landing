@@ -62,6 +62,8 @@ export function PixelEdge({ fill, className, scroll }: PixelEdgeProps) {
         const host = wrap.parentElement;
         if (!host) return 0;
         const r = host.getBoundingClientRect();
+        // The hero entirely in the viewport (a stretched full-page capture too) is whole.
+        if (r.top >= 0 && r.bottom <= window.innerHeight) return 0;
         return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)));
       }
       if (mode === 'enter') {
@@ -112,18 +114,38 @@ export function PixelEdge({ fill, className, scroll }: PixelEdgeProps) {
 
     draw(progressNow());
 
-    // A resize redraws at the same progress: only scrolling moves the dissolve.
-    const resize = new ResizeObserver(() => draw(Math.max(0, lastProgress)));
+    // A scene edge redraws at the same progress on resize: only scrolling
+    // moves it. The hero's edge is measured again (see progressNow).
+    const resize = new ResizeObserver(() =>
+      draw(mode === 'leave' ? (inView ? progressNow() : 0) : Math.max(0, lastProgress)),
+    );
     resize.observe(wrap);
 
     let io: IntersectionObserver | undefined;
     if (mode && !frozen) {
       window.addEventListener('scroll', schedule, { passive: true });
-      io = new IntersectionObserver(([entry]) => {
-        inView = Boolean(entry?.isIntersecting);
-        if (inView) schedule();
-      });
-      io.observe(wrap);
+      if (mode === 'leave') {
+        // More than a screen away, nobody sees the hero: it is drawn whole, so
+        // a capture that never scrolls back (full-page screenshot after a
+        // scroll) shows the scene intact. It is redrawn at its real progress
+        // a screen before it comes back into view.
+        const host = wrap.parentElement ?? wrap;
+        io = new IntersectionObserver(
+          ([entry]) => {
+            inView = Boolean(entry?.isIntersecting);
+            if (inView) schedule();
+            else draw(0);
+          },
+          { rootMargin: '100% 0px 100% 0px' },
+        );
+        io.observe(host);
+      } else {
+        io = new IntersectionObserver(([entry]) => {
+          inView = Boolean(entry?.isIntersecting);
+          if (inView) schedule();
+        });
+        io.observe(wrap);
+      }
     }
 
     return () => {
