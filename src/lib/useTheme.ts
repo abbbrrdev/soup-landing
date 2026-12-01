@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { switchThemeFrom, type Point } from './fx/themeTransition';
 
@@ -19,12 +19,17 @@ function systemPrefersDark(): boolean {
   return window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
-/** The theme in effect right now: explicit attribute, then the stored choice, then the system. */
+/**
+ * The one source of truth: the data-theme attribute on <html>. It is always
+ * set — by the boot script in index.html before the first paint (the stored
+ * choice, else the system theme), then by the toggle, and by a system change
+ * while there is no stored choice. Everything else reads it.
+ */
 function currentIsDark(): boolean {
   const attr = document.documentElement.getAttribute('data-theme');
   if (attr === 'light' || attr === 'dark') return attr === 'dark';
-  const stored = readStored();
-  return stored ? stored === 'dark' : systemPrefersDark();
+  // Only before the boot script ran (never in practice).
+  return systemPrefersDark();
 }
 
 /*
@@ -49,7 +54,13 @@ function watchTheme(): void {
     attributes: true,
     attributeFilter: ['data-theme'],
   });
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', notifyTheme);
+  // The system theme matters only while the visitor has not chosen one; it
+  // reaches everyone through the attribute, like every other change.
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if (!readStored()) {
+      document.documentElement.setAttribute('data-theme', systemPrefersDark() ? 'dark' : 'light');
+    }
+  });
 }
 
 function subscribeTheme(listener: () => void): () => void {
@@ -70,41 +81,29 @@ export function useIsDark(): boolean {
 }
 
 /**
- * Explicit light/dark overrides the system theme and persists; default follows
- * the system. `toggle(origin)` switches with the pixel-circle transition from
- * that point (lib/fx/themeTransition) where supported.
+ * The toggle: an explicit light/dark choice, stored, that overrides the system
+ * theme. `toggle(origin)` switches with the pixel-circle transition from that
+ * point (lib/fx/themeTransition) where supported. The attribute changes inside
+ * the transition's update, and every reader re-renders synchronously there
+ * (flushSync), so the new theme is complete before anything animates.
  */
 export function useTheme(): { isDark: boolean; toggle: (origin?: Point) => void } {
-  const [theme, setTheme] = useState<ThemeChoice>(readStored);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme) root.setAttribute('data-theme', theme);
-    else root.removeAttribute('data-theme');
-  }, [theme]);
+  const isDark = useIsDark();
 
   function toggle(origin?: Point) {
-    const effectiveCurrent = theme ?? (systemPrefersDark() ? 'dark' : 'light');
-    const next = effectiveCurrent === 'dark' ? 'light' : 'dark';
+    const next = currentIsDark() ? 'light' : 'dark';
     try {
       localStorage.setItem(STORAGE_KEY, next);
     } catch {
       // Storage may be unavailable (private mode); the toggle still works for this load.
     }
-    // The DOM must change synchronously inside the view transition: set the
-    // attribute directly and render the new state right away.
     const apply = () => {
       document.documentElement.setAttribute('data-theme', next);
-      // Every reader updates now, effects included (a sync render flushes them).
-      flushSync(() => {
-        setTheme(next);
-        notifyTheme();
-      });
+      flushSync(notifyTheme);
     };
     if (origin) switchThemeFrom(origin, apply);
     else apply();
   }
 
-  const isDark = theme ? theme === 'dark' : systemPrefersDark();
   return { isDark, toggle };
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useIsDark } from '../lib/useTheme';
 import { useAfterIdle } from '../lib/useAfterIdle';
 import { useMediaQuery } from '../lib/useMediaQuery';
@@ -299,14 +299,19 @@ export function HeroScene() {
   const paused = offScreen || hidden;
   const running = ready && !paused && !reduced;
 
-  // Theme switch: the new scene goes on top during this very render (so a
-  // switch inside a View Transition is ready before it animates), fades in
-  // unless the transition already animates it, then the old one is dropped.
-  const top = layers[layers.length - 1];
-  if (top && top.theme !== theme) {
-    const entering = !themeViewTransitionRunning();
-    setLayers([...layers.filter((l) => l.theme !== theme), { theme, entering }]);
-  }
+  // Theme switch: the new scene goes on top in a layout effect — synchronous
+  // inside the switch's flushSync, so it is in place before a View Transition
+  // animates — fades in unless the transition already animates it, then the
+  // old one is dropped. (Not a state update during render: that loses
+  // useSyncExternalStore's snapshot and the scene stops following the theme.)
+  useLayoutEffect(() => {
+    setLayers((current) => {
+      const top = current[current.length - 1];
+      if (top?.theme === theme) return current;
+      const entering = !themeViewTransitionRunning();
+      return [...current.filter((l) => l.theme !== theme), { theme, entering }];
+    });
+  }, [theme]);
 
   useEffect(() => {
     if (layers.length < 2 && !layers.some((l) => l.entering)) return;

@@ -14,12 +14,19 @@
     />
     <title>Home</title>
     <script>
-      // The stored theme applies before the first paint: no frame of the light
-      // theme on a dark choice (the loading screen included). See lib/useTheme.
-      try {
-        var t = localStorage.getItem('theme');
-        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
-      } catch (e) {}
+      // The theme is decided before the first paint and always written to
+      // data-theme, the one source of truth (lib/useTheme): the stored choice,
+      // else the system theme. No frame of the wrong theme, loading screen included.
+      (function () {
+        var t = null;
+        try {
+          t = localStorage.getItem('theme');
+        } catch (e) {}
+        if (t !== 'light' && t !== 'dark') {
+          t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+      })();
     </script>
   </head>
   <body>

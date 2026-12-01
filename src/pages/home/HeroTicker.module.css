@@ -208,9 +208,12 @@
   top: 0;
   inline-size: calc(100% - 18px);
   pointer-events: auto;
+  /* A step in two beats (700ms in all, LEAVE_MS): the top card leaves first and
+     is fully gone by 200ms; only then do the others move up. A card's place is
+     never shared by two texts. */
   transition:
-    transform 700ms var(--ease-standard),
-    opacity 700ms var(--ease-standard);
+    transform 480ms var(--ease-standard) 220ms,
+    opacity 480ms var(--ease-standard) 220ms;
 }
 
 .item[data-slot='0'] {
@@ -225,9 +228,11 @@
   transform: translate(18px, calc(2 * var(--pitch)));
 }
 
-/* Waiting at the roof: just below the bottom row, a bit smaller, invisible. */
+/* Waiting at the roof: a whole row below the bottom one, a bit smaller,
+   invisible. It rises keeping the row spacing, so it never covers the card
+   moving up above it. */
 .item[data-slot='3'] {
-  transform: translate(18px, calc(2 * var(--pitch) + 12px)) scale(0.96);
+  transform: translate(18px, calc(3 * var(--pitch))) scale(0.96);
   opacity: 0;
 }
 
@@ -235,6 +240,9 @@
 .item[data-state='leaving'] {
   transform: translate(-0.5rem, calc(-0.8 * var(--card-h))) scale(0.98);
   opacity: 0;
+  transition:
+    transform 400ms var(--ease-standard),
+    opacity 180ms linear;
 }
 
 .item[data-state='parked'] {
