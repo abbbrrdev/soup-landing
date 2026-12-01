@@ -1,6 +1,6 @@
 /**
  * `home` may carry an in-page anchor: a hash that does not start with '/'
- * (e.g. `#about`, `#p-soup-cli`) is a section of the home page, not a route.
+ * (e.g. `#about`, `#p-<id>`) is a section of the home page, not a route.
  */
 export type Route =
   { name: 'home'; anchor?: string } | { name: 'project'; id: string } | { name: 'not-found' };

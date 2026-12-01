@@ -43,14 +43,13 @@ install command and docs one click deeper.
 
 **Main decisions.**
 
-- The hero is a map: the company in the centre, every project around it with a status colour, and a
-  one-line count ("1 available today · 2 in beta"). It scales from 1 to 40 projects: ring, then
-  chips, then a status bar.
+- The hero is a living scene that says "on your own hardware" without words: a workshop with a
+  computer in the Kazakh steppe, and a boy in a takiya learning from a book under a tree, the way
+  Soup teaches a model. It loads after the content and stops for reduced motion.
+- Right under it is a map: the company in the centre, every project around it with a status colour,
+  and a count ("1 available today · 2 in beta"). It scales to 40 projects: ring, chips, status bar.
 - Status is said in plain words ("Ready to use today", "Not available yet") and repeated on every card
   as "Can I use it?".
-- The scene says "on your own hardware" without words: a small workshop with a computer in the Kazakh
-  steppe, and a boy in a takiya learning from a book under a tree, the way Soup teaches a model. It is
-  decorative, loads after the content and stops for reduced motion.
 - The data is untrusted: any field may be missing, very long, right-to-left or contain HTML.
   Playwright checks the brief's gate on three data sets at three widths.
 
