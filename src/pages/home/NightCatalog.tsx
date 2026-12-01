@@ -55,6 +55,7 @@ export function NightCatalog({ company, projects }: NightCatalogProps) {
         className={styles.night}
         aria-labelledby="catalog-title"
         data-index="Links"
+        data-tone="night"
       >
         <div className={styles.sky} aria-hidden="true">
           <span className={styles.starsSmall} />

@@ -107,14 +107,20 @@ for (const dataset of DATASETS) {
         await expect(next).toHaveCount(upcoming > 0 ? 1 : 0);
         if (upcoming > 0) await expect(next.locator('li')).toHaveCount(Math.min(3, upcoming));
 
-        // "On this page" (≥ 1280px): exactly the sections that are on the page.
+        // "On this page" (≥ 1280px): exactly the sections that are on the page;
+        // out of the way over the hero; the last entry active at the very end.
         if (width >= 1280) {
-          const index = page.getByRole('navigation', { name: 'On this page' });
-          await expect(index).toBeVisible();
+          const index = page.locator('nav[aria-label="On this page"]');
+          await page.evaluate(() => window.scrollTo(0, 0));
+          await expect(index).toBeHidden();
           const labels = await page
             .locator('main [data-index]')
             .evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.index));
           await expect(index.locator('button')).toHaveCount(labels.length);
+          await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+          await expect(index).toBeVisible();
+          await expect(index.locator('button').last()).toHaveAttribute('aria-current', 'true');
+          await page.evaluate(() => window.scrollTo(0, 0));
         }
 
         // Status line on wide screens only; footer closing line.

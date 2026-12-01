@@ -85,10 +85,11 @@
   top: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   gap: var(--space-6);
   block-size: 100vh;
-  padding-block: calc(var(--nav-height) + var(--space-5)) var(--space-7);
+  /* Content from the top, just under the nav: no empty third above it. */
+  padding-block: calc(var(--nav-height) + 48px) var(--space-7);
   min-width: 0;
 }
 

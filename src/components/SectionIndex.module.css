@@ -14,6 +14,48 @@
     display: block;
     font-family: var(--font-mono);
     font-size: 0.6875rem;
+    transition:
+      opacity var(--motion-base) var(--ease-standard),
+      visibility 0s linear 0s;
+  }
+}
+
+/* Over the hero / project header: out of the way. */
+.index[data-hidden] {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--motion-base) var(--ease-standard),
+    visibility 0s linear var(--motion-base);
+}
+
+/* Over a night scene: dark glass, light text (≥ 4.5:1). */
+.index[data-tone='night'] ol {
+  background: rgb(8 14 38 / 0.8);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+
+.index[data-tone='night'] .item {
+  color: #b8bfd9;
+}
+
+.index[data-tone='night'] .item:hover,
+.index[data-tone='night'] .item[aria-current] {
+  color: #f2eee5;
+}
+
+.index[data-tone='night'] .item[aria-current] {
+  border-inline-start-color: #f0a27c;
+}
+
+.index[data-tone='night'] .item[aria-current] .number {
+  color: #f0a27c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .index,
+  .index[data-hidden] {
+    transition: none;
   }
 }
 
