@@ -17,7 +17,9 @@ html {
 
 body {
   margin: 0;
-  background-color: var(--color-bg);
+  background-color: var(--page-bg);
+  /* Paper grain: grey turbulence at 4.5% opacity, one 160px tile. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)' opacity='.045'/%3E%3C/svg%3E");
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: var(--fs-body);
@@ -78,9 +80,10 @@ ol {
   outline-offset: 3px;
 }
 
-/* Programmatic focus (route changes, anchors) stays invisible for mouse
-   users but shows the ring when the visitor is on the keyboard. */
-[tabindex='-1']:focus:not(:focus-visible) {
+/* Programmatic focus targets (page headings after a route change, anchored
+   sections) are not controls: no ring, even after a keyboard Enter, which
+   browsers count as focus-visible. Real controls keep the ring above. */
+[tabindex='-1']:focus {
   outline: none;
 }
 
@@ -170,10 +173,68 @@ ol {
   }
 }
 
-/* Cards assembling from pixels (src/lib/pixelAssemble.ts sets the mask image). */
-[data-assemble] {
-  mask-size: 64px 64px;
-  mask-repeat: repeat;
-  -webkit-mask-size: 64px 64px;
-  -webkit-mask-repeat: repeat;
+/* Decor on the page margins (ink drawings) may reach past the viewport edge; never a sideways scroll. */
+#main {
+  overflow-x: clip;
+}
+
+/* ---------- theme switch: the new theme grows as a pixel circle ----------
+   from the toggle (lib/fx/themeTransition sets --vt-x/--vt-y/--vt-max).
+   Mask = solid circle ∪ (8px noise ∩ circle 40px larger): a torn edge. */
+@property --vt-r {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+::view-transition-group(root) {
+  animation-duration: 550ms;
+}
+
+::view-transition-old(root) {
+  animation: none;
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+  animation: theme-grow 550ms steps(11, end) both;
+  --vt-at: var(--vt-x, 50%) var(--vt-y, 0px);
+  -webkit-mask-image:
+    radial-gradient(circle at var(--vt-at), #000 var(--vt-r), transparent var(--vt-r)),
+    var(--noise-8),
+    radial-gradient(
+      circle at var(--vt-at),
+      #000 calc(var(--vt-r) + 40px),
+      transparent calc(var(--vt-r) + 40px)
+    );
+  mask-image:
+    radial-gradient(circle at var(--vt-at), #000 var(--vt-r), transparent var(--vt-r)),
+    var(--noise-8),
+    radial-gradient(
+      circle at var(--vt-at),
+      #000 calc(var(--vt-r) + 40px),
+      transparent calc(var(--vt-r) + 40px)
+    );
+  -webkit-mask-repeat: no-repeat, repeat, no-repeat;
+  mask-repeat: no-repeat, repeat, no-repeat;
+  -webkit-mask-size:
+    100% 100%,
+    64px 64px,
+    100% 100%;
+  mask-size:
+    100% 100%,
+    64px 64px,
+    100% 100%;
+  -webkit-mask-composite: source-over, source-in;
+  mask-composite: add, intersect;
+}
+
+@keyframes theme-grow {
+  from {
+    --vt-r: 0px;
+  }
+  to {
+    --vt-r: var(--vt-max, 150vmax);
+  }
 }

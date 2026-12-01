@@ -9,10 +9,11 @@ import { formatDate } from '../lib/text';
 import { homeHref, projectHref } from '../routing/routes';
 import { Counter } from '../components/Counter';
 import { InstallCommand } from '../components/InstallCommand';
-import { LinkGroups } from '../components/LinkGroups';
+import { FeatureAccordion } from '../components/FeatureAccordion';
+import { LinkCatalog } from '../components/LinkCatalog';
+import { projectLinkColumns } from '../lib/homeModel';
 import { PixelEdge } from '../components/PixelEdge';
 import { useSkySentinel } from '../lib/navOverSky';
-import { usePixelAssemble } from '../lib/pixelAssemble';
 import { ProjectImage } from '../components/ProjectImage';
 import { SafeText } from '../components/SafeText';
 import { StatusBadge } from '../components/StatusBadge';
@@ -37,10 +38,6 @@ function highlightsSizing(values: string[]): { long: boolean; chars: number } {
   return { long: chars > NUMBER_MAX_CHARS, chars };
 }
 
-function pad(n: number): string {
-  return String(n).padStart(2, '0');
-}
-
 /**
  * Everything the data says about one project. Every field that is present is
  * shown somewhere; a field that is missing renders nothing (no empty boxes).
@@ -53,20 +50,15 @@ export function ProjectPage({ site, project }: ProjectPageProps) {
   const index = order.findIndex((p) => p.id === project.id);
   const prev = index > 0 ? order[index - 1] : undefined;
   const next = index >= 0 ? order[index + 1] : undefined;
-
-  // Blocks that assemble from pixels when scrolled to (see lib/pixelAssemble).
-  const detailsRef = usePixelAssemble<HTMLElement>();
-  const numbersRef = usePixelAssemble<HTMLDListElement>();
-  const installRef = usePixelAssemble<HTMLElement>();
-  const featuresRef = usePixelAssemble<HTMLUListElement>();
+  const linkColumns = projectLinkColumns(project);
   const imageSrc = resolveImageSrc(project.image);
   // Not a local file: never requested (offline rule), offered as a link or shown as text instead.
   const imageLink = project.image && !imageSrc ? safeUrl(project.image) : undefined;
   const updated = formatDate(project.updated);
   const sizing = highlightsSizing(project.highlights.map((h) => h.value));
 
+  // The links are in "Everything else" at the bottom.
   const hasDetails =
-    project.links.length > 0 ||
     Boolean(project.license) ||
     Boolean(project.parent) ||
     subprojects.length > 0 ||
@@ -110,82 +102,83 @@ export function ProjectPage({ site, project }: ProjectPageProps) {
           ) : null}
 
           {hasDetails ? (
-            <aside ref={detailsRef} className={styles.details} aria-labelledby="details-title">
-              <h2 id="details-title" className={styles.sectionTitle}>
-                Details
-              </h2>
-              {project.links.length > 0 ? <LinkGroups links={project.links} /> : null}
-              <dl className={styles.facts}>
-                {project.license ? (
-                  <div className={styles.fact}>
-                    <dt>License</dt>
-                    <dd>
-                      <SafeText>{project.license}</SafeText>
-                    </dd>
-                  </div>
-                ) : null}
-                {project.parent ? (
-                  <div className={styles.fact}>
-                    <dt>Part of</dt>
-                    <dd>
-                      {parent ? (
-                        <a href={projectHref(parent.id)}>
-                          <SafeText>{parent.name}</SafeText>
-                        </a>
-                      ) : (
-                        // The parent id is not in the data: show the value, link nowhere.
-                        <span className={styles.muted}>
-                          <SafeText>{project.parent}</SafeText> (not listed here)
-                        </span>
-                      )}
-                    </dd>
-                  </div>
-                ) : null}
-                {subprojects.length > 0 ? (
-                  <div className={styles.fact}>
-                    <dt>Includes</dt>
-                    <dd>
-                      <ul className={styles.inlineList}>
-                        {subprojects.map((child) => (
-                          <li key={child.id}>
-                            <a href={projectHref(child.id)}>
-                              <SafeText>{child.name}</SafeText>
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </dd>
-                  </div>
-                ) : null}
-                {project.tags.length > 0 ? (
-                  <div className={styles.fact}>
-                    <dt>Tags</dt>
-                    <dd>
-                      <ul className={styles.tags}>
-                        {project.tags.map((tag) => (
-                          <li key={tag}>
-                            <SafeText>{tag}</SafeText>
-                          </li>
-                        ))}
-                      </ul>
-                    </dd>
-                  </div>
-                ) : null}
-                {project.image && !imageSrc ? (
-                  <div className={styles.fact}>
-                    <dt>Image</dt>
-                    <dd>
-                      {imageLink ? (
-                        <a href={imageLink} target="_blank" rel="noopener noreferrer">
-                          Open image <span aria-hidden="true">↗</span>
-                        </a>
-                      ) : (
-                        <SafeText className={styles.muted}>{project.image}</SafeText>
-                      )}
-                    </dd>
-                  </div>
-                ) : null}
-              </dl>
+            <aside data-reveal="card" className={styles.details} aria-labelledby="details-title">
+              <div className={`${styles.detailsPanel} ragged`}>
+                <h2 id="details-title" className={styles.sectionTitle}>
+                  Details
+                </h2>
+                <dl className={styles.facts}>
+                  {project.license ? (
+                    <div className={styles.fact}>
+                      <dt>License</dt>
+                      <dd>
+                        <SafeText>{project.license}</SafeText>
+                      </dd>
+                    </div>
+                  ) : null}
+                  {project.parent ? (
+                    <div className={styles.fact}>
+                      <dt>Part of</dt>
+                      <dd>
+                        {parent ? (
+                          <a href={projectHref(parent.id)}>
+                            <SafeText>{parent.name}</SafeText>
+                          </a>
+                        ) : (
+                          // The parent id is not in the data: show the value, link nowhere.
+                          <span className={styles.muted}>
+                            <SafeText>{project.parent}</SafeText> (not listed here)
+                          </span>
+                        )}
+                      </dd>
+                    </div>
+                  ) : null}
+                  {subprojects.length > 0 ? (
+                    <div className={styles.fact}>
+                      <dt>Includes</dt>
+                      <dd>
+                        <ul className={styles.inlineList}>
+                          {subprojects.map((child) => (
+                            <li key={child.id}>
+                              <a href={projectHref(child.id)}>
+                                <SafeText>{child.name}</SafeText>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  ) : null}
+                  {project.tags.length > 0 ? (
+                    <div className={styles.fact}>
+                      <dt>Tags</dt>
+                      <dd>
+                        <ul className={styles.tags}>
+                          {project.tags.map((tag) => (
+                            <li key={tag}>
+                              <SafeText>{tag}</SafeText>
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  ) : null}
+                  {project.image && !imageSrc ? (
+                    <div className={styles.fact}>
+                      <dt>Image</dt>
+                      <dd>
+                        {imageLink ? (
+                          <a href={imageLink} target="_blank" rel="noopener noreferrer">
+                            Open image <span aria-hidden="true">↗</span>
+                          </a>
+                        ) : (
+                          <SafeText className={styles.muted}>{project.image}</SafeText>
+                        )}
+                      </dd>
+                    </div>
+                  ) : null}
+                </dl>
+              </div>
             </aside>
           ) : null}
 
@@ -197,7 +190,7 @@ export function ProjectPage({ site, project }: ProjectPageProps) {
                     Key numbers
                   </h2>
                   <dl
-                    ref={numbersRef}
+                    data-reveal="card"
                     className={styles.highlights}
                     data-long={sizing.long || undefined}
                     style={
@@ -207,7 +200,7 @@ export function ProjectPage({ site, project }: ProjectPageProps) {
                     }
                   >
                     {project.highlights.map((h, i) => (
-                      <div className={styles.highlight} key={i}>
+                      <div className={`${styles.highlight} ragged`} key={i}>
                         <dt className={styles.highlightValue}>
                           <Counter value={h.value} />
                         </dt>
@@ -223,11 +216,7 @@ export function ProjectPage({ site, project }: ProjectPageProps) {
               ) : null}
 
               {project.install ? (
-                <section
-                  ref={installRef}
-                  className={styles.section}
-                  aria-labelledby="install-title"
-                >
+                <section className={styles.section} aria-labelledby="install-title">
                   <h2 id="install-title" className={styles.sectionTitle}>
                     Install
                   </h2>
@@ -240,23 +229,9 @@ export function ProjectPage({ site, project }: ProjectPageProps) {
                   <h2 id="features-title" className={styles.sectionTitle}>
                     What it can do
                   </h2>
-                  <ul ref={featuresRef} className={styles.features}>
-                    {project.features.map((f, i) => (
-                      <li key={i} className={styles.feature}>
-                        <span className={styles.featureNumber} aria-hidden="true">
-                          {pad(i + 1)}
-                        </span>
-                        <SafeText as="h3" className={styles.featureTitle}>
-                          {f.title}
-                        </SafeText>
-                        {f.text ? (
-                          <SafeText as="p" className={styles.featureText}>
-                            {f.text}
-                          </SafeText>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
+                  <div data-reveal="group" className={styles.features}>
+                    <FeatureAccordion features={project.features} />
+                  </div>
                 </section>
               ) : null}
 
@@ -281,6 +256,22 @@ export function ProjectPage({ site, project }: ProjectPageProps) {
         </div>
       ) : null}
 
+      {linkColumns.length > 0 ? (
+        <section className={styles.everything} aria-labelledby="links-title">
+          <h2 id="links-title" className={styles.everythingTitle}>
+            <span>Everything else.</span>{' '}
+            <span className={styles.muted}>
+              Links for <SafeText>{project.name}</SafeText>.
+            </span>
+          </h2>
+          <div data-reveal="card">
+            <div className={`${styles.everythingPanel} ragged`}>
+              <LinkCatalog columns={linkColumns} tone="paper" />
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       {prev || next ? (
         <nav className={styles.neighbours} aria-label="More projects">
           {prev ? <NeighbourLink project={prev} direction="prev" /> : <span />}
@@ -303,6 +294,7 @@ function ProjectHeader({ project, updated }: ProjectHeaderProps) {
 
   return (
     <header
+      data-reveal-skip
       className={styles.header}
       onMouseEnter={() => setActive(true)}
       onMouseLeave={() => setActive(false)}
@@ -377,7 +369,12 @@ interface NeighbourLinkProps {
 
 function NeighbourLink({ project, direction }: NeighbourLinkProps) {
   return (
-    <a className={styles.neighbour} data-direction={direction} href={projectHref(project.id)}>
+    <a
+      className={styles.neighbour}
+      data-reveal="card"
+      data-direction={direction}
+      href={projectHref(project.id)}
+    >
       <span className={styles.label}>{direction === 'prev' ? '← Previous' : 'Next →'}</span>
       <SafeText className={styles.neighbourName}>{project.name}</SafeText>
       <StatusBadge status={project.status} />

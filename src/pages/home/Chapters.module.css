@@ -1,0 +1,23 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-block: var(--space-8);
+  padding-inline: var(--gutter);
+  min-width: 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-9);
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .list {
+    gap: var(--space-8);
+  }
+}

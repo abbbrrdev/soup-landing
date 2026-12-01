@@ -1,0 +1,71 @@
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-7);
+  align-items: center;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-block: var(--space-8) var(--space-9);
+  padding-inline: var(--gutter);
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .section {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.title {
+  font-size: var(--fs-h2);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: var(--color-ink-muted);
+  font-weight: 500;
+}
+
+.email {
+  align-self: flex-start;
+  font-size: var(--fs-lead);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.cardFrame {
+  justify-self: center;
+  inline-size: min(100%, 24rem);
+  min-width: 0;
+}
+
+.card {
+  aspect-ratio: 640 / 800;
+  background: var(--color-surface-sunken);
+}
+
+.cardImage {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}

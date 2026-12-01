@@ -78,7 +78,7 @@ test.describe('keyboard', () => {
 
   test('Enter on "Read more" opens the project page and focuses its heading', async ({ page }) => {
     await page.goto(`${baseUrl(real)}/`, { waitUntil: 'networkidle' });
-    await page.locator('a[href="#/projects/soup-cli"]').focus();
+    await page.locator('a[href="#/projects/soup-cli"]').first().focus();
     await page.keyboard.press('Enter');
     const heading = page.locator('h1#page-title');
     await expect(heading).toBeFocused();
@@ -93,8 +93,8 @@ test.describe('keyboard', () => {
   });
 });
 
-test.describe('cards assembling from pixels', () => {
-  test('no mask without user input; a card below the fold gets one after a wheel and loses it in view', async ({
+test.describe('blocks assembling from particles', () => {
+  test('nothing masked without user input; a card below the fold is hidden after a wheel and assembles in view', async ({
     page,
   }) => {
     const maskOf = (el: Element) => {
@@ -115,7 +115,10 @@ test.describe('cards assembling from pixels', () => {
     // The first real scroll arms the effect for cards still below the viewport.
     await page.mouse.move(700, 450);
     await page.mouse.wheel(0, 200);
-    await expect.poll(() => last.evaluate(maskOf)).toContain('dissolve-');
+    await expect.poll(() => last.evaluate((el) => el.className)).toContain('rv-wait');
+    await expect.poll(() => last.evaluate(maskOf)).toContain('gradient');
+    // Blocks already on screen when it switched on are never touched.
+    await expect(page.locator('#page-title')).not.toHaveClass(/rv-/);
 
     // Scroll to it with the wheel: once it is fully in view the mask is gone.
     for (let i = 0; i < 80; i += 1) {
@@ -125,5 +128,16 @@ test.describe('cards assembling from pixels', () => {
       await page.waitForTimeout(60);
     }
     await expect.poll(() => last.evaluate(maskOf)).toBe('none');
+  });
+
+  test('a stretched full-page viewport switches every effect off', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${baseUrl(synthetic)}/`, { waitUntil: 'networkidle' });
+    await page.setViewportSize({ width: 1440, height: 6000 });
+    await expect(page.locator('html')).toHaveClass(/fx-off/);
+    await page.mouse.move(700, 450);
+    await page.mouse.wheel(0, 200);
+    await page.waitForTimeout(300);
+    await expect(page.locator('.rv-wait, .rv-run')).toHaveCount(0);
   });
 });

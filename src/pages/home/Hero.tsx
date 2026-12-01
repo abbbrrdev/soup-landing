@@ -17,7 +17,7 @@ export function Hero({ site }: HeroProps) {
   const sentinel = useSkySentinel<HTMLSpanElement>();
 
   return (
-    <section className={styles.hero} aria-labelledby="page-title">
+    <section className={styles.hero} aria-labelledby="page-title" data-reveal-skip>
       <HeroScene />
 
       <div className={styles.inner}>
@@ -59,7 +59,7 @@ export function Hero({ site }: HeroProps) {
       <HeroTicker projects={projects} />
 
       {/* The landscape dissolves into the page as the hero scrolls away. */}
-      <PixelEdge fill="var(--color-bg)" className={styles.edge} scroll />
+      <PixelEdge fill="var(--color-bg)" className={styles.edge} scroll="leave" />
       <span ref={sentinel} className={styles.sentinel} aria-hidden="true" />
     </section>
   );

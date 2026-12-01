@@ -1,0 +1,82 @@
+.frame {
+  min-width: 0;
+}
+
+/* A framed "window": the picture fills it, data panels float over its lower part.
+   The ratio is a minimum: with many tiles on a phone the window grows. */
+.window {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  aspect-ratio: 4 / 3;
+  padding: clamp(var(--space-3), 2vw, var(--space-5));
+  background: var(--color-surface-sunken);
+  overflow: hidden;
+  min-width: 0;
+  isolation: isolate;
+}
+
+.decor,
+.image {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  z-index: -1;
+}
+
+.decor {
+  object-fit: cover;
+}
+
+/* A project image is shown whole, on the paper, never cropped. */
+.image {
+  object-fit: contain;
+  padding: var(--space-6);
+}
+
+.window[data-has-image] {
+  justify-content: space-between;
+}
+
+.overlay {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  background: rgb(23 24 29 / 0.82);
+  color: var(--panel-ink);
+  border-radius: var(--radius-sm);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  min-width: 0;
+}
+
+.value {
+  font-family: var(--font-mono);
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.tileLabel {
+  font-size: var(--fs-label);
+  color: var(--panel-ink-soft);
+  overflow-wrap: anywhere;
+}

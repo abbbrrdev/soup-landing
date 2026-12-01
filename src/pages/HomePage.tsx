@@ -1,21 +1,51 @@
+import { Suspense, lazy } from 'react';
 import type { Site } from '../data/types';
 import { PixelEdge } from '../components/PixelEdge';
 import { Hero } from './home/Hero';
 import { ProjectsSection } from './home/ProjectsSection';
 import { About } from './home/About';
+import { afterFirstScreen } from '../lib/afterFirstScreen';
+
+/**
+ * The sections below the first screen are one separate chunk, fetched once
+ * the hero has been painted (lib/afterFirstScreen), so the hero never waits
+ * for it or shares bandwidth with it.
+ */
+type StoryPart = (props: { site: Site }) => JSX.Element | null;
+const nothing: StoryPart = () => null;
+// If the chunk cannot load, the page still has the hero, every project and About.
+const story: Promise<{ StoryTop: StoryPart; StoryBottom: StoryPart }> = afterFirstScreen
+  .then(() => import('./home/HomeStory'))
+  .catch(() => ({
+    StoryTop: nothing,
+    StoryBottom: nothing,
+  }));
+const StoryTop = lazy(() => story.then((m) => ({ default: m.StoryTop })));
+const StoryBottom = lazy(() => story.then((m) => ({ default: m.StoryBottom })));
 
 interface HomePageProps {
   site: Site;
 }
 
-/** Home: hero with the company map → status legend + every project by group → About. */
+/**
+ * Home: hero → what the company makes → the company map → a chapter per
+ * project → every project by group (always in the main chunk: the gate needs
+ * it) → every link in a night scene → the install command to start with → About.
+ */
 export function HomePage({ site }: HomePageProps) {
   const { company, projects } = site;
 
   return (
     <main id="main" tabIndex={-1}>
       <Hero site={site} />
+      {/* Holds the space while the chunk arrives, so the projects below never jump up into view. */}
+      <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
+        <StoryTop site={site} />
+      </Suspense>
       <ProjectsSection projects={projects} />
+      <Suspense fallback={null}>
+        <StoryBottom site={site} />
+      </Suspense>
       <PixelEdge fill="var(--sky-pic)" />
       <About company={company} />
     </main>

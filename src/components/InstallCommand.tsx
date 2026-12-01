@@ -8,7 +8,7 @@ interface InstallCommandProps {
 /** The install command in a small dark terminal window, wrapped (never cut) and copyable. */
 export function InstallCommand({ command }: InstallCommandProps) {
   return (
-    <div className={styles.terminal}>
+    <div className={styles.terminal} data-reveal="card">
       <div className={styles.bar}>
         <span className={styles.lights} aria-hidden="true">
           <span />

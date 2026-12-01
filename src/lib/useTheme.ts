@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { switchThemeFrom, type Point } from './fx/themeTransition';
 
 type ThemeChoice = 'light' | 'dark' | null;
 
@@ -51,8 +53,12 @@ export function useIsDark(): boolean {
   return isDark;
 }
 
-/** Explicit light/dark overrides the system theme and persists; default follows the system. */
-export function useTheme(): { isDark: boolean; toggle: () => void } {
+/**
+ * Explicit light/dark overrides the system theme and persists; default follows
+ * the system. `toggle(origin)` switches with the pixel-circle transition from
+ * that point (lib/fx/themeTransition) where supported.
+ */
+export function useTheme(): { isDark: boolean; toggle: (origin?: Point) => void } {
   const [theme, setTheme] = useState<ThemeChoice>(readStored);
 
   useEffect(() => {
@@ -61,17 +67,22 @@ export function useTheme(): { isDark: boolean; toggle: () => void } {
     else root.removeAttribute('data-theme');
   }, [theme]);
 
-  function toggle() {
-    setTheme((current) => {
-      const effectiveCurrent = current ?? (systemPrefersDark() ? 'dark' : 'light');
-      const next = effectiveCurrent === 'dark' ? 'light' : 'dark';
-      try {
-        localStorage.setItem(STORAGE_KEY, next);
-      } catch {
-        // Storage may be unavailable (private mode); the toggle still works for this load.
-      }
-      return next;
-    });
+  function toggle(origin?: Point) {
+    const effectiveCurrent = theme ?? (systemPrefersDark() ? 'dark' : 'light');
+    const next = effectiveCurrent === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // Storage may be unavailable (private mode); the toggle still works for this load.
+    }
+    // The DOM must change synchronously inside the view transition: set the
+    // attribute directly and render the new state right away.
+    const apply = () => {
+      document.documentElement.setAttribute('data-theme', next);
+      flushSync(() => setTheme(next));
+    };
+    if (origin) switchThemeFrom(origin, apply);
+    else apply();
   }
 
   const isDark = theme ? theme === 'dark' : systemPrefersDark();

@@ -12,7 +12,7 @@ interface LinkListProps {
 export function LinkList({ links, className }: LinkListProps) {
   if (links.length === 0) return null;
   return (
-    <ul className={className ? `${styles.list} ${className}` : styles.list}>
+    <ul className={className ? `${styles.list} ${className}` : styles.list} data-reveal="group">
       {links.map((link, index) => (
         <li key={`${link.kind}-${index}`} className={styles.item}>
           <SafeLink link={link} />

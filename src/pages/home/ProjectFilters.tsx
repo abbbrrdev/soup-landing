@@ -30,7 +30,7 @@ export function ProjectFilters({
   const statusLabelId = useId();
 
   return (
-    <div className={styles.bar} role="search" aria-label="Find a project">
+    <div className={styles.bar} data-reveal="group" role="search" aria-label="Find a project">
       <div className={styles.search}>
         <label htmlFor={searchId} className={styles.label}>
           Search

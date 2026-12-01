@@ -1,0 +1,93 @@
+/**
+ * The detailed home page (statement, map, chapters, link catalogue, call to
+ * action) on every data set at phone and desktop width: built only from the
+ * data, nothing empty, nothing clickable that should not be.
+ */
+import { expect, test } from '@playwright/test';
+import { DATASETS, baseUrl, readSite, squash } from './datasets';
+
+interface RawExtra {
+  featured?: unknown;
+  install?: unknown;
+  status?: unknown;
+}
+
+for (const dataset of DATASETS) {
+  const site = readSite(dataset.file);
+  const raw = site.projects as ((typeof site.projects)[number] & RawExtra)[];
+  const featured = raw.filter((p) => p.featured === true).length;
+  const chapters = raw.length <= 6 ? raw.length : Math.min(6, featured);
+  const hasCta = raw.some(
+    (p) =>
+      typeof p.install === 'string' &&
+      p.install.trim() &&
+      (p.status === 'released' || p.status === 'beta'),
+  );
+
+  for (const width of [360, 1440]) {
+    test.describe(`${dataset.name} @${width}`, () => {
+      test.use({ viewport: { width, height: width === 360 ? 800 : 900 } });
+
+      test('chapters, map, catalogue and call to action', async ({ page }) => {
+        await page.goto(`${baseUrl(dataset)}/`, { waitUntil: 'networkidle' });
+
+        // Chapters: one per project (≤ 6) or per featured project, each titled with a project name.
+        const titles = page.locator('section[aria-labelledby="chapters-title"] article h3');
+        await expect(titles).toHaveCount(chapters);
+        const names = raw.map((p) => squash(p.name));
+        for (const title of await titles.allTextContents()) {
+          expect(names.some((n) => squash(title).startsWith(n))).toBe(true);
+        }
+
+        // Map: picking another node changes the panel.
+        const nodes = page.locator('ul[aria-label="Projects on the map"] button');
+        await expect(nodes).toHaveCount(raw.length);
+        if (raw.length > 1) {
+          const panel = page.locator('[aria-live="polite"] h3');
+          const before = await panel.textContent();
+          const pressed = await nodes.evaluateAll((els) =>
+            els.map((e) => e.getAttribute('aria-pressed')),
+          );
+          const other = nodes.nth(pressed.indexOf('false'));
+          await other.click();
+          await expect(other).toHaveAttribute('aria-pressed', 'true');
+          expect(await panel.textContent()).not.toBe(before);
+        }
+
+        // Nowhere a javascript:/data: link; every external link opens safely.
+        await expect(page.locator('a[href^="javascript:" i], a[href^="data:" i]')).toHaveCount(0);
+        const external = page.locator('a[target="_blank"]');
+        for (const rel of await external.evaluateAll((els) =>
+          els.map((e) => e.getAttribute('rel')),
+        )) {
+          expect(rel).toContain('noopener');
+        }
+        const catalog = page.locator('section[aria-labelledby="catalog-title"] a');
+        for (const href of await catalog.evaluateAll((els) =>
+          els.map((e) => e.getAttribute('href') ?? ''),
+        )) {
+          expect(href).toMatch(/^(https?:|mailto:)/i);
+        }
+
+        // Call to action.
+        if (hasCta)
+          await expect(page.locator('#cta-title')).toContainText('Start with one command.');
+
+        // No empty picture boxes even without scrolling: decor shows its preview until it loads.
+        const empty = await page.evaluate(() =>
+          [...document.querySelectorAll<HTMLImageElement>('main img[alt=""]')]
+            .filter((img) => img.getBoundingClientRect().width > 40)
+            .filter((img) => !img.complete || img.naturalWidth === 0)
+            .filter((img) => {
+              const bg = getComputedStyle(img).backgroundImage;
+              return !bg.includes('data:image');
+            })
+            .map((img) => img.currentSrc || img.src || img.dataset.decor || 'no-src'),
+        );
+        // Lazy images below the fold that have no preview must be small decor (ink, seals, grass).
+        for (const src of empty)
+          expect(src).toMatch(/ink-|seal-|grass-|shanyrak|stickers\/|\/bg\//);
+      });
+    });
+  }
+}

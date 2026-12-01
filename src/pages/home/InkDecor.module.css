@@ -1,0 +1,42 @@
+/* On the margin outside the content column; hidden where there is no margin. */
+.ink {
+  display: none;
+}
+
+@media (min-width: 1360px) {
+  .ink {
+    /* The margin between the content column and the viewport edge, less 16px each side. */
+    --margin: calc((100vw - var(--content-max)) / 2 + var(--gutter));
+    position: absolute;
+    z-index: -1;
+    top: var(--space-6);
+    display: block;
+    inline-size: min(10rem, calc(var(--margin) - 32px));
+    block-size: auto;
+    opacity: 0.85;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+
+  .ink[data-side='start'] {
+    inset-inline-start: calc(16px - var(--margin));
+  }
+
+  .ink[data-side='end'] {
+    inset-inline-end: calc(16px - var(--margin));
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .ink {
+    filter: invert(1);
+    mix-blend-mode: screen;
+    opacity: 0.45;
+  }
+}
+
+:root[data-theme='dark'] .ink {
+  filter: invert(1);
+  mix-blend-mode: screen;
+  opacity: 0.45;
+}

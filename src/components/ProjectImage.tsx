@@ -11,7 +11,7 @@ export function ProjectImage({ src, alt }: ProjectImageProps) {
   const [failed, setFailed] = useState(false);
   if (failed) return null;
   return (
-    <figure className={styles.figure}>
+    <figure className={styles.figure} data-reveal="card">
       <img
         className={styles.image}
         src={src}

@@ -9,6 +9,8 @@
   --color-bg: #f7f4ee;
   --color-surface: #fffdf9;
   --color-surface-sunken: #f0ebe1;
+  /* The page itself: warm paper (with a grain in global.css). */
+  --page-bg: var(--color-bg);
 
   /* Ink. --color-ink-muted is the grey half of two-tone headings (large text, ≥ 3:1). */
   --color-ink: #1d1b17;
@@ -33,6 +35,14 @@
   /* Paper sky (footer, featured card wash) */
   --sky-top: #c9ddef;
   --sky-low: #f3f1ea;
+
+  /* Dark panels on paper (map details, terminals, night catalogue): the same
+     in both themes; on them text uses the --panel-ink-* tokens (AA). */
+  --panel-dark: #17181d;
+  --panel-dark-raised: #22242b;
+  --panel-ink: #f2eee5;
+  --panel-ink-soft: #bdb8ac;
+  --panel-line: rgb(255 255 255 / 0.12);
 
   /* Liquid glass (see .glass in global.css). The fill is strong enough for AA
      text over the lightest and darkest parts of the hero picture. */

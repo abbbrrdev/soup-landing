@@ -25,6 +25,25 @@
   flex: 1 1 auto;
 }
 
+.email {
+  font-size: var(--fs-small);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* Steppe grass along the very bottom: pixelated like the scenes, one tile
+   tall (never scaled up), repeated sideways on wide screens. */
+.grass {
+  display: block;
+  inline-size: 100%;
+  block-size: clamp(64px, 6.25vw, 100px);
+  margin-block-start: calc(-1 * var(--space-4));
+  background-repeat: repeat-x;
+  background-position: left bottom;
+  background-size: auto 100%;
+  image-rendering: pixelated;
+}
+
 .top {
   padding: 0;
   border: 0;

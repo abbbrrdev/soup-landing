@@ -1,0 +1,83 @@
+.statement {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  max-width: 62rem;
+  margin-inline: auto;
+  padding-block: var(--space-9) var(--space-8);
+  padding-inline: var(--gutter);
+  text-align: center;
+  min-width: 0;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.text {
+  font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3.25rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dark {
+  color: var(--color-ink);
+}
+
+.rest {
+  color: var(--color-ink-muted);
+  font-weight: 500;
+}
+
+/* One box, so the underline sits under its last line even when it wraps. */
+.marked {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.underline {
+  position: absolute;
+  inset-inline: -2%;
+  bottom: -0.16em;
+  inline-size: 104%;
+  block-size: 0.28em;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.underline path {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 900ms var(--ease-standard) 150ms;
+}
+
+.text[data-drawn] .underline path {
+  stroke-dashoffset: 0;
+}
+
+:global(.fx-off) .underline path {
+  stroke-dashoffset: 0;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .underline path {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+}

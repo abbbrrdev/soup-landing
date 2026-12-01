@@ -1,0 +1,53 @@
+/* Blocks assembling (lib/fx/revealEngine). One mask per block for its whole
+   life: solid below the front (--rv), 4px noise in the 12px above it,
+   nothing higher. Only --rv moves, so there is nothing to swap or decode. */
+@property --rv {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+.rv-wait {
+  --rv: 0%;
+  -webkit-mask-image:
+    linear-gradient(to top, #000 calc(var(--rv) - 12px), transparent calc(var(--rv) - 12px)),
+    var(--noise-4), linear-gradient(to top, #000 var(--rv), transparent var(--rv));
+  mask-image:
+    linear-gradient(to top, #000 calc(var(--rv) - 12px), transparent calc(var(--rv) - 12px)),
+    var(--noise-4), linear-gradient(to top, #000 var(--rv), transparent var(--rv));
+  -webkit-mask-repeat: no-repeat, repeat, no-repeat;
+  mask-repeat: no-repeat, repeat, no-repeat;
+  -webkit-mask-size:
+    100% 100%,
+    64px 64px,
+    100% 100%;
+  mask-size:
+    100% 100%,
+    64px 64px,
+    100% 100%;
+  -webkit-mask-composite: source-over, source-in;
+  mask-composite: add, intersect;
+}
+
+.rv-run {
+  animation: rv-up var(--rv-dur, 700ms) cubic-bezier(0.25, 0.7, 0.25, 1) var(--rv-delay, 0ms) both;
+}
+
+@keyframes rv-up {
+  from {
+    --rv: 0%;
+  }
+  to {
+    --rv: calc(100% + 12px);
+  }
+}
+
+.rv-canvas {
+  position: fixed;
+  inset: 0;
+  inline-size: 100vw;
+  block-size: 100vh;
+  z-index: 40;
+  pointer-events: none;
+  image-rendering: pixelated;
+}

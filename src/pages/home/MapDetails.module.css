@@ -1,0 +1,126 @@
+/* Dark "details" panel; same colours in both themes (see --panel-* tokens). */
+.details {
+  flex: 1;
+  display: flex;
+  padding: clamp(var(--space-5), 2.5vw, var(--space-6));
+  background: var(--panel-dark);
+  color: var(--panel-ink);
+  border-radius: var(--radius-md);
+  min-width: 0;
+  --color-ink: var(--panel-ink);
+  --color-ink-soft: var(--panel-ink-soft);
+  --color-focus: var(--panel-ink);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-4);
+  inline-size: 100%;
+  min-width: 0;
+  animation: details-in var(--motion-base) var(--ease-standard);
+}
+
+@keyframes details-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--panel-ink-soft);
+}
+
+.name {
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-small);
+  min-width: 0;
+}
+
+.note {
+  color: var(--panel-ink-soft);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.dot {
+  flex: none;
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border-radius: 2px;
+  background: var(--panel-ink);
+}
+
+[data-status='released'] > .dot {
+  background: #4fd88a;
+}
+[data-status='beta'] > .dot {
+  background: #f2bd4b;
+}
+[data-status='in_development'] > .dot {
+  background: #7fa4f2;
+}
+[data-status='archived'] > .dot {
+  background: #b3ad9f;
+}
+
+.summary {
+  color: var(--panel-ink);
+  overflow-wrap: anywhere;
+}
+
+.audience {
+  font-size: var(--fs-small);
+  color: var(--panel-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.key {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--panel-ink);
+  margin-inline-end: var(--space-1);
+}
+
+.more {
+  align-self: flex-start;
+  display: inline-flex;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--panel-ink);
+  color: var(--panel-dark);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.more:hover {
+  background: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body {
+    animation: none;
+  }
+}

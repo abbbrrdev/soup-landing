@@ -9,7 +9,10 @@ export function ThemeToggle() {
     <button
       type="button"
       className={`${styles.toggle} glass`}
-      onClick={toggle}
+      onClick={(event) => {
+        const box = event.currentTarget.getBoundingClientRect();
+        toggle({ x: box.left + box.width / 2, y: box.top + box.height / 2 });
+      }}
       aria-label={label}
       title={label}
     >

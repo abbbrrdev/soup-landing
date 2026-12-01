@@ -1,0 +1,41 @@
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 48rem;
+  min-width: 0;
+}
+
+.head[data-align='center'] {
+  align-items: center;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.title {
+  font-size: var(--fs-h2);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: var(--color-ink-muted);
+  font-weight: 500;
+}
+
+.head[data-tone='night'] {
+  --color-ink: var(--panel-ink);
+  --color-ink-muted: #a9b0cc;
+  --color-accent: #f0a27c;
+  color: var(--panel-ink);
+}

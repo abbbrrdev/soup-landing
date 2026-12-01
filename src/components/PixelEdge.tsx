@@ -1,50 +1,37 @@
 import { useEffect, useRef } from 'react';
 import { useIsDark } from '../lib/useTheme';
 import { useReducedMotion } from '../lib/useReducedMotion';
+import { drawDissolve, type DissolveBand } from '../lib/fx/dissolve';
+import { useFxOff } from '../lib/fx/fxOff';
 import styles from './PixelEdge.module.css';
 
 /**
- * Pixel edge between a "sky" and the page, drawn on one canvas.
+ * Pixel edge between two scenes (hero → paper, paper → night, night → paper),
+ * drawn with lib/fx/dissolve. The fill is the colour of the scene below.
  *
- * Every cell has its own stable random value; it takes the page colour when
- * that value is below a density that eases (smoothstep) from solid at the
- * bottom to nothing higher up. No dither pattern and no rows of steps: just
- * scattered pixels, denser towards the page.
+ * - `scroll="leave"`: the parent (the hero) scrolls away (progress = how far it
+ *   has left the top of the viewport); the band grows upwards and past 0.2 a
+ *   few cells take a colour of the scene ("pixel dust").
+ * - `scroll="enter"`: the edge rises through the viewport (progress = how far
+ *   it has come up from the bottom); the scene below grows into the one above.
+ * - no `scroll`, or reduced motion: a still edge.
+ * - effects off (lib/fx/fxOff): frozen at the final state, the hero whole.
  *
- * With `scroll`, the solid base and the width of the scattered band grow as the
- * hero scrolls away (progress 0 → 1), and past 0.2 a few cells in the band take
- * a colour of the scene instead ("pixel dust"). Without it, or under reduced
- * motion, it is a still edge. Redrawn only when the progress, the size or the
- * theme changes, and only while on screen.
+ * Redrawn only when the progress, the size or the theme changes, and only
+ * while on screen.
  */
 
-/** Stable hash of a cell in [0, 1). */
-function hash(x: number, y: number, salt = 0): number {
-  let h = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(salt, 83492791)) >>> 0;
-  h ^= h >>> 15;
-  h = Math.imul(h, 2246822519) >>> 0;
-  h ^= h >>> 13;
-  return (h >>> 0) / 4294967296;
-}
-
-function smoothstep(edge0: number, edge1: number, x: number): number {
-  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
-  return t * t * (3 - 2 * t);
-}
-
-/** Grass and flower colours of the scene, for the dust. */
+/** Grass and flower colours of the hero scene, for the dust. */
 const DUST = {
   day: ['#5f9e35', '#86b94a', '#e8c547', '#9b7bd4'],
   night: ['#2f5a3c', '#45744f', '#c7ac4c', '#6a59a6'],
 };
-const DUST_SHARE = 0.07;
 
 interface PixelEdgeProps {
-  /** Colour of the section below the edge, as a CSS value (usually a token). */
+  /** Colour of the scene below the edge, as a CSS value (usually a token). */
   fill: string;
   className?: string | undefined;
-  /** Dissolve upwards as the parent (the hero) scrolls away. */
-  scroll?: boolean | undefined;
+  scroll?: 'leave' | 'enter' | undefined;
 }
 
 export function PixelEdge({ fill, className, scroll }: PixelEdgeProps) {
@@ -52,7 +39,9 @@ export function PixelEdge({ fill, className, scroll }: PixelEdgeProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dark = useIsDark();
   const reduced = useReducedMotion();
-  const live = Boolean(scroll) && !reduced;
+  // Effects off (a stretched full-page capture): the edge freezes in its final state.
+  const frozen = useFxOff();
+  const mode = reduced ? undefined : scroll;
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -64,61 +53,50 @@ export function PixelEdge({ fill, className, scroll }: PixelEdgeProps) {
     let frame = 0;
     let inView = true;
     const color = getComputedStyle(wrap).color;
-    const dust = DUST[dark ? 'night' : 'day'];
+    const dust = mode === 'leave' ? DUST[dark ? 'night' : 'day'] : undefined;
 
-    const host = () => wrap.parentElement;
+    const progressNow = (): number => {
+      // Frozen: the hero whole (0), a scene edge fully grown (1).
+      if (frozen) return mode === 'enter' ? 1 : 0;
+      if (mode === 'leave') {
+        const host = wrap.parentElement;
+        if (!host) return 0;
+        const r = host.getBoundingClientRect();
+        return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)));
+      }
+      if (mode === 'enter') {
+        const r = wrap.getBoundingClientRect();
+        const vh = window.innerHeight || 1;
+        // 0 when the edge's bottom touches the bottom of the viewport, 1 at 35% from the top.
+        return Math.min(1, Math.max(0, (vh - r.bottom) / (vh * 0.65)));
+      }
+      return 0;
+    };
 
-    const progressNow = () => {
-      const h = host();
-      if (!live || !h) return 0;
-      const r = h.getBoundingClientRect();
-      return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)));
+    const bandFor = (progress: number, h: number): DissolveBand => {
+      if (mode === 'leave') {
+        // The hero's own band is ~1/3 of its height.
+        const span = (wrap.parentElement?.getBoundingClientRect().height ?? h) * 0.33;
+        return { base: 3 + progress * span * 1.15, band: 44 + progress * span };
+      }
+      if (mode === 'enter') {
+        return { base: 3 + progress * h * 0.35, band: h * (0.45 + progress * 0.2) };
+      }
+      return { base: 3, band: h - 3 };
     };
 
     const draw = (progress: number) => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
       const w = wrap.clientWidth;
       const h = wrap.clientHeight;
-      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-      }
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      const cell = window.matchMedia('(max-width: 1023px)').matches ? 3 : 4;
-      const px = cell * dpr;
-      const cols = Math.ceil(w / cell);
-      const bottom = canvas.height;
-
-      // In CSS px from the bottom: a solid base, then a band where the density
-      // eases from 1 to 0. Both grow with the progress. The hero's own band is
-      // ~1/3 of its height; a still edge uses its whole (small) box.
-      const heroHeight = live ? (host()?.getBoundingClientRect().height ?? h) : h;
-      const span = live ? heroHeight * 0.33 : h;
-      const base = live ? 3 + progress * span * 1.15 : 3;
-      const band = live ? 44 + progress * span : h - 3;
-      const rows = Math.ceil(Math.min(h, base + band) / cell);
-      const dustOn = live && progress > 0.2;
-
-      let current = '';
-      for (let r = 0; r < rows; r += 1) {
-        const density = 1 - smoothstep(base, base + band, (r + 0.5) * cell);
-        if (density <= 0) break;
-        const y = Math.round(bottom - (r + 1) * px);
-        for (let c = 0; c < cols; c += 1) {
-          if (hash(c, r) >= density) continue;
-          let paint = color;
-          if (dustOn && density < 0.85) {
-            const d = hash(c, r, 7);
-            if (d < DUST_SHARE) paint = dust[Math.floor((d / DUST_SHARE) * dust.length)] ?? color;
-          }
-          if (paint !== current) {
-            ctx.fillStyle = paint;
-            current = paint;
-          }
-          ctx.fillRect(Math.round(c * px), y, Math.ceil(px), Math.ceil(px));
-        }
-      }
+      drawDissolve(ctx, {
+        width: w,
+        height: h,
+        dpr: Math.min(2, window.devicePixelRatio || 1),
+        cell: window.matchMedia('(max-width: 1023px)').matches ? 3 : 4,
+        color,
+        dust: dust && progress > 0.2 ? dust : undefined,
+        ...bandFor(progress, h),
+      });
       lastProgress = progress;
     };
 
@@ -134,11 +112,12 @@ export function PixelEdge({ fill, className, scroll }: PixelEdgeProps) {
 
     draw(progressNow());
 
-    const resize = new ResizeObserver(() => draw(progressNow()));
+    // A resize redraws at the same progress: only scrolling moves the dissolve.
+    const resize = new ResizeObserver(() => draw(Math.max(0, lastProgress)));
     resize.observe(wrap);
 
     let io: IntersectionObserver | undefined;
-    if (live) {
+    if (mode && !frozen) {
       window.addEventListener('scroll', schedule, { passive: true });
       io = new IntersectionObserver(([entry]) => {
         inView = Boolean(entry?.isIntersecting);
@@ -154,7 +133,7 @@ export function PixelEdge({ fill, className, scroll }: PixelEdgeProps) {
       if (frame) window.cancelAnimationFrame(frame);
     };
     // `dark`: a theme switch changes the colours, so everything is redrawn.
-  }, [live, dark, fill]);
+  }, [mode, dark, fill, frozen]);
 
   return (
     <div
