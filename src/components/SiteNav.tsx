@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Company } from '../data/types';
 import type { MouseEvent } from 'react';
 import { homeHref } from '../routing/routes';
@@ -32,6 +32,7 @@ export function SiteNav({ company }: SiteNavProps) {
   const ref = useRef<HTMLElement>(null);
   // Fully transparent while a sky (hero, project header) is under the bar.
   const overSky = useNavOverSky();
+  const tucked = useTuckedOnScrollDown();
 
   useEffect(() => {
     const node = ref.current;
@@ -45,7 +46,12 @@ export function SiteNav({ company }: SiteNavProps) {
   }, []);
 
   return (
-    <header ref={ref} className={styles.bar} data-glass={overSky ? undefined : ''}>
+    <header
+      ref={ref}
+      className={styles.bar}
+      data-glass={overSky ? undefined : ''}
+      data-tucked={tucked && !overSky ? '' : undefined}
+    >
       <div className={styles.inner}>
         <a className={styles.brand} href={homeHref} title={company.name} onClick={onBrandClick}>
           <span className={styles.mark} aria-hidden="true" />
@@ -63,4 +69,44 @@ export function SiteNav({ company }: SiteNavProps) {
       </div>
     </header>
   );
+}
+
+/** Scroll distance (px) down before the bar hides… */
+const TUCK_SLACK = 8;
+/** …and up before it comes back: larger, because the page itself nudges the
+ * scroll position back by a few px when layout settles at the bottom. */
+const SHOW_SLACK = 48;
+
+/**
+ * True while the reader scrolls down the page (past half a screen): the bar
+ * tucks away, and comes back as soon as they scroll up. It also keeps a
+ * full-page capture taken after scrolling down from showing the bar in the
+ * middle of the page (a sticky bar is drawn where the viewport was).
+ */
+function useTuckedOnScrollDown(): boolean {
+  const [tucked, setTucked] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    let travel = 0;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      const delta = y - last;
+      last = y;
+      travel = Math.sign(delta) === Math.sign(travel) ? travel + delta : delta;
+      if (y < window.innerHeight / 2) setTucked(false);
+      else if (travel > TUCK_SLACK) setTucked(true);
+      else if (travel < -SHOW_SLACK) setTucked(false);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return tucked;
 }

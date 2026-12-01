@@ -5,7 +5,35 @@
   border-block-end: 1px solid transparent;
   transition:
     background-color 200ms var(--ease-standard),
-    border-color 200ms var(--ease-standard);
+    border-color 200ms var(--ease-standard),
+    transform 240ms var(--ease-standard),
+    visibility 0s linear 0s;
+}
+
+/* Scrolling down the page: tucked away (and invisible, so a full-page capture
+   never shows it mid-page); back on scroll up or when a link in it gets focus. */
+.bar[data-tucked]:not(:focus-within) {
+  transform: translateY(-100%);
+  visibility: hidden;
+  transition:
+    background-color 200ms var(--ease-standard),
+    border-color 200ms var(--ease-standard),
+    transform 240ms var(--ease-standard),
+    visibility 0s linear 240ms;
+}
+
+/* Effects off (a stretched full-page capture): an ordinary bar at the top of the page. */
+:global(.fx-off) .bar {
+  position: static;
+  transform: none;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .bar[data-tucked]:not(:focus-within) {
+    transition: none;
+  }
 }
 
 /* Past the sky: the whole bar becomes a strip of glass over the page. */
