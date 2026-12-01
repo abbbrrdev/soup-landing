@@ -1,0 +1,101 @@
+{
+ "files": {
+  "chapter-1": {
+   "w": 800,
+   "h": 600,
+   "avif": true
+  },
+  "chapter-2": {
+   "w": 800,
+   "h": 600,
+   "avif": true
+  },
+  "chapter-3": {
+   "w": 800,
+   "h": 600,
+   "avif": true
+  },
+  "chapter-4": {
+   "w": 800,
+   "h": 600,
+   "avif": true
+  },
+  "footer-card": {
+   "w": 640,
+   "h": 800,
+   "avif": true
+  },
+  "night-16x9": {
+   "w": 1672,
+   "h": 941,
+   "avif": true
+  },
+  "night-16x9-1024": {
+   "w": 1024,
+   "h": 576,
+   "avif": true
+  },
+  "night-9x16": {
+   "w": 941,
+   "h": 1672,
+   "avif": true
+  },
+  "night-9x16-600": {
+   "w": 600,
+   "h": 1066,
+   "avif": true
+  },
+  "grass-strip": {
+   "w": 1600,
+   "h": 150
+  },
+  "ink-grass": {
+   "w": 384,
+   "h": 320
+  },
+  "ink-eagle": {
+   "w": 361,
+   "h": 320
+  },
+  "ink-horses": {
+   "w": 671,
+   "h": 320
+  },
+  "ink-tulip": {
+   "w": 213,
+   "h": 320
+  },
+  "ink-splash": {
+   "w": 476,
+   "h": 320
+  },
+  "seal-1": {
+   "w": 96,
+   "h": 96
+  },
+  "seal-2": {
+   "w": 96,
+   "h": 96
+  },
+  "seal-3": {
+   "w": 96,
+   "h": 96
+  },
+  "seal-4": {
+   "w": 96,
+   "h": 96
+  },
+  "seal-5": {
+   "w": 96,
+   "h": 96
+  },
+  "seal-6": {
+   "w": 96,
+   "h": 96
+  },
+  "shanyrak": {
+   "w": 640,
+   "h": 636
+  }
+ }
+}
