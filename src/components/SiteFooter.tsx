@@ -1,4 +1,5 @@
-import type { Company } from '../data/types';
+import type { Site } from '../data/types';
+import { footerFacts } from '../lib/homeModel';
 import { decor } from '../lib/decor';
 import { safeUrl } from '../lib/safeUrl';
 import { scrollToTop } from '../lib/scrollToTop';
@@ -8,11 +9,18 @@ import { SafeText } from './SafeText';
 import styles from './SiteFooter.module.css';
 
 interface SiteFooterProps {
-  company: Company;
+  site: Site;
 }
 
-/** Company name, links and address; a strip of steppe grass grows along the bottom. */
-export function SiteFooter({ company }: SiteFooterProps) {
+/**
+ * Company name, links and address; then the closing line: a small pixel mark,
+ * the first sentence of `about`, "© <newest year> <name>" and the license when
+ * every project shares one; a square "back to top". Steppe grass along the
+ * bottom.
+ */
+export function SiteFooter({ site }: SiteFooterProps) {
+  const { company, projects } = site;
+  const facts = footerFacts(company, projects);
   const grass = decor('grass-strip');
   const [ref, ready] = useLoadWhenNear<HTMLDivElement>();
   const mailto = company.contactEmail ? safeUrl(`mailto:${company.contactEmail}`) : undefined;
@@ -33,8 +41,34 @@ export function SiteFooter({ company }: SiteFooterProps) {
             <SafeText className={styles.email}>{company.contactEmail}</SafeText>
           )
         ) : null}
-        <button type="button" className={styles.top} onClick={scrollToTop}>
-          Back to top <span aria-hidden="true">↑</span>
+      </div>
+      <div className={styles.legal}>
+        <span className={styles.mark} aria-hidden="true" />
+        <div className={styles.legalText}>
+          {facts.about ? (
+            <SafeText as="p" className={styles.about}>
+              {facts.about}
+            </SafeText>
+          ) : null}
+          <p className={styles.copy}>
+            © {facts.year} <SafeText>{company.name}</SafeText>
+            {facts.license ? (
+              <>
+                <span aria-hidden="true"> · </span>
+                <span className="visuallyHidden">. </span>
+                Projects released under <SafeText>{facts.license}</SafeText>
+              </>
+            ) : null}
+          </p>
+        </div>
+        <button
+          type="button"
+          className={styles.top}
+          onClick={scrollToTop}
+          aria-label="Back to top"
+          title="Back to top"
+        >
+          <span aria-hidden="true">↑</span>
         </button>
       </div>
       {grass ? (

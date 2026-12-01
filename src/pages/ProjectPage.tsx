@@ -10,6 +10,7 @@ import { homeHref, projectHref } from '../routing/routes';
 import { Counter } from '../components/Counter';
 import { InstallCommand } from '../components/InstallCommand';
 import { FeatureAccordion } from '../components/FeatureAccordion';
+import { FeatureSteps } from '../components/FeatureSteps';
 import { LinkCatalog } from '../components/LinkCatalog';
 import { projectLinkColumns } from '../lib/homeModel';
 import { PixelEdge } from '../components/PixelEdge';
@@ -50,7 +51,7 @@ export function ProjectPage({ site, project }: ProjectPageProps) {
   const index = order.findIndex((p) => p.id === project.id);
   const prev = index > 0 ? order[index - 1] : undefined;
   const next = index >= 0 ? order[index + 1] : undefined;
-  const linkColumns = projectLinkColumns(project);
+  const linkColumns = projectLinkColumns(project, site.company.contactEmail);
   const imageSrc = resolveImageSrc(project.image);
   // Not a local file: never requested (offline rule), offered as a link or shown as text instead.
   const imageLink = project.image && !imageSrc ? safeUrl(project.image) : undefined;
@@ -229,9 +230,14 @@ export function ProjectPage({ site, project }: ProjectPageProps) {
                   <h2 id="features-title" className={styles.sectionTitle}>
                     What it can do
                   </h2>
-                  <div data-reveal="group" className={styles.features}>
-                    <FeatureAccordion features={project.features} />
-                  </div>
+                  {/* Two to four features read as steps; one, or five and more, as an accordion. */}
+                  {project.features.length >= 2 && project.features.length <= 4 ? (
+                    <FeatureSteps features={project.features} />
+                  ) : (
+                    <div data-reveal="group" className={styles.features}>
+                      <FeatureAccordion features={project.features} />
+                    </div>
+                  )}
                 </section>
               ) : null}
 

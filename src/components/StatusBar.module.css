@@ -1,0 +1,132 @@
+/* Wide screens only; never in a stretched full-page capture. */
+.bar {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .bar {
+    /* Sticky at the very end of the page, not fixed: while scrolling it rides
+       the bottom of the screen; in a full-page capture it sits in its own
+       place after the footer instead of floating over the middle. */
+    position: sticky;
+    z-index: 45;
+    bottom: 0;
+    transition:
+      opacity var(--motion-base) var(--ease-standard),
+      transform var(--motion-base) var(--ease-standard);
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    block-size: 32px;
+    padding-inline: var(--gutter);
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+    background: var(--glass-fill);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    box-shadow: inset 0 1px 0 var(--glass-edge);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--color-ink-soft);
+    min-width: 0;
+  }
+}
+
+:global(.fx-off) .bar {
+  display: none;
+}
+
+.progress {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  block-size: 2px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+:global([dir='rtl']) .progress {
+  transform-origin: right center;
+}
+
+.where {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.mark {
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  background: var(--status-released-dot);
+}
+
+.slug {
+  color: var(--color-ink);
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-inline-size: 16rem;
+}
+
+.sep {
+  color: var(--color-ink-muted);
+}
+
+.path {
+  margin-inline-start: var(--space-4);
+  color: var(--color-ink);
+}
+
+.section {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.links {
+  display: flex;
+  gap: var(--space-4);
+  flex: none;
+  max-inline-size: 50%;
+  overflow: hidden;
+}
+
+.links a {
+  color: var(--color-ink-soft);
+  text-decoration: none;
+  text-transform: lowercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-inline-size: 14rem;
+  display: block;
+}
+
+.links a:hover {
+  color: var(--color-accent);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .bar {
+    background: var(--glass-solid);
+  }
+}
+
+/* Near the top of the page the hero speaks for itself: the line stays out of view. */
+.bar[data-hidden] {
+  opacity: 0;
+  transform: translateY(100%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
+}

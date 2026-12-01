@@ -5,6 +5,18 @@ function str(value: unknown): string | undefined {
   return typeof value === 'string' && value.length > 0 ? value : undefined;
 }
 
+/**
+ * The install command: a string, or (other data sets) a list of commands run
+ * one after another — kept as one string, one command per line.
+ */
+function commands(value: unknown): string | undefined {
+  if (Array.isArray(value)) {
+    const lines = value.filter((v): v is string => typeof v === 'string' && v.trim().length > 0);
+    return lines.length > 0 ? lines.join('\n') : undefined;
+  }
+  return str(value);
+}
+
 function bool(value: unknown): boolean {
   return value === true;
 }
@@ -113,7 +125,7 @@ export function normalizeProject(raw: unknown): Project | undefined {
     category: str(record.category),
     tags: dedupeTags(record.tags),
     license: str(record.license),
-    install: str(record.install),
+    install: commands(record.install),
     links: links(record.links),
     highlights: highlights(record.highlights),
     features: features(record.features),

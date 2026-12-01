@@ -1,4 +1,4 @@
-import type { CatalogColumn, CatalogEntry } from '../lib/homeModel';
+import { linkCaption, type CatalogColumn, type CatalogEntry } from '../lib/homeModel';
 import { kindLabel } from '../lib/linkKinds';
 import { safeUrl } from '../lib/safeUrl';
 import { SafeText } from './SafeText';
@@ -35,41 +35,57 @@ export function LinkCatalog({ columns, tone }: LinkCatalogProps) {
   );
 }
 
+/** True for links that stay on this site (anchors, same origin); they get "→" instead of "↗". */
+function isInternal(href: string): boolean {
+  if (href.startsWith('#') || href.startsWith('mailto:')) return true;
+  try {
+    return new URL(href, window.location.href).origin === window.location.origin;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * One full-width row: the label, a small mono caption below (the project, or
+ * the domain), an arrow on the far side: "↗" leaves the site, "→" does not.
+ */
 function CatalogLink({ entry }: { entry: CatalogEntry }) {
-  const { link, projectName } = entry;
+  const { link } = entry;
   const href = safeUrl(link.url);
+  const caption = linkCaption(entry);
   const text = (
-    <>
+    <span className={styles.text}>
       <SafeText className={styles.label}>{link.label ?? kindLabel(link.kind)}</SafeText>
-      {projectName ? (
+      {caption ? (
         <>
-          <span aria-hidden="true"> · </span>
           <span className="visuallyHidden">, </span>
-          <SafeText className={styles.project}>{projectName}</SafeText>
+          <SafeText className={styles.caption}>{caption}</SafeText>
         </>
       ) : null}
-    </>
+    </span>
   );
   if (!href) {
     return (
-      <span className={styles.unsafe} title="This link was not shown because of its address">
+      <span
+        className={`${styles.row} ${styles.unsafe}`}
+        title="This link was not shown because of its address"
+      >
         {text}
       </span>
     );
   }
-  const external = !href.startsWith('mailto:');
+  const internal = isInternal(href);
+  const opensTab = !href.startsWith('mailto:') && !internal;
   return (
     <a
-      className={styles.link}
+      className={styles.row}
       href={href}
-      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      {...(opensTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
     >
       {text}
-      {external ? (
-        <span className={styles.arrow} aria-hidden="true">
-          ↗
-        </span>
-      ) : null}
+      <span className={styles.arrow} aria-hidden="true">
+        {internal ? '→' : '↗'}
+      </span>
     </a>
   );
 }

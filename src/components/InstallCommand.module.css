@@ -69,3 +69,7 @@
 .bar button:focus-visible {
   outline-color: var(--term-ink);
 }
+
+.line {
+  display: block;
+}

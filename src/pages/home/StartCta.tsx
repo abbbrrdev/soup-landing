@@ -1,12 +1,12 @@
+import { useState } from 'react';
 import type { Company, Project } from '../../data/types';
-import { ctaProject } from '../../lib/homeModel';
+import { ctaProject, installProjects } from '../../lib/homeModel';
 import { decor } from '../../lib/decor';
 import { safeUrl } from '../../lib/safeUrl';
 import { DecorPicture } from '../../components/DecorPicture';
-import { InstallCommand } from '../../components/InstallCommand';
-import { LinkList } from '../../components/LinkList';
 import { SafeText } from '../../components/SafeText';
 import { ScrambleLabel } from '../../components/ScrambleLabel';
+import { InstallTabs } from './InstallTabs';
 import styles from './StartCta.module.css';
 
 interface StartCtaProps {
@@ -15,13 +15,17 @@ interface StartCtaProps {
 }
 
 /**
- * The closing call: the install command of the first released project that
- * has one (else the first beta one), with its site and docs. Without any
- * install command it becomes "Write to us" with the contact address; without
- * that too it is left out.
+ * The closing call: the install terminal, one tab per project that has an
+ * install command, opened on the first released one (else the first beta
+ * one, else the first). Without any install command it becomes "Write to us"
+ * with the contact address; without that too it is left out.
  */
 export function StartCta({ company, projects }: StartCtaProps) {
-  const project = ctaProject(projects);
+  const installable = installProjects(projects);
+  const [selectedId, setSelectedId] = useState(
+    () => (ctaProject(projects) ?? installable[0])?.id ?? '',
+  );
+  const project = installable.find((p) => p.id === selectedId) ?? installable[0];
   const card = decor('footer-card');
   const mailto = company.contactEmail ? safeUrl(`mailto:${company.contactEmail}`) : undefined;
   if (!project?.install && !company.contactEmail) return null;
@@ -38,8 +42,7 @@ export function StartCta({ company, projects }: StartCtaProps) {
                 {project.tagline ? `${project.name} — ${project.tagline}` : project.name}
               </span>
             </h2>
-            <InstallCommand command={project.install} />
-            <LinkList links={project.links.filter((l) => l.kind === 'site' || l.kind === 'docs')} />
+            <InstallTabs projects={installable} selectedId={project.id} onSelect={setSelectedId} />
           </>
         ) : (
           <>

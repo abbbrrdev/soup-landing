@@ -10,19 +10,19 @@ interface RawExtra {
   featured?: unknown;
   install?: unknown;
   status?: unknown;
+  tags?: unknown;
 }
+
+const hasInstall = (p: RawExtra) =>
+  (typeof p.install === 'string' && p.install.length > 0) ||
+  (Array.isArray(p.install) && p.install.some((c) => typeof c === 'string' && c.trim()));
 
 for (const dataset of DATASETS) {
   const site = readSite(dataset.file);
   const raw = site.projects as ((typeof site.projects)[number] & RawExtra)[];
   const featured = raw.filter((p) => p.featured === true).length;
   const chapters = raw.length <= 6 ? raw.length : Math.min(6, featured);
-  const hasCta = raw.some(
-    (p) =>
-      typeof p.install === 'string' &&
-      p.install.trim() &&
-      (p.status === 'released' || p.status === 'beta'),
-  );
+  const hasCta = raw.some(hasInstall);
 
   for (const width of [360, 1440]) {
     test.describe(`${dataset.name} @${width}`, () => {
@@ -69,9 +69,43 @@ for (const dataset of DATASETS) {
           expect(href).toMatch(/^(https?:|mailto:)/i);
         }
 
-        // Call to action.
+        // Call to action: the install terminal, one tab per project with an install command.
+        const installs = raw.filter(hasInstall).length;
         if (hasCta)
           await expect(page.locator('#cta-title')).toContainText('Start with one command.');
+        await expect(page.locator('[role="tab"]')).toHaveCount(installs > 1 ? installs : 0);
+        if (installs > 1) {
+          const tabs = page.locator('[role="tab"]');
+          // Arrow keys move from the selected tab to the next one, wrapping around.
+          const selected = await tabs.evaluateAll((els) =>
+            els.findIndex((e) => e.getAttribute('aria-selected') === 'true'),
+          );
+          const next = (selected + 1) % installs;
+          await tabs.nth(selected).focus();
+          await page.keyboard.press('ArrowRight');
+          await expect(tabs.nth(next)).toHaveAttribute('aria-selected', 'true');
+          await expect(tabs.nth(next)).toBeFocused();
+        }
+
+        // Tag ribbon only when some project has tags.
+        const tagged = raw.some(
+          (p) => Array.isArray(p.tags) && p.tags.some((t) => typeof t === 'string' && t.trim()),
+        );
+        await expect(page.locator('section[aria-labelledby="ribbon-title"]')).toHaveCount(
+          tagged ? 1 : 0,
+        );
+
+        // The name in dots: always there (a company always has a name), never wider than the page.
+        const dots = page.locator('[data-dot-name] canvas');
+        await expect(dots).toHaveCount(1);
+        const box = await dots.boundingBox();
+        expect(box !== null && box.width <= width && box.height > 20).toBe(true);
+
+        // Status line on wide screens only; footer closing line.
+        await expect(page.getByRole('complementary', { name: 'Page status' })).toBeVisible({
+          visible: width >= 1024,
+        });
+        await expect(page.locator('footer')).toContainText('©');
 
         // No empty picture boxes even without scrolling: decor shows its preview until it loads.
         const empty = await page.evaluate(() =>

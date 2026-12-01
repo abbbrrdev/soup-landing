@@ -1,12 +1,14 @@
 .catalog {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: var(--space-6) var(--space-5);
+  align-items: start;
   min-width: 0;
   --cat-ink: var(--color-ink);
   --cat-soft: var(--color-ink-soft);
   --cat-accent: var(--color-accent);
   --cat-line: var(--color-border-strong);
+  --cat-hover: var(--color-surface-sunken);
 }
 
 .catalog[data-tone='night'] {
@@ -14,18 +16,18 @@
   --cat-soft: #a9b0cc;
   --cat-accent: #f0a27c;
   --cat-line: var(--panel-line);
+  --cat-hover: rgb(255 255 255 / 0.06);
 }
 
 .column {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
   min-width: 0;
 }
 
 .title {
   padding-block-end: var(--space-2);
-  border-block-end: 1px solid var(--cat-line);
   font-family: var(--font-mono);
   font-size: var(--fs-label);
   font-weight: 400;
@@ -37,7 +39,7 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  border-block-start: 1px solid var(--cat-line);
   min-width: 0;
 }
 
@@ -45,33 +47,63 @@
   min-width: 0;
 }
 
-.link,
-.unsafe {
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  padding-inline: var(--space-2);
+  border-block-end: 1px solid var(--cat-line);
+  color: var(--cat-ink);
+  text-decoration: none;
+  transition: background-color var(--motion-fast) var(--ease-standard);
+  min-width: 0;
+}
+
+a.row:hover {
+  background: var(--cat-hover);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.label {
   font-size: var(--fs-small);
-  line-height: 1.5;
+  font-weight: 500;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
-.link {
-  color: var(--cat-ink);
-  text-decoration: none;
+.caption {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--cat-soft);
+  overflow-wrap: anywhere;
 }
 
-.link:hover .label {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.arrow {
+  flex: none;
+  color: var(--cat-soft);
+  transition: transform var(--motion-fast) var(--ease-standard);
 }
 
-.unsafe {
+a.row:hover .arrow {
+  color: var(--cat-accent);
+  transform: translate(2px, -2px);
+}
+
+.unsafe .label {
   color: var(--cat-soft);
   text-decoration: line-through;
 }
 
-.project,
-.arrow {
-  color: var(--cat-soft);
-}
-
-.arrow {
-  margin-inline-start: 0.35em;
+@media (prefers-reduced-motion: reduce) {
+  a.row:hover .arrow {
+    transform: none;
+  }
 }

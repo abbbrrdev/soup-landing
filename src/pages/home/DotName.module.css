@@ -1,0 +1,18 @@
+.box {
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  padding-block: var(--space-6) 0;
+  font-family: var(--font-sans);
+  --dot-top: var(--color-accent);
+  --dot-bottom: var(--status-beta-dot);
+  min-width: 0;
+}
+
+.canvas {
+  display: block;
+  inline-size: 100%;
+  /* Until the layout is known (first paint has it already). */
+  block-size: 12rem;
+  touch-action: pan-y;
+}

@@ -5,7 +5,7 @@ interface InstallCommandProps {
   command: string;
 }
 
-/** The install command in a small dark terminal window, wrapped (never cut) and copyable. */
+/** The install command (one or more lines) in a small dark terminal window, wrapped (never cut); Copy copies every line. */
 export function InstallCommand({ command }: InstallCommandProps) {
   return (
     <div className={styles.terminal} data-reveal="card">
@@ -19,10 +19,14 @@ export function InstallCommand({ command }: InstallCommandProps) {
         <CopyButton value={command} />
       </div>
       <pre className={styles.code}>
-        <span className={styles.prompt} aria-hidden="true">
-          ${' '}
-        </span>
-        <code dir="ltr">{command}</code>
+        {command.split('\n').map((line, i) => (
+          <span key={i} className={styles.line}>
+            <span className={styles.prompt} aria-hidden="true">
+              ${' '}
+            </span>
+            <code dir="ltr">{line}</code>
+          </span>
+        ))}
       </pre>
     </div>
   );

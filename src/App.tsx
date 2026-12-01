@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { loadSite, type LoadResult } from './data/loadSite';
 import { findProjectById } from './data/normalize';
 import { useHashRoute } from './routing/useHashRoute';
@@ -10,10 +10,16 @@ import { LoadingScreen } from './pages/LoadingScreen';
 import { SiteNav } from './components/SiteNav';
 import { SiteFooter } from './components/SiteFooter';
 import { SkipLink } from './components/SkipLink';
+import { useMediaQuery } from './lib/useMediaQuery';
+import { afterFirstScreen } from './lib/afterFirstScreen';
+
+/** Wide screens only, and only after the first screen is painted: its own chunk. */
+const StatusBar = lazy(() => afterFirstScreen.then(() => import('./components/StatusBar')));
 
 export function App() {
   const [result, setResult] = useState<LoadResult | undefined>(undefined);
   const route = useHashRoute();
+  const wide = useMediaQuery('(min-width: 1024px)');
 
   useEffect(() => {
     let cancelled = false;
@@ -85,7 +91,12 @@ export function App() {
       <SkipLink />
       <SiteNav company={site.company} />
       {page}
-      <SiteFooter company={site.company} />
+      <SiteFooter site={site} />
+      {wide ? (
+        <Suspense fallback={null}>
+          <StatusBar site={site} route={route} />
+        </Suspense>
+      ) : null}
     </>
   );
 }

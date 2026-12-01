@@ -6,7 +6,12 @@ import {
   catalogColumns,
   chapterProjects,
   ctaProject,
+  companySlug,
   defaultMapProject,
+  footerFacts,
+  installProjects,
+  linkCaption,
+  tagRibbon,
   projectLinkColumns,
   sentences,
   statementParts,
@@ -182,5 +187,84 @@ describe('scrambleFrame', () => {
     expect(scrambleFrame('AB CD', 1)).toBe('AB CD');
     expect(scrambleFrame('AB CD', 0, zero)).toBe('AA AA');
     expect(scrambleFrame('AB CD', 0.4, zero)).toBe('AB AA');
+  });
+});
+
+describe('catalog extras', () => {
+  it('adds a Write column with the contact address', () => {
+    const columns = catalogColumns(
+      normalizeCompany({ name: 'Acme', contact: { email: 'hi@acme.test' } }),
+      [],
+    );
+    expect(columns.map((c) => c.key)).toEqual(['write']);
+    expect(columns[0]?.entries[0]?.link.url).toBe('mailto:hi@acme.test');
+  });
+
+  it('captions a link with its project, else its domain', () => {
+    const link = { kind: 'docs', label: undefined, url: 'https://www.docs.acme.test/x' };
+    expect(linkCaption({ link, projectName: 'P', projectId: 'p' })).toBe('P');
+    expect(linkCaption({ link, projectName: undefined, projectId: undefined })).toBe(
+      'docs.acme.test',
+    );
+    expect(
+      linkCaption({
+        link: { ...link, url: 'javascript:alert(1)' },
+        projectName: undefined,
+        projectId: undefined,
+      }),
+    ).toBeUndefined();
+  });
+});
+
+describe('tagRibbon', () => {
+  it('dedupes case-insensitively, orders by use and picks the usual status', () => {
+    const ribbon = tagRibbon([
+      project('a', 'beta', { tags: ['CLI', 'ai'] }),
+      project('b', 'released', { tags: ['cli', 'Edge'] }),
+      project('c', 'released', { tags: ['Cli'] }),
+    ]);
+    expect(ribbon).toEqual([
+      { tag: 'CLI', status: 'released' },
+      { tag: 'ai', status: 'beta' },
+      { tag: 'Edge', status: 'released' },
+    ]);
+    expect(tagRibbon([project('a', 'beta')])).toEqual([]);
+  });
+});
+
+describe('installProjects', () => {
+  it('keeps projects with an install command, in order', () => {
+    const list = [
+      project('a', 'beta', { install: 'x' }),
+      project('b', 'beta'),
+      project('c', 'beta', { install: ['y', 'z'] }),
+    ];
+    expect(installProjects(list).map((p) => p.id)).toEqual(['a', 'c']);
+  });
+});
+
+describe('footerFacts', () => {
+  it('takes the newest year, the first about sentence and a shared license', () => {
+    const facts = footerFacts(
+      normalizeCompany({ name: 'Acme', about: 'We make boats. Since 1990.' }),
+      [
+        project('a', 'beta', { updated: '2025-03-01', license: 'MIT' }),
+        project('b', 'beta', { updated: '2026-01-02', license: 'MIT' }),
+      ],
+    );
+    expect(facts).toEqual({ about: 'We make boats.', year: 2026, license: 'MIT' });
+  });
+
+  it('falls back to the current year and drops mixed licenses', () => {
+    const facts = footerFacts(
+      normalizeCompany({ name: 'Acme' }),
+      [project('a', 'beta', { license: 'MIT' }), project('b', 'beta')],
+      new Date('2030-06-01'),
+    );
+    expect(facts).toEqual({ about: undefined, year: 2030, license: undefined });
+  });
+
+  it('slugs the company name', () => {
+    expect(companySlug('  Acme  Labs ')).toBe('acme-labs');
   });
 });

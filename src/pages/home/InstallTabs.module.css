@@ -1,0 +1,108 @@
+.tabs {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Tabs sit on the terminal like the tabs of a terminal app; they wrap, never scroll sideways. */
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-inline-size: 100%;
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3);
+  border: 1px solid #2f2b22;
+  border-block-end: 0;
+  border-start-start-radius: var(--radius-sm);
+  border-start-end-radius: var(--radius-sm);
+  background: #2a271f;
+  color: #a89f8a;
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  cursor: pointer;
+  min-width: 0;
+}
+
+.tab:hover {
+  color: #f3eee3;
+}
+
+.tab[aria-selected='true'] {
+  background: #1b1913;
+  color: #f3eee3;
+}
+
+.tabName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.tabs [role='tabpanel'] {
+  min-width: 0;
+}
+
+.tabs [role='tabpanel'] > .panel > :first-child {
+  border-start-start-radius: 0;
+}
+
+.dot {
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  box-shadow: inset 0 0 0 1.5px #e8e8e8;
+}
+
+.dot[data-status='released'] {
+  background: #4fd88a;
+  box-shadow: none;
+}
+.dot[data-status='beta'] {
+  background: #f2bd4b;
+  box-shadow: none;
+}
+.dot[data-status='in_development'] {
+  background: #7fa4f2;
+  box-shadow: none;
+}
+.dot[data-status='archived'] {
+  background: #b3ad9f;
+  box-shadow: none;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--fs-small);
+  min-width: 0;
+}
+
+.note {
+  color: var(--color-ink-soft);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.docs {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

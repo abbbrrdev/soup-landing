@@ -79,9 +79,17 @@ export function chapterProjects(projects: readonly Project[]): Project[] {
 
 /* ---------- link catalogue ---------- */
 
-export type CatalogKey = 'start' | 'read' | 'code' | 'watch' | 'talk' | 'other';
+export type CatalogKey = 'start' | 'read' | 'code' | 'watch' | 'talk' | 'write' | 'other';
 
-const CATALOG_ORDER: readonly CatalogKey[] = ['start', 'read', 'code', 'watch', 'talk', 'other'];
+const CATALOG_ORDER: readonly CatalogKey[] = [
+  'start',
+  'read',
+  'code',
+  'watch',
+  'talk',
+  'write',
+  'other',
+];
 
 export const CATALOG_TITLES: Record<CatalogKey, string> = {
   start: 'Get started',
@@ -89,6 +97,7 @@ export const CATALOG_TITLES: Record<CatalogKey, string> = {
   code: 'Code',
   watch: 'Watch',
   talk: 'Talk',
+  write: 'Write',
   other: 'Other',
 };
 
@@ -101,6 +110,7 @@ const KIND_COLUMN: Record<string, CatalogKey> = {
   video: 'watch',
   community: 'talk',
   social: 'talk',
+  email: 'write',
 };
 
 export function catalogKey(kind: string): CatalogKey {
@@ -120,7 +130,29 @@ export interface CatalogColumn {
   entries: CatalogEntry[];
 }
 
-/** Company links first, then project links in home order, sorted into columns by kind; empty columns dropped. */
+/** The contact address as a link for the "Write" column. */
+function emailLink(email: string | undefined): SiteLink | undefined {
+  return email ? { kind: 'email', label: email, url: `mailto:${email}` } : undefined;
+}
+
+/** Small mono caption under a catalogue link: its project, else its domain ("email" for an address). */
+export function linkCaption(entry: CatalogEntry): string | undefined {
+  if (entry.projectName) return entry.projectName;
+  try {
+    const url = new URL(entry.link.url.trim());
+    if (url.protocol === 'mailto:') return 'email';
+    if (url.protocol === 'http:' || url.protocol === 'https:')
+      return url.hostname.replace(/^www\./, '');
+  } catch {
+    // Not a URL: no caption.
+  }
+  return undefined;
+}
+
+/**
+ * Company links first, then project links in home order, sorted into columns
+ * by kind, then the contact address ("Write"); empty columns dropped.
+ */
 export function catalogColumns(company: Company, projects: readonly Project[]): CatalogColumn[] {
   const columns = new Map<CatalogKey, CatalogEntry[]>(CATALOG_ORDER.map((k) => [k, []]));
   const add = (link: SiteLink, project: Project | undefined) =>
@@ -131,6 +163,8 @@ export function catalogColumns(company: Company, projects: readonly Project[]): 
     });
   company.links.forEach((link) => add(link, undefined));
   projects.forEach((project) => project.links.forEach((link) => add(link, project)));
+  const email = emailLink(company.contactEmail);
+  if (email) add(email, undefined);
   return CATALOG_ORDER.map((key) => ({
     key,
     title: CATALOG_TITLES[key],
@@ -139,9 +173,9 @@ export function catalogColumns(company: Company, projects: readonly Project[]): 
 }
 
 /** One project's own links in the same columns ("Everything else" on its page), without its name on each. */
-export function projectLinkColumns(project: Project): CatalogColumn[] {
+export function projectLinkColumns(project: Project, contactEmail?: string): CatalogColumn[] {
   return catalogColumns(
-    { name: '', tagline: undefined, about: undefined, contactEmail: undefined, links: [] },
+    { name: '', tagline: undefined, about: undefined, contactEmail, links: [] },
     [project],
   ).map((column) => ({
     ...column,
@@ -157,4 +191,87 @@ export function ctaProject(projects: readonly Project[]): Project | undefined {
     projects.find((p) => p.install && p.status === 'released') ??
     projects.find((p) => p.install && p.status === 'beta')
   );
+}
+
+/** Every project with an install command, in home order (the tabs of the install terminal). */
+export function installProjects(projects: readonly Project[]): Project[] {
+  return projects.filter((p) => p.install);
+}
+
+/* ---------- tag ribbon ---------- */
+
+export interface RibbonTag {
+  tag: string;
+  /** Status of the projects this tag belongs to most often (first one on a tie). */
+  status: string;
+}
+
+/** Every tag once (case-insensitive, first spelling kept), most used first. */
+export function tagRibbon(projects: readonly Project[]): RibbonTag[] {
+  const byKey = new Map<
+    string,
+    { tag: string; count: number; first: number; statuses: Map<string, number> }
+  >();
+  let order = 0;
+  for (const project of projects) {
+    for (const tag of project.tags) {
+      const key = tag.trim().toLocaleLowerCase();
+      if (!key) continue;
+      const entry = byKey.get(key) ?? {
+        tag: tag.trim(),
+        count: 0,
+        first: order++,
+        statuses: new Map(),
+      };
+      entry.count += 1;
+      entry.statuses.set(project.status, (entry.statuses.get(project.status) ?? 0) + 1);
+      byKey.set(key, entry);
+    }
+  }
+  return [...byKey.values()]
+    .sort((a, b) => b.count - a.count || a.first - b.first)
+    .map((e) => {
+      let status = '';
+      let best = 0;
+      for (const [s, n] of e.statuses) {
+        if (n > best) {
+          best = n;
+          status = s;
+        }
+      }
+      return { tag: e.tag, status };
+    });
+}
+
+/* ---------- footer and status bar ---------- */
+
+export interface FooterFacts {
+  /** First sentence of `about`. */
+  about: string | undefined;
+  year: number;
+  /** The license, when every project has the same one. */
+  license: string | undefined;
+}
+
+export function footerFacts(
+  company: Company,
+  projects: readonly Project[],
+  now = new Date(),
+): FooterFacts {
+  const years = projects
+    .map((p) => /^(\d{4})-\d{2}-\d{2}$/.exec(p.updated ?? '')?.[1])
+    .filter((y): y is string => Boolean(y))
+    .map(Number);
+  const licenses = new Set(projects.map((p) => p.license));
+  const [only] = [...licenses];
+  return {
+    about: sentences(company.about?.[0] ?? '')[0],
+    year: years.length > 0 ? Math.max(...years) : now.getFullYear(),
+    license: projects.length > 0 && licenses.size === 1 && only ? only : undefined,
+  };
+}
+
+/** "Acme Labs" → "acme-labs": the company name as a lowercase, terminal-style slug. */
+export function companySlug(name: string): string {
+  return name.trim().toLocaleLowerCase().replace(/\s+/g, '-');
 }

@@ -14,14 +14,17 @@ import { afterFirstScreen } from '../lib/afterFirstScreen';
 type StoryPart = (props: { site: Site }) => JSX.Element | null;
 const nothing: StoryPart = () => null;
 // If the chunk cannot load, the page still has the hero, every project and About.
-const story: Promise<{ StoryTop: StoryPart; StoryBottom: StoryPart }> = afterFirstScreen
-  .then(() => import('./home/HomeStory'))
-  .catch(() => ({
-    StoryTop: nothing,
-    StoryBottom: nothing,
-  }));
+const story: Promise<{ StoryTop: StoryPart; StoryBottom: StoryPart; StoryEnd: StoryPart }> =
+  afterFirstScreen
+    .then(() => import('./home/HomeStory'))
+    .catch(() => ({
+      StoryTop: nothing,
+      StoryBottom: nothing,
+      StoryEnd: nothing,
+    }));
 const StoryTop = lazy(() => story.then((m) => ({ default: m.StoryTop })));
 const StoryBottom = lazy(() => story.then((m) => ({ default: m.StoryBottom })));
+const StoryEnd = lazy(() => story.then((m) => ({ default: m.StoryEnd })));
 
 interface HomePageProps {
   site: Site;
@@ -48,6 +51,9 @@ export function HomePage({ site }: HomePageProps) {
       </Suspense>
       <PixelEdge fill="var(--sky-pic)" />
       <About company={company} />
+      <Suspense fallback={null}>
+        <StoryEnd site={site} />
+      </Suspense>
     </main>
   );
 }

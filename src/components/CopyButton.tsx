@@ -37,7 +37,7 @@ export function CopyButton({ value }: CopyButtonProps) {
     <button type="button" className={styles.button} onClick={handleClick}>
       {copied ? 'Copied' : 'Copy'}
       <span className="visuallyHidden" aria-live="polite">
-        {copied ? 'Command copied to clipboard' : ''}
+        {copied ? 'Copied' : ''}
       </span>
     </button>
   );

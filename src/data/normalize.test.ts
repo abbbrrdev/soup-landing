@@ -193,3 +193,21 @@ describe('findParent / findChildren', () => {
     expect(findChildren(cyclic.projects, b).map((p) => p.id)).toEqual(['a']);
   });
 });
+
+describe('install', () => {
+  it('accepts a list of commands as one command per line', () => {
+    const p = normalizeProject({
+      id: 'a',
+      name: 'A',
+      status: 'beta',
+      install: ['npm i a', '', 3, 'a init'],
+    });
+    expect(p?.install).toBe('npm i a\na init');
+  });
+
+  it('treats an empty list as no install', () => {
+    expect(
+      normalizeProject({ id: 'a', name: 'A', status: 'beta', install: [] })?.install,
+    ).toBeUndefined();
+  });
+});

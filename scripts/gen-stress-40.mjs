@@ -25,7 +25,8 @@ function project(i) {
 const site = {
   schema: 1,
   company: {
-    name: 'Synthetic Fortytest',
+    // 40 characters: the longest company name the brief allows (layout check).
+    name: 'Synthetic Fortytest Holding Company Ltd.',
     tagline: 'A generated company with forty generated projects.',
     about:
       'This company only exists to test layout at scale.\n\nAll forty projects below are generated, not real.',

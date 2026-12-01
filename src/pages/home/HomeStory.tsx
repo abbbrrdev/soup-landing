@@ -1,9 +1,11 @@
 import type { Site } from '../../data/types';
 import { Statement } from './Statement';
 import { CompanyMap } from './CompanyMap';
+import { TagRibbon } from './TagRibbon';
 import { Chapters } from './Chapters';
 import { NightCatalog } from './NightCatalog';
 import { StartCta } from './StartCta';
+import { DotName } from './DotName';
 
 /**
  * The detailed sections of the home page, below the first screen. Loaded as
@@ -14,11 +16,12 @@ interface StoryProps {
   site: Site;
 }
 
-/** Between the hero and the list of projects: what the company makes, the map, the chapters. */
+/** Between the hero and the list of projects: what the company makes, its tags, the map, the chapters. */
 export function StoryTop({ site }: StoryProps) {
   return (
     <>
       <Statement company={site.company} />
+      <TagRibbon projects={site.projects} />
       <CompanyMap company={site.company} projects={site.projects} />
       <Chapters projects={site.projects} />
     </>
@@ -33,4 +36,9 @@ export function StoryBottom({ site }: StoryProps) {
       <StartCta company={site.company} projects={site.projects} />
     </>
   );
+}
+
+/** After About: the company name in dots. */
+export function StoryEnd({ site }: StoryProps) {
+  return <DotName name={site.company.name} />;
 }
