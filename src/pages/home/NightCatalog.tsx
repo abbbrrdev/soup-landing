@@ -1,8 +1,13 @@
+import { useEffect, useRef, useState } from 'react';
 import type { Company, Project } from '../../data/types';
 import { catalogColumns } from '../../lib/homeModel';
 import { decor } from '../../lib/decor';
 import { PixelEdge } from '../../components/PixelEdge';
 import { LinkCatalog } from '../../components/LinkCatalog';
+import { ShootingStar } from '../../components/ShootingStar';
+import { useReducedMotion } from '../../lib/useReducedMotion';
+import { useFxOff } from '../../lib/fx/fxOff';
+import '../../styles/nightStars.css';
 import { SectionHead } from './SectionHead';
 import { useLoadWhenNear } from '../../lib/useLoadWhenNear';
 import styles from './NightCatalog.module.css';
@@ -12,9 +17,6 @@ interface NightCatalogProps {
   projects: Project[];
 }
 
-/** Top colour of the night picture: the sky above it and the pixels of the edges. */
-const NIGHT = 'rgb(4 24 63)';
-
 const TALL = '(max-width: 1023px)';
 
 /**
@@ -22,19 +24,49 @@ const TALL = '(max-width: 1023px)';
  * a dark glass catalogue of every link the data has (company first, then the
  * projects), sorted by what the link is for. Empty columns are left out; the
  * whole scene is left out when nobody has links.
+ *
+ * The picture fills the scene from the bottom; above it the sky continues in
+ * the picture's own colours (nightStars.css) and its top edge fades into that
+ * sky, so there is no seam however tall the catalogue gets. Pixel stars cover
+ * the whole height; now and then a shooting star.
  */
 export function NightCatalog({ company, projects }: NightCatalogProps) {
   const columns = catalogColumns(company, projects);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [inView, setInView] = useState(false);
+  const reduced = useReducedMotion();
+  const fxOff = useFxOff();
+
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([entry]) => setInView(Boolean(entry?.isIntersecting)));
+    io.observe(node);
+    return () => io.disconnect();
+  }, []);
+
   if (columns.length === 0) return null;
 
   return (
     <>
-      <PixelEdge fill={NIGHT} className={styles.edgeIn} scroll="enter" />
+      <PixelEdge fill="var(--night-sky)" className={styles.edgeIn} scroll="enter" />
       <section
+        ref={sectionRef}
         className={styles.night}
         aria-labelledby="catalog-title"
-        style={{ background: NIGHT }}
+        data-index="Links"
       >
+        <div className={styles.sky} aria-hidden="true">
+          <span className={styles.starsSmall} />
+          <span className={styles.starsBig} />
+          <span className={styles.twinkle} />
+          <span className={`${styles.twinkle} ${styles.twinkleLate}`} />
+          <ShootingStar
+            running={inView && !reduced && !fxOff}
+            every={[6000, 10_000]}
+            area={{ x: [10, 85], y: [4, 40] }}
+          />
+        </div>
         <NightPicture />
         <div className={styles.inner}>
           <SectionHead
@@ -56,13 +88,13 @@ export function NightCatalog({ company, projects }: NightCatalogProps) {
   );
 }
 
-/** The night steppe along the bottom of the scene; the sky above it is the section colour plus CSS stars. */
+/** The night steppe, filling the scene from the bottom; its top fades into the sky colour above. */
 function NightPicture() {
   const [ref, ready] = useLoadWhenNear<HTMLImageElement>();
   const wide = [decor('night-16x9-1024'), decor('night-16x9')];
   const tall = [decor('night-9x16-600'), decor('night-9x16')];
   const fallback = wide[0] ?? wide[1];
-  if (!fallback) return <span className={styles.stars} aria-hidden="true" />;
+  if (!fallback) return null;
 
   const set = (list: typeof wide, type: 'avif' | 'webp') =>
     list
@@ -75,7 +107,6 @@ function NightPicture() {
 
   return (
     <>
-      <span className={styles.stars} aria-hidden="true" />
       <picture>
         {ready && hasTall && hasAvif ? (
           <source media={TALL} type="image/avif" srcSet={set(tall, 'avif')} sizes="100vw" />

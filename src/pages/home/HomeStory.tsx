@@ -6,6 +6,7 @@ import { Chapters } from './Chapters';
 import { NightCatalog } from './NightCatalog';
 import { StartCta } from './StartCta';
 import { DotName } from './DotName';
+import { ComingNext } from './ComingNext';
 
 /**
  * The detailed sections of the home page, below the first screen. Loaded as
@@ -34,6 +35,7 @@ export function StoryBottom({ site }: StoryProps) {
     <>
       <NightCatalog company={site.company} projects={site.projects} />
       <StartCta company={site.company} projects={site.projects} />
+      <ComingNext projects={site.projects} />
     </>
   );
 }

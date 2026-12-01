@@ -69,3 +69,33 @@
   block-size: 100%;
   object-fit: cover;
 }
+
+/* The second card: where the code (and a paper) can be read. */
+.source {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  min-width: 0;
+  --cat-ink: var(--color-ink);
+  --cat-soft: var(--color-ink-soft);
+  --cat-accent: var(--color-accent);
+  --cat-line: var(--color-border-strong);
+  --cat-hover: var(--color-surface-sunken);
+}
+
+.sourceTitle {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.sourceList {
+  border-block-start: 1px solid var(--color-border-strong);
+  min-width: 0;
+}

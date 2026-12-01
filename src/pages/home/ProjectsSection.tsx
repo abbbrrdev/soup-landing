@@ -59,6 +59,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
       id="projects"
       className={styles.section}
       aria-labelledby="projects-title"
+      data-index="All projects"
       tabIndex={-1}
     >
       <div className={styles.inner}>

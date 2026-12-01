@@ -8,9 +8,11 @@ import {
   ctaProject,
   companySlug,
   defaultMapProject,
+  docsLink,
   footerFacts,
   installProjects,
   linkCaption,
+  sourceLinks,
   tagRibbon,
   projectLinkColumns,
   sentences,
@@ -266,5 +268,50 @@ describe('footerFacts', () => {
 
   it('slugs the company name', () => {
     expect(companySlug('  Acme  Labs ')).toBe('acme-labs');
+  });
+});
+
+describe('docsLink', () => {
+  it('prefers a safe docs link, then a site link', () => {
+    const links = [
+      { kind: 'docs', url: 'javascript:alert(1)' },
+      { kind: 'site', url: 'https://acme.test' },
+      { kind: 'docs', url: 'https://docs.acme.test' },
+    ];
+    expect(docsLink(project('a', 'beta', { links }))).toEqual({
+      href: 'https://docs.acme.test/',
+      text: 'Read the docs',
+    });
+    expect(docsLink(project('a', 'beta', { links: links.slice(0, 2) }))?.text).toBe(
+      'Open the site',
+    );
+    expect(docsLink(project('a', 'beta'))).toBeUndefined();
+  });
+});
+
+describe('isLongText', () => {
+  it('folds more than four paragraphs or more than 600 characters', async () => {
+    const { isLongText } = await import('./text');
+    expect(isLongText(['a', 'b', 'c', 'd'])).toBe(false);
+    expect(isLongText(['a', 'b', 'c', 'd', 'e'])).toBe(true);
+    expect(isLongText(['x'.repeat(601)])).toBe(true);
+    expect(isLongText(['x'.repeat(600)])).toBe(false);
+  });
+});
+
+describe('sourceLinks', () => {
+  const gh = (url: string) => ({ kind: 'github', url });
+  it('prefers the company code link, then the picked project, and adds a paper', () => {
+    const a = project('a', 'beta', { links: [gh('https://g.test/a')] });
+    const b = project('b', 'beta', {
+      links: [gh('https://g.test/b'), { kind: 'paper', url: 'https://p.test/b' }],
+    });
+    const company = normalizeCompany({ name: 'Acme', links: [gh('https://g.test/acme')] });
+    expect(sourceLinks(company, [a, b], a)?.code.link.url).toBe('https://g.test/acme');
+    const plain = normalizeCompany({ name: 'Acme' });
+    const picked = sourceLinks(plain, [a, b], b);
+    expect(picked?.code.projectName).toBe('B');
+    expect(picked?.paper?.link.url).toBe('https://p.test/b');
+    expect(sourceLinks(plain, [project('c', 'beta')], undefined)).toBeUndefined();
   });
 });

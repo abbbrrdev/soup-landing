@@ -73,3 +73,25 @@
 .line {
   display: block;
 }
+
+/* Several commands: a small Copy at the end of each line. */
+.line[data-several] {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.line[data-several] code {
+  flex: 1;
+  min-width: 0;
+}
+
+.lineCopy {
+  flex: none;
+}
+
+.lineCopy button {
+  background: transparent;
+  color: var(--term-soft);
+  border-color: #4a4434;
+}

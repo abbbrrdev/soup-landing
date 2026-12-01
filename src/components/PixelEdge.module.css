@@ -1,5 +1,9 @@
 .edge {
   position: relative;
+  /* Overlap the next section by 1px and stay on top of it: no hairline gap
+     between the edge and the scene below at any zoom or pixel ratio. */
+  z-index: 1;
+  margin-block-end: -1px;
   inline-size: 100%;
   block-size: 60px;
   overflow: hidden;

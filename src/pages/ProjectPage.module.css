@@ -494,3 +494,17 @@
   background: var(--color-surface);
   min-width: 0;
 }
+
+/* A single feature: its title and text, no list. */
+.feature {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.featureTitle {
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

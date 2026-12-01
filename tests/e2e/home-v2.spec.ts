@@ -101,6 +101,22 @@ for (const dataset of DATASETS) {
         const box = await dots.boundingBox();
         expect(box !== null && box.width <= width && box.height > 20).toBe(true);
 
+        // Coming next: only for projects still in development, at most three cards.
+        const upcoming = raw.filter((p) => p.status === 'in_development').length;
+        const next = page.locator('section[aria-labelledby="next-title"]');
+        await expect(next).toHaveCount(upcoming > 0 ? 1 : 0);
+        if (upcoming > 0) await expect(next.locator('li')).toHaveCount(Math.min(3, upcoming));
+
+        // "On this page" (≥ 1280px): exactly the sections that are on the page.
+        if (width >= 1280) {
+          const index = page.getByRole('navigation', { name: 'On this page' });
+          await expect(index).toBeVisible();
+          const labels = await page
+            .locator('main [data-index]')
+            .evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.index));
+          await expect(index.locator('button')).toHaveCount(labels.length);
+        }
+
         // Status line on wide screens only; footer closing line.
         await expect(page.getByRole('complementary', { name: 'Page status' })).toBeVisible({
           visible: width >= 1024,

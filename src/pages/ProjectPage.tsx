@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { Suspense, lazy, useState, type CSSProperties } from 'react';
 import type { Project, Site } from '../data/types';
 import { findChildren, findParent } from '../data/normalize';
 import { homeOrder } from '../lib/groupProjects';
@@ -9,8 +9,9 @@ import { formatDate } from '../lib/text';
 import { homeHref, projectHref } from '../routing/routes';
 import { Counter } from '../components/Counter';
 import { InstallCommand } from '../components/InstallCommand';
-import { FeatureAccordion } from '../components/FeatureAccordion';
 import { FeatureSteps } from '../components/FeatureSteps';
+
+import { LongText } from '../components/LongText';
 import { LinkCatalog } from '../components/LinkCatalog';
 import { projectLinkColumns } from '../lib/homeModel';
 import { PixelEdge } from '../components/PixelEdge';
@@ -20,6 +21,11 @@ import { SafeText } from '../components/SafeText';
 import { StatusBadge } from '../components/StatusBadge';
 import { Sticker } from '../components/Sticker';
 import styles from './ProjectPage.module.css';
+
+/** Only projects with five or more features need it: its own chunk. */
+const FeatureExplorer = lazy(() =>
+  import('../components/FeatureExplorer').then((m) => ({ default: m.FeatureExplorer })),
+);
 
 interface ProjectPageProps {
   site: Site;
@@ -66,11 +72,13 @@ export function ProjectPage({ site, project }: ProjectPageProps) {
     project.tags.length > 0 ||
     Boolean(project.image && !imageSrc);
 
+  /** Five or more features get the full-width explorer below the main column. */
+  const explorer = project.features.length >= 5;
   const hasIntro = Boolean(project.summary || project.audience);
   const hasMain =
     project.highlights.length > 0 ||
     Boolean(project.install) ||
-    project.features.length > 0 ||
+    (project.features.length > 0 && !explorer) ||
     Boolean(project.description) ||
     Boolean(imageSrc);
 
@@ -186,7 +194,11 @@ export function ProjectPage({ site, project }: ProjectPageProps) {
           {hasMain ? (
             <div className={styles.main}>
               {project.highlights.length > 0 ? (
-                <section className={styles.section} aria-labelledby="highlights-title">
+                <section
+                  className={styles.section}
+                  aria-labelledby="highlights-title"
+                  data-index="Key numbers"
+                >
                   <h2 id="highlights-title" className={styles.sectionTitle}>
                     Key numbers
                   </h2>
@@ -217,7 +229,11 @@ export function ProjectPage({ site, project }: ProjectPageProps) {
               ) : null}
 
               {project.install ? (
-                <section className={styles.section} aria-labelledby="install-title">
+                <section
+                  className={styles.section}
+                  aria-labelledby="install-title"
+                  data-index="Install"
+                >
                   <h2 id="install-title" className={styles.sectionTitle}>
                     Install
                   </h2>
@@ -225,34 +241,41 @@ export function ProjectPage({ site, project }: ProjectPageProps) {
                 </section>
               ) : null}
 
-              {project.features.length > 0 ? (
-                <section className={styles.section} aria-labelledby="features-title">
+              {project.features.length > 0 && !explorer ? (
+                <section
+                  className={styles.section}
+                  aria-labelledby="features-title"
+                  data-index="What it can do"
+                >
                   <h2 id="features-title" className={styles.sectionTitle}>
                     What it can do
                   </h2>
-                  {/* Two to four features read as steps; one, or five and more, as an accordion. */}
-                  {project.features.length >= 2 && project.features.length <= 4 ? (
-                    <FeatureSteps features={project.features} />
-                  ) : (
-                    <div data-reveal="group" className={styles.features}>
-                      <FeatureAccordion features={project.features} />
+                  {/* One feature: a paragraph; two to four: steps (five and more: the explorer below). */}
+                  {project.features.length === 1 && project.features[0] ? (
+                    <div className={styles.feature}>
+                      <SafeText as="h3" className={styles.featureTitle}>
+                        {project.features[0].title}
+                      </SafeText>
+                      {project.features[0].text ? (
+                        <SafeText as="p">{project.features[0].text}</SafeText>
+                      ) : null}
                     </div>
+                  ) : (
+                    <FeatureSteps features={project.features} />
                   )}
                 </section>
               ) : null}
 
               {project.description ? (
-                <section className={styles.section} aria-labelledby="description-title">
+                <section
+                  className={styles.section}
+                  aria-labelledby="description-title"
+                  data-index="About"
+                >
                   <h2 id="description-title" className={styles.sectionTitle}>
                     About this project
                   </h2>
-                  <div className={styles.description}>
-                    {project.description.map((paragraph, i) => (
-                      <SafeText as="p" key={i}>
-                        {paragraph}
-                      </SafeText>
-                    ))}
-                  </div>
+                  <LongText paragraphs={project.description} className={styles.description} />
                 </section>
               ) : null}
 
@@ -262,8 +285,14 @@ export function ProjectPage({ site, project }: ProjectPageProps) {
         </div>
       ) : null}
 
+      {explorer ? (
+        <Suspense fallback={null}>
+          <FeatureExplorer project={project} />
+        </Suspense>
+      ) : null}
+
       {linkColumns.length > 0 ? (
-        <section className={styles.everything} aria-labelledby="links-title">
+        <section className={styles.everything} aria-labelledby="links-title" data-index="Links">
           <h2 id="links-title" className={styles.everythingTitle}>
             <span>Everything else.</span>{' '}
             <span className={styles.muted}>

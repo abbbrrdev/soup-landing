@@ -3,10 +3,10 @@
 /* Torn pixel edge for panels: static, 6px. Put it on an inner element when
    the outer one also assembles from particles (both use mask-image). */
 .ragged {
-  --rag-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='6' shape-rendering='crispEdges'%3E%3Cpath d='M6 0h3v3h-3zM18 0h3v3h-3zM21 0h3v3h-3zM33 0h3v3h-3zM36 0h3v3h-3zM42 0h3v3h-3zM48 0h3v3h-3zM0 3h3v3h-3zM6 3h3v3h-3zM9 3h3v3h-3zM12 3h3v3h-3zM15 3h3v3h-3zM21 3h3v3h-3zM24 3h3v3h-3zM30 3h3v3h-3zM33 3h3v3h-3zM36 3h3v3h-3zM39 3h3v3h-3zM45 3h3v3h-3zM48 3h3v3h-3zM51 3h3v3h-3zM54 3h3v3h-3z'/%3E%3C/svg%3E");
-  --rag-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='6' shape-rendering='crispEdges'%3E%3Cpath d='M0 3h3v3h-3zM9 3h3v3h-3zM15 3h3v3h-3zM24 3h3v3h-3zM33 3h3v3h-3zM39 3h3v3h-3zM45 3h3v3h-3zM51 3h3v3h-3zM57 3h3v3h-3zM0 0h3v3h-3zM3 0h3v3h-3zM6 0h3v3h-3zM9 0h3v3h-3zM15 0h3v3h-3zM18 0h3v3h-3zM21 0h3v3h-3zM24 0h3v3h-3zM27 0h3v3h-3zM30 0h3v3h-3zM33 0h3v3h-3zM36 0h3v3h-3zM39 0h3v3h-3zM42 0h3v3h-3zM45 0h3v3h-3zM48 0h3v3h-3zM51 0h3v3h-3zM54 0h3v3h-3zM57 0h3v3h-3z'/%3E%3C/svg%3E");
-  --rag-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='60' shape-rendering='crispEdges'%3E%3Cpath d='M0 9h3v3h-3zM0 12h3v3h-3zM0 15h3v3h-3zM0 24h3v3h-3zM0 33h3v3h-3zM0 42h3v3h-3zM0 45h3v3h-3zM0 48h3v3h-3zM0 57h3v3h-3zM3 0h3v3h-3zM3 3h3v3h-3zM3 6h3v3h-3zM3 9h3v3h-3zM3 12h3v3h-3zM3 15h3v3h-3zM3 21h3v3h-3zM3 24h3v3h-3zM3 27h3v3h-3zM3 30h3v3h-3zM3 33h3v3h-3zM3 36h3v3h-3zM3 39h3v3h-3zM3 42h3v3h-3zM3 45h3v3h-3zM3 48h3v3h-3zM3 51h3v3h-3zM3 54h3v3h-3zM3 57h3v3h-3z'/%3E%3C/svg%3E");
-  --rag-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='60' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h3v3h-3zM3 3h3v3h-3zM3 6h3v3h-3zM3 18h3v3h-3zM3 24h3v3h-3zM3 39h3v3h-3zM3 45h3v3h-3zM3 51h3v3h-3zM0 0h3v3h-3zM0 3h3v3h-3zM0 6h3v3h-3zM0 9h3v3h-3zM0 12h3v3h-3zM0 15h3v3h-3zM0 18h3v3h-3zM0 24h3v3h-3zM0 33h3v3h-3zM0 36h3v3h-3zM0 39h3v3h-3zM0 42h3v3h-3zM0 45h3v3h-3zM0 48h3v3h-3zM0 51h3v3h-3zM0 54h3v3h-3z'/%3E%3C/svg%3E");
+  --rag-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1024' height='6' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h3v3h-3zM12 0h9v3h-9zM27 0h3v3h-3zM39 0h3v3h-3zM48 0h3v3h-3zM57 0h9v3h-9zM75 0h6v3h-6zM93 0h6v3h-6zM108 0h3v3h-3zM117 0h6v3h-6zM135 0h3v3h-3zM144 0h3v3h-3zM153 0h3v3h-3zM165 0h3v3h-3zM171 0h3v3h-3zM177 0h3v3h-3zM183 0h3v3h-3zM195 0h3v3h-3zM204 0h6v3h-6zM216 0h6v3h-6zM228 0h12v3h-12zM243 0h3v3h-3zM249 0h3v3h-3zM258 0h6v3h-6zM273 0h3v3h-3zM279 0h3v3h-3zM285 0h3v3h-3zM303 0h12v3h-12zM324 0h3v3h-3zM354 0h12v3h-12zM372 0h3v3h-3zM378 0h3v3h-3zM390 0h3v3h-3zM411 0h3v3h-3zM426 0h15v3h-15zM456 0h3v3h-3zM477 0h3v3h-3zM495 0h12v3h-12zM531 0h3v3h-3zM549 0h6v3h-6zM561 0h9v3h-9zM576 0h6v3h-6zM588 0h3v3h-3zM603 0h12v3h-12zM624 0h3v3h-3zM633 0h6v3h-6zM645 0h6v3h-6zM654 0h3v3h-3zM669 0h3v3h-3zM678 0h3v3h-3zM687 0h3v3h-3zM699 0h6v3h-6zM711 0h3v3h-3zM720 0h12v3h-12zM735 0h3v3h-3zM747 0h3v3h-3zM768 0h3v3h-3zM774 0h6v3h-6zM795 0h3v3h-3zM810 0h3v3h-3zM816 0h6v3h-6zM828 0h6v3h-6zM837 0h3v3h-3zM843 0h6v3h-6zM852 0h3v3h-3zM858 0h9v3h-9zM870 0h3v3h-3zM882 0h9v3h-9zM894 0h6v3h-6zM906 0h3v3h-3zM912 0h6v3h-6zM927 0h3v3h-3zM933 0h3v3h-3zM942 0h6v3h-6zM951 0h3v3h-3zM960 0h9v3h-9zM975 0h3v3h-3zM981 0h3v3h-3zM993 0h3v3h-3zM999 0h3v3h-3zM1005 0h15v3h-15zM0 3h18v3h-18zM21 3h21v3h-21zM48 3h3v3h-3zM54 3h12v3h-12zM69 3h9v3h-9zM81 3h12v3h-12zM96 3h21v3h-21zM120 3h111v3h-111zM234 3h3v3h-3zM243 3h18v3h-18zM264 3h9v3h-9zM276 3h15v3h-15zM294 3h9v3h-9zM306 3h9v3h-9zM318 3h21v3h-21zM342 3h30v3h-30zM375 3h3v3h-3zM381 3h6v3h-6zM390 3h9v3h-9zM402 3h27v3h-27zM435 3h60v3h-60zM498 3h3v3h-3zM504 3h36v3h-36zM543 3h21v3h-21zM567 3h3v3h-3zM573 3h12v3h-12zM588 3h9v3h-9zM603 3h3v3h-3zM609 3h3v3h-3zM615 3h12v3h-12zM633 3h12v3h-12zM651 3h18v3h-18zM672 3h3v3h-3zM678 3h3v3h-3zM684 3h12v3h-12zM699 3h6v3h-6zM708 3h15v3h-15zM726 3h42v3h-42zM771 3h9v3h-9zM783 3h27v3h-27zM813 3h36v3h-36zM852 3h24v3h-24zM879 3h12v3h-12zM894 3h48v3h-48zM945 3h6v3h-6zM954 3h3v3h-3zM960 3h12v3h-12zM975 3h15v3h-15zM993 3h15v3h-15z'/%3E%3C/svg%3E");
+  --rag-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1024' height='6' shape-rendering='crispEdges'%3E%3Cpath d='M3 3h3v3h-3zM9 3h3v3h-3zM15 3h6v3h-6zM24 3h3v3h-3zM33 3h6v3h-6zM42 3h15v3h-15zM60 3h3v3h-3zM69 3h12v3h-12zM84 3h21v3h-21zM111 3h6v3h-6zM126 3h3v3h-3zM132 3h6v3h-6zM141 3h6v3h-6zM162 3h6v3h-6zM186 3h9v3h-9zM201 3h3v3h-3zM207 3h6v3h-6zM222 3h6v3h-6zM237 3h3v3h-3zM252 3h6v3h-6zM267 3h3v3h-3zM285 3h3v3h-3zM294 3h6v3h-6zM306 3h9v3h-9zM318 3h6v3h-6zM336 3h3v3h-3zM342 3h12v3h-12zM360 3h6v3h-6zM369 3h6v3h-6zM381 3h6v3h-6zM399 3h18v3h-18zM423 3h3v3h-3zM450 3h9v3h-9zM462 3h3v3h-3zM468 3h3v3h-3zM474 3h9v3h-9zM489 3h3v3h-3zM504 3h12v3h-12zM522 3h3v3h-3zM531 3h3v3h-3zM540 3h3v3h-3zM549 3h3v3h-3zM555 3h3v3h-3zM561 3h3v3h-3zM567 3h6v3h-6zM579 3h6v3h-6zM588 3h3v3h-3zM594 3h3v3h-3zM606 3h3v3h-3zM615 3h6v3h-6zM627 3h3v3h-3zM633 3h6v3h-6zM654 3h3v3h-3zM678 3h9v3h-9zM693 3h3v3h-3zM699 3h3v3h-3zM708 3h3v3h-3zM714 3h12v3h-12zM735 3h9v3h-9zM747 3h3v3h-3zM753 3h3v3h-3zM762 3h3v3h-3zM768 3h3v3h-3zM777 3h9v3h-9zM792 3h9v3h-9zM822 3h3v3h-3zM831 3h3v3h-3zM840 3h3v3h-3zM852 3h3v3h-3zM858 3h3v3h-3zM864 3h3v3h-3zM870 3h9v3h-9zM882 3h3v3h-3zM891 3h12v3h-12zM909 3h3v3h-3zM918 3h3v3h-3zM927 3h6v3h-6zM936 3h3v3h-3zM942 3h6v3h-6zM951 3h6v3h-6zM960 3h3v3h-3zM966 3h3v3h-3zM981 3h9v3h-9zM993 3h9v3h-9zM1005 3h3v3h-3zM1011 3h12v3h-12zM3 0h66v3h-66zM72 0h3v3h-3zM78 0h6v3h-6zM87 0h18v3h-18zM108 0h21v3h-21zM132 0h12v3h-12zM147 0h3v3h-3zM153 0h3v3h-3zM162 0h6v3h-6zM171 0h15v3h-15zM189 0h12v3h-12zM204 0h12v3h-12zM219 0h9v3h-9zM231 0h6v3h-6zM240 0h9v3h-9zM252 0h6v3h-6zM261 0h6v3h-6zM270 0h12v3h-12zM285 0h12v3h-12zM300 0h3v3h-3zM306 0h24v3h-24zM333 0h72v3h-72zM408 0h6v3h-6zM417 0h39v3h-39zM459 0h6v3h-6zM468 0h12v3h-12zM486 0h33v3h-33zM522 0h15v3h-15zM540 0h6v3h-6zM549 0h12v3h-12zM564 0h12v3h-12zM579 0h3v3h-3zM588 0h15v3h-15zM606 0h18v3h-18zM627 0h39v3h-39zM669 0h15v3h-15zM690 0h6v3h-6zM699 0h9v3h-9zM711 0h30v3h-30zM744 0h21v3h-21zM768 0h24v3h-24zM795 0h6v3h-6zM804 0h3v3h-3zM810 0h21v3h-21zM834 0h21v3h-21zM858 0h27v3h-27zM888 0h39v3h-39zM930 0h36v3h-36zM969 0h3v3h-3zM978 0h3v3h-3zM984 0h24v3h-24z'/%3E%3C/svg%3E");
+  --rag-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='1024' shape-rendering='crispEdges'%3E%3Cpath d='M0 3h3v6h-3zM0 18h3v3h-3zM0 36h3v3h-3zM0 42h3v12h-3zM0 57h3v3h-3zM0 72h3v9h-3zM0 84h3v3h-3zM0 90h3v9h-3zM0 102h3v6h-3zM0 111h3v6h-3zM0 120h3v6h-3zM0 135h3v15h-3zM0 153h3v9h-3zM0 165h3v6h-3zM0 180h3v3h-3zM0 201h3v3h-3zM0 207h3v15h-3zM0 228h3v6h-3zM0 237h3v6h-3zM0 249h3v3h-3zM0 261h3v9h-3zM0 273h3v3h-3zM0 279h3v6h-3zM0 300h3v6h-3zM0 309h3v3h-3zM0 318h3v9h-3zM0 336h3v6h-3zM0 348h3v3h-3zM0 354h3v3h-3zM0 366h3v3h-3zM0 372h3v6h-3zM0 396h3v3h-3zM0 408h3v3h-3zM0 423h3v3h-3zM0 435h3v6h-3zM0 444h3v9h-3zM0 456h3v6h-3zM0 465h3v3h-3zM0 474h3v3h-3zM0 489h3v18h-3zM0 516h3v3h-3zM0 531h3v3h-3zM0 546h3v3h-3zM0 552h3v3h-3zM0 570h3v6h-3zM0 591h3v3h-3zM0 600h3v3h-3zM0 609h3v3h-3zM0 624h3v3h-3zM0 630h3v3h-3zM0 636h3v6h-3zM0 651h3v6h-3zM0 660h3v12h-3zM0 678h3v12h-3zM0 699h3v6h-3zM0 708h3v6h-3zM0 723h3v9h-3zM0 735h3v6h-3zM0 744h3v3h-3zM0 753h3v3h-3zM0 765h3v3h-3zM0 771h3v3h-3zM0 777h3v3h-3zM0 783h3v9h-3zM0 807h3v3h-3zM0 813h3v18h-3zM0 837h3v3h-3zM0 843h3v6h-3zM0 867h3v3h-3zM0 876h3v12h-3zM0 891h3v3h-3zM0 900h3v3h-3zM0 918h3v3h-3zM0 930h3v3h-3zM0 936h3v3h-3zM0 948h3v3h-3zM0 987h3v3h-3zM0 993h3v3h-3zM0 999h3v9h-3zM0 1011h3v3h-3zM0 1017h3v3h-3zM3 0h3v12h-3zM3 15h3v33h-3zM3 51h3v21h-3zM3 75h3v108h-3zM3 186h3v18h-3zM3 207h3v12h-3zM3 222h3v33h-3zM3 258h3v18h-3zM3 279h3v30h-3zM3 312h3v30h-3zM3 345h3v48h-3zM3 399h3v6h-3zM3 408h3v15h-3zM3 426h3v3h-3zM3 435h3v3h-3zM3 441h3v36h-3zM3 480h3v9h-3zM3 492h3v18h-3zM3 513h3v6h-3zM3 522h3v33h-3zM3 558h3v6h-3zM3 567h3v45h-3zM3 615h3v33h-3zM3 651h3v12h-3zM3 666h3v6h-3zM3 675h3v18h-3zM3 696h3v30h-3zM3 729h3v6h-3zM3 738h3v18h-3zM3 759h3v3h-3zM3 765h3v3h-3zM3 777h3v3h-3zM3 783h3v27h-3zM3 813h3v33h-3zM3 852h3v3h-3zM3 861h3v3h-3zM3 867h3v42h-3zM3 912h3v18h-3zM3 933h3v3h-3zM3 939h3v21h-3zM3 963h3v3h-3zM3 975h3v3h-3zM3 981h3v36h-3zM3 1020h3v3h-3z'/%3E%3C/svg%3E");
+  --rag-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='1024' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h3v6h-3zM3 9h3v3h-3zM3 15h3v3h-3zM3 30h3v18h-3zM3 51h3v3h-3zM3 60h3v3h-3zM3 66h3v18h-3zM3 87h3v3h-3zM3 93h3v6h-3zM3 102h3v3h-3zM3 108h3v3h-3zM3 120h3v6h-3zM3 129h3v3h-3zM3 141h3v6h-3zM3 156h3v3h-3zM3 168h3v6h-3zM3 189h3v6h-3zM3 204h3v6h-3zM3 213h3v12h-3zM3 231h3v9h-3zM3 243h3v3h-3zM3 249h3v3h-3zM3 258h3v3h-3zM3 267h3v6h-3zM3 282h3v3h-3zM3 288h3v3h-3zM3 318h3v3h-3zM3 324h3v6h-3zM3 333h3v3h-3zM3 339h3v12h-3zM3 357h3v3h-3zM3 366h3v3h-3zM3 372h3v3h-3zM3 381h3v9h-3zM3 393h3v6h-3zM3 402h3v6h-3zM3 417h3v6h-3zM3 426h3v3h-3zM3 438h3v6h-3zM3 456h3v6h-3zM3 468h3v6h-3zM3 489h3v18h-3zM3 513h3v12h-3zM3 531h3v3h-3zM3 543h3v6h-3zM3 555h3v9h-3zM3 567h3v3h-3zM3 585h3v6h-3zM3 600h3v6h-3zM3 609h3v3h-3zM3 615h3v3h-3zM3 624h3v3h-3zM3 630h3v6h-3zM3 639h3v3h-3zM3 645h3v3h-3zM3 651h3v3h-3zM3 663h3v3h-3zM3 675h3v3h-3zM3 681h3v15h-3zM3 699h3v6h-3zM3 717h3v3h-3zM3 723h3v3h-3zM3 732h3v18h-3zM3 753h3v3h-3zM3 765h3v3h-3zM3 777h3v6h-3zM3 789h3v9h-3zM3 813h3v6h-3zM3 822h3v3h-3zM3 831h3v3h-3zM3 849h3v6h-3zM3 858h3v3h-3zM3 873h3v6h-3zM3 882h3v3h-3zM3 891h3v6h-3zM3 900h3v9h-3zM3 927h3v6h-3zM3 936h3v3h-3zM3 948h3v3h-3zM3 960h3v3h-3zM3 969h3v3h-3zM3 975h3v6h-3zM3 984h3v3h-3zM3 1011h3v3h-3zM0 0h3v18h-3zM0 21h3v60h-3zM0 84h3v27h-3zM0 114h3v15h-3zM0 132h3v3h-3zM0 138h3v45h-3zM0 186h3v6h-3zM0 195h3v3h-3zM0 201h3v15h-3zM0 219h3v9h-3zM0 231h3v30h-3zM0 264h3v18h-3zM0 285h3v21h-3zM0 312h3v30h-3zM0 345h3v15h-3zM0 363h3v6h-3zM0 372h3v12h-3zM0 387h3v15h-3zM0 405h3v12h-3zM0 420h3v9h-3zM0 432h3v6h-3zM0 441h3v3h-3zM0 447h3v9h-3zM0 459h3v24h-3zM0 486h3v36h-3zM0 525h3v3h-3zM0 531h3v12h-3zM0 546h3v3h-3zM0 552h3v15h-3zM0 570h3v12h-3zM0 585h3v57h-3zM0 645h3v3h-3zM0 651h3v9h-3zM0 663h3v3h-3zM0 669h3v33h-3zM0 705h3v36h-3zM0 747h3v72h-3zM0 825h3v21h-3zM0 852h3v18h-3zM0 873h3v30h-3zM0 906h3v9h-3zM0 918h3v6h-3zM0 927h3v15h-3zM0 948h3v33h-3zM0 984h3v3h-3zM0 990h3v3h-3zM0 996h3v3h-3zM0 1002h3v12h-3zM0 1017h3v3h-3z'/%3E%3C/svg%3E");
   --rag-layers:
     var(--rag-top), var(--rag-bottom), var(--rag-left), var(--rag-right), linear-gradient(#000 0 0);
   -webkit-mask-image: var(--rag-layers);
@@ -24,42 +24,18 @@
     top right,
     center;
   -webkit-mask-size:
-    60px 6px,
-    60px 6px,
-    6px 60px,
-    6px 60px,
+    1024px 6px,
+    1024px 6px,
+    6px 1024px,
+    6px 1024px,
     calc(100% - 12px) calc(100% - 12px);
   mask-size:
-    60px 6px,
-    60px 6px,
-    6px 60px,
-    6px 60px,
+    1024px 6px,
+    1024px 6px,
+    6px 1024px,
+    6px 1024px,
     calc(100% - 12px) calc(100% - 12px);
   -webkit-mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y, no-repeat;
   mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y, no-repeat;
   border-radius: 0;
-}
-
-/* Only the top edge torn (grass strip, scene bottoms). */
-.raggedTop {
-  -webkit-mask-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='6' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h3v3h-3zM6 0h3v3h-3zM15 0h3v3h-3zM21 0h3v3h-3zM36 0h3v3h-3zM51 0h3v3h-3zM54 0h3v3h-3zM0 3h3v3h-3zM6 3h3v3h-3zM9 3h3v3h-3zM12 3h3v3h-3zM15 3h3v3h-3zM18 3h3v3h-3zM21 3h3v3h-3zM24 3h3v3h-3zM30 3h3v3h-3zM33 3h3v3h-3zM36 3h3v3h-3zM39 3h3v3h-3zM42 3h3v3h-3zM45 3h3v3h-3zM48 3h3v3h-3zM51 3h3v3h-3zM54 3h3v3h-3zM57 3h3v3h-3z'/%3E%3C/svg%3E"),
-    linear-gradient(#000 0 0);
-  mask-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='6' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h3v3h-3zM6 0h3v3h-3zM15 0h3v3h-3zM21 0h3v3h-3zM36 0h3v3h-3zM51 0h3v3h-3zM54 0h3v3h-3zM0 3h3v3h-3zM6 3h3v3h-3zM9 3h3v3h-3zM12 3h3v3h-3zM15 3h3v3h-3zM18 3h3v3h-3zM21 3h3v3h-3zM24 3h3v3h-3zM30 3h3v3h-3zM33 3h3v3h-3zM36 3h3v3h-3zM39 3h3v3h-3zM42 3h3v3h-3zM45 3h3v3h-3zM48 3h3v3h-3zM51 3h3v3h-3zM54 3h3v3h-3zM57 3h3v3h-3z'/%3E%3C/svg%3E"),
-    linear-gradient(#000 0 0);
-  -webkit-mask-position:
-    top left,
-    bottom left;
-  mask-position:
-    top left,
-    bottom left;
-  -webkit-mask-size:
-    60px 6px,
-    100% calc(100% - 6px);
-  mask-size:
-    60px 6px,
-    100% calc(100% - 6px);
-  -webkit-mask-repeat: repeat-x, no-repeat;
-  mask-repeat: repeat-x, no-repeat;
 }

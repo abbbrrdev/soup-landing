@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Company, Project } from '../../data/types';
-import { ctaProject, installProjects } from '../../lib/homeModel';
+import { ctaProject, installProjects, sourceLinks } from '../../lib/homeModel';
+import { CatalogLink } from '../../components/LinkCatalog';
 import { decor } from '../../lib/decor';
 import { safeUrl } from '../../lib/safeUrl';
 import { DecorPicture } from '../../components/DecorPicture';
@@ -28,10 +29,11 @@ export function StartCta({ company, projects }: StartCtaProps) {
   const project = installable.find((p) => p.id === selectedId) ?? installable[0];
   const card = decor('footer-card');
   const mailto = company.contactEmail ? safeUrl(`mailto:${company.contactEmail}`) : undefined;
+  const source = sourceLinks(company, projects, project);
   if (!project?.install && !company.contactEmail) return null;
 
   return (
-    <section className={styles.section} aria-labelledby="cta-title">
+    <section className={styles.section} aria-labelledby="cta-title" data-index="Start">
       <div className={styles.text}>
         {project?.install ? (
           <>
@@ -43,6 +45,21 @@ export function StartCta({ company, projects }: StartCtaProps) {
               </span>
             </h2>
             <InstallTabs projects={installable} selectedId={project.id} onSelect={setSelectedId} />
+            {source ? (
+              <div className={styles.source} data-reveal="card">
+                <h3 className={styles.sourceTitle}>Read the source</h3>
+                <ul className={styles.sourceList}>
+                  <li>
+                    <CatalogLink entry={source.code} />
+                  </li>
+                  {source.paper ? (
+                    <li>
+                      <CatalogLink entry={source.paper} />
+                    </li>
+                  ) : null}
+                </ul>
+              </div>
+            ) : null}
           </>
         ) : (
           <>

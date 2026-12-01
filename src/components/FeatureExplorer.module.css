@@ -1,0 +1,288 @@
+.title {
+  font-size: var(--fs-h2);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: var(--color-ink-muted);
+  font-weight: 500;
+}
+
+.number {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.text {
+  color: var(--color-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- plain list: narrow screens, reduced motion, captures ---------- */
+
+.plain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-block: var(--space-7) 0;
+  padding-inline: var(--gutter);
+  inline-size: 100%;
+  min-width: 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  border-block-start: 1px solid var(--color-border-strong);
+  min-width: 0;
+}
+
+.plainItem {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  border-block-end: 1px solid var(--color-border-strong);
+  min-width: 0;
+}
+
+.plainItem > .number {
+  padding-block-start: 0.35em;
+}
+
+.plainBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.plainTitle {
+  font-size: var(--fs-lead);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- sticky explorer: wide screens ---------- */
+
+.explorer {
+  position: relative;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  inline-size: 100%;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-6);
+  block-size: 100vh;
+  padding-block: calc(var(--nav-height) + var(--space-5)) var(--space-7);
+  min-width: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+  gap: var(--space-7);
+  align-items: start;
+  min-width: 0;
+}
+
+.grid[data-has-card] {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 1.1fr);
+}
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3);
+  border: 1px solid transparent;
+  background: none;
+  color: var(--color-ink-soft);
+  font: inherit;
+  font-size: var(--fs-small);
+  text-align: start;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.pick:hover {
+  color: var(--color-ink);
+}
+
+.pick[aria-current] {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+/* Empty square; filled with the accent on the active one. */
+.box {
+  flex: none;
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  box-shadow: inset 0 0 0 1.5px var(--color-border-strong);
+}
+
+.pick[aria-current] .box {
+  background: var(--color-accent);
+  box-shadow: none;
+}
+
+.pickTitle {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.chevron {
+  flex: none;
+  visibility: hidden;
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+}
+
+.pick[aria-current] .chevron {
+  visibility: visible;
+}
+
+.active {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-6);
+  min-block-size: 18rem;
+  min-width: 0;
+}
+
+/* A new feature assembles in a short pixel sweep (one mask, only its front moves). */
+@property --fx {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 100%;
+}
+
+.activeBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  animation: feature-in 240ms steps(6, end) both;
+  -webkit-mask-image:
+    linear-gradient(to top, #000 calc(var(--fx) - 8%), transparent calc(var(--fx) - 8%)),
+    var(--noise-4), linear-gradient(to top, #000 var(--fx), transparent var(--fx));
+  mask-image:
+    linear-gradient(to top, #000 calc(var(--fx) - 8%), transparent calc(var(--fx) - 8%)),
+    var(--noise-4), linear-gradient(to top, #000 var(--fx), transparent var(--fx));
+  -webkit-mask-repeat: no-repeat, repeat, no-repeat;
+  mask-repeat: no-repeat, repeat, no-repeat;
+  -webkit-mask-size:
+    100% 100%,
+    64px 64px,
+    100% 100%;
+  mask-size:
+    100% 100%,
+    64px 64px,
+    100% 100%;
+  -webkit-mask-composite: source-over, source-in;
+  mask-composite: add, intersect;
+}
+
+@keyframes feature-in {
+  from {
+    --fx: 0%;
+  }
+  to {
+    --fx: 108%;
+  }
+}
+
+.activeNumber {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  color: var(--color-accent);
+}
+
+.activeTitle {
+  font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.activeText {
+  font-size: var(--fs-lead);
+  color: var(--color-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.counter {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.06em;
+  color: var(--color-ink-muted);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.chip {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  padding-block: var(--space-1);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  font-size: var(--fs-small);
+  color: var(--color-ink-soft);
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+.chipValue {
+  flex: none;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.docs {
+  align-self: flex-start;
+  font-weight: 600;
+}

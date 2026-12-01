@@ -1,0 +1,31 @@
+.star {
+  position: absolute;
+  inline-size: 56px;
+  block-size: 2px;
+  background: linear-gradient(90deg, rgb(246 239 217 / 0), rgb(246 239 217 / 0.6) 70%, #fff 70%);
+  transform-origin: 100% 50%;
+  rotate: 28deg;
+  opacity: 0;
+  pointer-events: none;
+  animation: shoot 1s steps(14) forwards;
+}
+
+@keyframes shoot {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    translate: 150px 80px;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star {
+    display: none;
+  }
+}

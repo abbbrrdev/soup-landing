@@ -6,12 +6,18 @@
  * towards the fill. Pure drawing code; PixelEdge wires it to scroll.
  */
 
-/** Stable hash of a cell in [0, 1). */
+/**
+ * Stable hash of a cell in [0, 1): a full-avalanche integer mix
+ * ("lowbias32"), so neighbouring cells are unrelated — no runs, no stripes,
+ * no repeat along a row at any width.
+ */
 export function hash(x: number, y: number, salt = 0): number {
-  let h = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(salt, 83492791)) >>> 0;
+  let h = (Math.imul(x, 0x9e3779b1) ^ Math.imul(y, 0x85ebca77) ^ Math.imul(salt, 0xc2b2ae3d)) >>> 0;
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x7feb352d) >>> 0;
   h ^= h >>> 15;
-  h = Math.imul(h, 2246822519) >>> 0;
-  h ^= h >>> 13;
+  h = Math.imul(h, 0x846ca68b) >>> 0;
+  h ^= h >>> 16;
   return (h >>> 0) / 4294967296;
 }
 

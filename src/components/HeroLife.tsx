@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react';
+import { ShootingStar } from './ShootingStar';
 import styles from './HeroLife.module.css';
 
 /**
@@ -269,47 +270,7 @@ const BIRDS = [
   { x: -60, y: 12, scale: 0.7, flap: -0.17 },
 ];
 
-interface ShootingStar {
-  id: number;
-  x: number;
-  y: number;
-  duration: number;
-}
-
-function useShootingStar(running: boolean): ShootingStar | null {
-  const [star, setStar] = useState<ShootingStar | null>(null);
-  useEffect(() => {
-    if (!running) {
-      setStar(null);
-      return;
-    }
-    let timer = 0;
-    let id = 0;
-    const schedule = () => {
-      timer = window.setTimeout(
-        () => {
-          const duration = between(0.8, 1.2);
-          setStar({ id: ++id, x: between(55, 88), y: between(5, 30), duration });
-          timer = window.setTimeout(
-            () => {
-              setStar(null);
-              schedule();
-            },
-            duration * 1000 + 100,
-          );
-        },
-        between(8000, 20_000),
-      );
-    };
-    schedule();
-    return () => window.clearTimeout(timer);
-  }, [running]);
-  return star;
-}
-
 export function SkyLife({ theme, running }: { theme: Theme; running: boolean }) {
-  const star = useShootingStar(running && theme === 'night');
-
   if (theme === 'day') {
     return (
       <span className={styles.flock}>
@@ -334,15 +295,5 @@ export function SkyLife({ theme, running }: { theme: Theme; running: boolean }) 
     );
   }
 
-  return star ? (
-    <span
-      key={star.id}
-      className={styles.shootingStar}
-      style={{
-        left: `${star.x}%`,
-        top: `calc(var(--nav-height) + ${star.y}%)`,
-        animationDuration: `${star.duration}s`,
-      }}
-    />
-  ) : null;
+  return <ShootingStar running={running} topOffset="var(--nav-height)" />;
 }

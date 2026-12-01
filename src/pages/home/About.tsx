@@ -16,7 +16,13 @@ export function About({ company }: AboutProps) {
   const dark = useIsDark();
 
   return (
-    <section id="about" className={styles.section} aria-labelledby="about-title" tabIndex={-1}>
+    <section
+      id="about"
+      className={styles.section}
+      aria-labelledby="about-title"
+      tabIndex={-1}
+      data-index="About"
+    >
       <div className={styles.sky} aria-hidden="true">
         {/* The hero's cloud sprites, so the two skies match. */}
         <img

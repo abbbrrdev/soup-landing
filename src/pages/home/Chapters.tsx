@@ -13,7 +13,7 @@ export function Chapters({ projects }: ChaptersProps) {
   const chapters = chapterProjects(projects);
   if (chapters.length === 0) return null;
   return (
-    <section className={styles.section} aria-labelledby="chapters-title">
+    <section className={styles.section} aria-labelledby="chapters-title" data-index="Up close">
       <SectionHead
         eyebrow="Up close"
         id="chapters-title"

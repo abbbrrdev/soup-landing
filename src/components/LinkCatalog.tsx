@@ -49,7 +49,7 @@ function isInternal(href: string): boolean {
  * One full-width row: the label, a small mono caption below (the project, or
  * the domain), an arrow on the far side: "↗" leaves the site, "→" does not.
  */
-function CatalogLink({ entry }: { entry: CatalogEntry }) {
+export function CatalogLink({ entry }: { entry: CatalogEntry }) {
   const { link } = entry;
   const href = safeUrl(link.url);
   const caption = linkCaption(entry);

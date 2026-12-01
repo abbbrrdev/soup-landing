@@ -36,7 +36,7 @@ export function CompanyMap({ company, projects }: CompanyMapProps) {
   const count = projects.length;
 
   return (
-    <section className={styles.section} aria-labelledby="map-title">
+    <section className={styles.section} aria-labelledby="map-title" data-index="Projects map">
       <SectionHead
         eyebrow="How it fits together"
         id="map-title"

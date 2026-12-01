@@ -8,8 +8,12 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  min-block-size: 100vh;
   color: var(--panel-ink);
-  /* The picture sits at the bottom at its own ratio; the content leaves room for the landscape. */
+  /* The sky above the picture: the picture's own top colour (nightStars.css),
+     the same as the pixel edge above, so neither edge shows a seam. */
+  background: var(--night-sky);
+  /* Room under the catalogue for the landscape at the bottom of the picture. */
   --landscape: 24vw;
   padding-block: var(--space-6) calc(var(--landscape) + var(--space-8));
 }
@@ -20,41 +24,87 @@
   }
 }
 
+/* The picture: as wide as the scene, pinned to its bottom, at least a full
+   frame tall (cropped at the sides if the scene is narrow); its top fades
+   into the sky colour, so there is never a straight seam. */
 .picture {
   position: absolute;
   z-index: -1;
   inset-inline: 0;
   bottom: 0;
   inline-size: 100%;
-  block-size: auto;
-  aspect-ratio: 1672 / 941;
-  background: var(--lqip-wide) center / cover no-repeat;
+  block-size: max(calc(100vw * 941 / 1672), 60%);
+  max-block-size: 100%;
   max-width: none;
+  object-fit: cover;
+  object-position: center bottom;
+  background: var(--lqip-wide) center bottom / cover no-repeat;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
 }
 
 @media (max-width: 1023px) {
   .picture[data-tall] {
-    aspect-ratio: 941 / 1672;
+    block-size: max(calc(100vw * 1672 / 941), 60%);
     background-image: var(--lqip-tall);
   }
 }
 
-/* A few still stars for the sky above the picture (and instead of it). */
-.stars {
+/* Pixel stars over the whole scene: three tiles of co-prime sizes, two of
+   them twinkling out of step. */
+.sky {
   position: absolute;
   z-index: -2;
   inset: 0;
-  background-image:
-    radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 33% 8%, #dfe6ff 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 58% 22%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 77% 12%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 90% 30%, #dfe6ff 50%, transparent 51%),
-    radial-gradient(1px 1px at 22% 40%, #fff 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 46% 52%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 68% 44%, #dfe6ff 50%, transparent 51%);
-  background-size: 640px 520px;
-  opacity: 0.7;
+  pointer-events: none;
+}
+
+.starsSmall,
+.starsBig,
+.twinkle {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+  image-rendering: pixelated;
+}
+
+.starsSmall {
+  background-image: var(--stars-small);
+}
+
+.starsBig {
+  background-image: var(--stars-big);
+  background-position: 131px 57px;
+}
+
+.twinkle {
+  background-image: var(--stars-twinkle);
+  animation: twinkle 2.4s steps(2, jump-none) infinite alternate;
+}
+
+.twinkleLate {
+  background-position: 211px 149px;
+  animation-duration: 3.1s;
+  animation-delay: -1.3s;
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twinkle {
+    animation: none;
+  }
+}
+
+:global(.fx-off) .twinkle {
+  animation: none;
 }
 
 .inner {
@@ -72,12 +122,13 @@
   min-width: 0;
 }
 
-/* Dark glass catalogue with a torn pixel edge. */
+/* Dark glass catalogue with a torn pixel edge: the sky and stars show
+   through; 80% keeps even the grey captions ≥ 4.5:1 over the moon. */
 .panel {
   padding: clamp(var(--space-5), 3vw, var(--space-7));
-  background: rgb(8 14 38 / 0.72);
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  background: rgb(8 14 38 / 0.8);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   min-width: 0;
   --color-focus: var(--panel-ink);
 }

@@ -15,11 +15,14 @@ import { afterFirstScreen } from './lib/afterFirstScreen';
 
 /** Wide screens only, and only after the first screen is painted: its own chunk. */
 const StatusBar = lazy(() => afterFirstScreen.then(() => import('./components/StatusBar')));
+/** "On this page" in the left margin: very wide screens only, its own chunk. */
+const SectionIndex = lazy(() => afterFirstScreen.then(() => import('./components/SectionIndex')));
 
 export function App() {
   const [result, setResult] = useState<LoadResult | undefined>(undefined);
   const route = useHashRoute();
   const wide = useMediaQuery('(min-width: 1024px)');
+  const wider = useMediaQuery('(min-width: 1280px)');
 
   useEffect(() => {
     let cancelled = false;
@@ -95,6 +98,11 @@ export function App() {
       {wide ? (
         <Suspense fallback={null}>
           <StatusBar site={site} route={route} />
+        </Suspense>
+      ) : null}
+      {wider ? (
+        <Suspense fallback={null}>
+          <SectionIndex route={route} />
         </Suspense>
       ) : null}
     </>

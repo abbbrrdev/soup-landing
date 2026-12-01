@@ -5,8 +5,14 @@ interface InstallCommandProps {
   command: string;
 }
 
-/** The install command (one or more lines) in a small dark terminal window, wrapped (never cut); Copy copies every line. */
+/**
+ * The install command in a small dark terminal window, wrapped (never cut).
+ * Several commands (one per line): each line has its own small Copy, and the
+ * bar has "Copy all".
+ */
 export function InstallCommand({ command }: InstallCommandProps) {
+  const lines = command.split('\n');
+  const several = lines.length > 1;
   return (
     <div className={styles.terminal} data-reveal="card">
       <div className={styles.bar}>
@@ -16,15 +22,20 @@ export function InstallCommand({ command }: InstallCommandProps) {
           <span />
         </span>
         <span className={styles.label}>Terminal</span>
-        <CopyButton value={command} />
+        <CopyButton value={command} label={several ? 'Copy all' : 'Copy'} />
       </div>
       <pre className={styles.code}>
-        {command.split('\n').map((line, i) => (
-          <span key={i} className={styles.line}>
+        {lines.map((line, i) => (
+          <span key={i} className={styles.line} data-several={several || undefined}>
             <span className={styles.prompt} aria-hidden="true">
               ${' '}
             </span>
             <code dir="ltr">{line}</code>
+            {several ? (
+              <span className={styles.lineCopy}>
+                <CopyButton value={line} size="small" ariaLabel={`Copy line ${i + 1}`} />
+              </span>
+            ) : null}
           </span>
         ))}
       </pre>

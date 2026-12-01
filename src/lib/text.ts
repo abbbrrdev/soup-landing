@@ -13,3 +13,13 @@ export function formatDate(value: string | undefined): string | undefined {
     timeZone: 'UTC',
   }).format(date);
 }
+
+/** Longer than this many characters, or more paragraphs than this, and a text starts folded. */
+const FOLD_CHARS = 600;
+const FOLD_PARAGRAPHS = 4;
+
+export function isLongText(paragraphs: readonly string[]): boolean {
+  return (
+    paragraphs.length > FOLD_PARAGRAPHS || paragraphs.reduce((n, p) => n + p.length, 0) > FOLD_CHARS
+  );
+}
