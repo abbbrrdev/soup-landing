@@ -1,11 +1,13 @@
 import type { Site } from '../data/types';
-import { footerFacts } from '../lib/homeModel';
 import { decor } from '../lib/decor';
+import { footerFacts } from '../lib/home/footer';
 import { safeUrl } from '../lib/safeUrl';
 import { scrollToTop } from '../lib/scrollToTop';
 import { useLoadWhenNear } from '../lib/useLoadWhenNear';
+
 import { LinkList } from './LinkList';
 import { SafeText } from './SafeText';
+
 import styles from './SiteFooter.module.css';
 
 interface SiteFooterProps {

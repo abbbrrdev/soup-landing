@@ -59,7 +59,7 @@
   }
 }
 
-:global(.fx-off) .index {
+:global(.static-mode) .index {
   display: none;
 }
 

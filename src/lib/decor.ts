@@ -3,8 +3,8 @@ import manifest from '../../public/decor/manifest.json';
 /**
  * Decorative pictures in public/decor/. Only files listed in its
  * manifest.json are ever referenced, so a missing file is never requested
- * (the gate counts failed requests to files of the build). Every name has a
- * .webp; `avif: true` means a smaller .avif sits next to it.
+ * (no 404s in the console). Every name has a .webp; `avif: true` means a
+ * smaller .avif sits next to it.
  */
 
 interface ManifestFile {

@@ -1,6 +1,8 @@
 import { useId } from 'react';
+
 import type { ProjectFilters as Filters } from '../../lib/filterProjects';
 import type { ProjectGroup } from '../../lib/groupProjects';
+
 import styles from './ProjectFilters.module.css';
 
 interface ProjectFiltersProps {

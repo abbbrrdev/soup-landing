@@ -56,10 +56,6 @@ export function switchThemeFrom(origin: Point, apply: () => void): void {
   });
 }
 
-export function themeTransitionRunning(): boolean {
-  return running;
-}
-
 /** True while a View Transition switches the theme: parts with their own fades skip them. */
 export function themeViewTransitionRunning(): boolean {
   return viewTransition;

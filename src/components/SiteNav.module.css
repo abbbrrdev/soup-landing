@@ -10,8 +10,9 @@
     visibility 0s linear 0s;
 }
 
-/* Scrolling down the page: tucked away (and invisible, so a full-page capture
-   never shows it mid-page); back on scroll up or when a link in it gets focus. */
+/* Scrolling down the page: tucked away (and invisible, so a page-length
+   screenshot never shows it mid-page); back on scroll up or when a link in it
+   gets focus. */
 .bar[data-tucked]:not(:focus-within) {
   transform: translateY(-100%);
   visibility: hidden;
@@ -22,8 +23,8 @@
     visibility 0s linear 240ms;
 }
 
-/* Effects off (a stretched full-page capture): an ordinary bar at the top of the page. */
-:global(.fx-off) .bar {
+/* Static mode: an ordinary bar at the top of the page. */
+:global(.static-mode) .bar {
   position: static;
   transform: none;
   visibility: visible;

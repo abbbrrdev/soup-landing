@@ -1,13 +1,17 @@
 import { useState } from 'react';
-import type { Company, Project } from '../../data/types';
-import { ctaProject, installProjects, sourceLinks } from '../../lib/homeModel';
-import { CatalogLink } from '../../components/LinkCatalog';
-import { decor } from '../../lib/decor';
-import { safeUrl } from '../../lib/safeUrl';
+
 import { DecorPicture } from '../../components/DecorPicture';
+import { CatalogLink } from '../../components/LinkCatalog';
 import { SafeText } from '../../components/SafeText';
 import { ScrambleLabel } from '../../components/ScrambleLabel';
+import type { Company, Project } from '../../data/types';
+import { decor } from '../../lib/decor';
+import { ctaProject, installProjects } from '../../lib/home/picks';
+import { sourceLinks } from '../../lib/home/projectLinks';
+import { safeUrl } from '../../lib/safeUrl';
+
 import { InstallTabs } from './InstallTabs';
+
 import styles from './StartCta.module.css';
 
 interface StartCtaProps {

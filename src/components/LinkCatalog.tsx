@@ -1,7 +1,9 @@
-import { linkCaption, type CatalogColumn, type CatalogEntry } from '../lib/homeModel';
+import { type CatalogColumn, type CatalogEntry, linkCaption } from '../lib/home/linkCatalog';
 import { kindLabel } from '../lib/linkKinds';
 import { safeUrl } from '../lib/safeUrl';
+
 import { SafeText } from './SafeText';
+
 import styles from './LinkCatalog.module.css';
 
 interface LinkCatalogProps {

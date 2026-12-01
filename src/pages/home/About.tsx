@@ -1,9 +1,10 @@
+import { LinkGroups } from '../../components/LinkGroups';
+import { SafeText } from '../../components/SafeText';
+import { Sticker } from '../../components/Sticker';
 import type { Company } from '../../data/types';
 import { safeUrl } from '../../lib/safeUrl';
-import { SafeText } from '../../components/SafeText';
-import { LinkGroups } from '../../components/LinkGroups';
-import { Sticker } from '../../components/Sticker';
 import { useIsDark } from '../../lib/useTheme';
+
 import styles from './About.module.css';
 
 interface AboutProps {

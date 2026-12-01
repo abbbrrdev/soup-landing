@@ -1,14 +1,15 @@
 /**
  * Dark theme, top to bottom: no pixel of the light theme's page colour and no
  * flat (grainless) band of the page colour where a pixel edge ends — the two
- * seams the dark theme used to show. Sampled from screenshots along both side
+ * seams a dark theme can show. Sampled from screenshots along both side
  * gutters, where only page backgrounds and scene edges are drawn.
  *
  * Both ways of being dark: the system preference, and a stored choice on a
  * light system (the theme must apply before the first paint).
  */
-import { expect, test, type Page } from '@playwright/test';
-import { DATASETS, baseUrl, readSite } from './datasets';
+import { expect, type Page, test } from '@playwright/test';
+
+import { baseUrl, DATASETS, readSite } from './datasets';
 
 const dataset = DATASETS[0]!;
 const site = readSite(dataset.file);

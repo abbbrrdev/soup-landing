@@ -17,11 +17,10 @@ For each variant (day/night x 16x9/9x16):
      frames share is never drawn: the picture shows through. Frame 1 is fully
      transparent: at rest the visitor sees the picture itself.
 
-Usage: python3 scripts/fit-scene-patches.py [originals dir]
-(default: _private/assets-src-bg/scene-orig, the rectangular sheets).
+Usage: npm run fit:scene (python3 + Pillow + numpy). Input: the rectangular
+sheets in assets-src/scene/; output: public/bg/scene/.
 """
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -29,7 +28,7 @@ from PIL import Image, ImageFilter
 from collections import deque
 
 ROOT = Path(__file__).resolve().parent.parent
-ORIG = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "_private/assets-src-bg/scene-orig"
+ORIG = ROOT / "assets-src/scene"
 SCENE = ROOT / "public/bg/scene"
 RECTS = json.loads((SCENE / "rects.json").read_text())
 

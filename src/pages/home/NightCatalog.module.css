@@ -103,7 +103,7 @@
   }
 }
 
-:global(.fx-off) .twinkle {
+:global(.static-mode) .twinkle {
   animation: none;
 }
 

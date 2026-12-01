@@ -1,16 +1,17 @@
 /**
- * The automatic gate of the brief (§4.1), run on every data set at every
- * width: the page opens, shows the company and every project, each project
+ * Acceptance on static hosting, run on every data set at every width: the
+ * page opens, shows the company and every project, each project
  * page shows name + summary, no JS errors, no failed build requests, no
  * requests outside 127.0.0.1, data HTML / javascript: links stay inert,
  * no horizontal scroll, no "null"/"undefined" text.
  */
-import { expect, test, type Page } from '@playwright/test';
-import { DATASETS, VIEWPORTS, baseUrl, readSite, squash, type Dataset } from './datasets';
+import { expect, type Page, test } from '@playwright/test';
+
+import { baseUrl, type Dataset, DATASETS, readSite, squash, VIEWPORTS } from './datasets';
 
 const PUBLIC_SITE = readSite('public/site.json');
 
-/** Records everything the gate cares about while a page is open. */
+/** Records everything acceptance cares about while a page is open. */
 function watch(page: Page, dataset: Dataset) {
   const errors: string[] = [];
   const failed: string[] = [];
@@ -59,7 +60,7 @@ async function pageFacts(page: Page) {
 for (const dataset of DATASETS) {
   const site = readSite(dataset.file);
 
-  test.describe(`${dataset.name}`, () => {
+  test.describe(`acceptance: static hosting (${dataset.name})`, () => {
     for (const viewport of VIEWPORTS) {
       test(`home at ${viewport.width}px`, async ({ page }) => {
         await page.setViewportSize(viewport);

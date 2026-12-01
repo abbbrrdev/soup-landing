@@ -16,7 +16,7 @@ export function kindLabel(kind: string): string {
   return KIND_LABELS[kind] ?? 'Link';
 }
 
-export interface LinkGroup {
+interface LinkGroup {
   /** Interface label of the kind, e.g. "Docs"; unknown kinds share "Link". */
   label: string;
   links: SiteLink[];

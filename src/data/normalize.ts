@@ -44,12 +44,16 @@ function dedupeTags(value: unknown): string[] {
   return out;
 }
 
+/** Any JSON object; arrays and null are not records. */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 function links(value: unknown): SiteLink[] {
   if (!Array.isArray(value)) return [];
   const out: SiteLink[] = [];
-  for (const entry of value) {
-    if (typeof entry !== 'object' || entry === null) continue;
-    const record = entry as Record<string, unknown>;
+  for (const record of value) {
+    if (!isRecord(record)) continue;
     const url = str(record.url);
     if (!url) continue;
     const kind = str(record.kind) ?? 'other';
@@ -61,9 +65,8 @@ function links(value: unknown): SiteLink[] {
 function highlights(value: unknown): Highlight[] {
   if (!Array.isArray(value)) return [];
   const out: Highlight[] = [];
-  for (const entry of value) {
-    if (typeof entry !== 'object' || entry === null) continue;
-    const record = entry as Record<string, unknown>;
+  for (const record of value) {
+    if (!isRecord(record)) continue;
     const highlightValue = str(record.value);
     if (!highlightValue) continue;
     out.push({ value: highlightValue, label: str(record.label) });
@@ -74,9 +77,8 @@ function highlights(value: unknown): Highlight[] {
 function features(value: unknown): Feature[] {
   if (!Array.isArray(value)) return [];
   const out: Feature[] = [];
-  for (const entry of value) {
-    if (typeof entry !== 'object' || entry === null) continue;
-    const record = entry as Record<string, unknown>;
+  for (const record of value) {
+    if (!isRecord(record)) continue;
     const title = str(record.title);
     if (!title) continue;
     out.push({ title, text: str(record.text) });
@@ -88,11 +90,8 @@ function features(value: unknown): Feature[] {
 const ID_PATTERN = /^[a-z0-9-]+$/;
 
 export function normalizeCompany(raw: unknown): Company {
-  const record = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
-  const contact =
-    typeof record.contact === 'object' && record.contact !== null
-      ? (record.contact as Record<string, unknown>)
-      : {};
+  const record = isRecord(raw) ? raw : {};
+  const contact = isRecord(record.contact) ? record.contact : {};
   return {
     name: str(record.name) ?? 'Unnamed company',
     tagline: str(record.tagline),
@@ -103,8 +102,8 @@ export function normalizeCompany(raw: unknown): Company {
 }
 
 export function normalizeProject(raw: unknown): Project | undefined {
-  if (typeof raw !== 'object' || raw === null) return undefined;
-  const record = raw as Record<string, unknown>;
+  if (!isRecord(raw)) return undefined;
+  const record = raw;
   const id = str(record.id);
   const name = str(record.name);
   const status = str(record.status);
@@ -137,7 +136,7 @@ export function normalizeProject(raw: unknown): Project | undefined {
 }
 
 export function normalizeSite(raw: unknown): Site {
-  const record = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
+  const record = isRecord(raw) ? raw : {};
   const rawProjects = Array.isArray(record.projects) ? record.projects : [];
   const seenIds = new Set<string>();
   const projects: Project[] = [];

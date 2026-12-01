@@ -1,7 +1,9 @@
 import type { Project } from '../../data/types';
-import { chapterProjects } from '../../lib/homeModel';
-import { SectionHead } from './SectionHead';
+import { chapterProjects } from '../../lib/home/picks';
+
 import { Chapter } from './Chapter';
+import { SectionHead } from './SectionHead';
+
 import styles from './Chapters.module.css';
 
 interface ChaptersProps {

@@ -4,8 +4,9 @@
  * row, by mouse (with hover first) and by keyboard. And the hero cards never
  * show two texts in one place while they step.
  */
-import { expect, test, type Page } from '@playwright/test';
-import { DATASETS, baseUrl, readSite } from './datasets';
+import { expect, type Page, test } from '@playwright/test';
+
+import { baseUrl, DATASETS, readSite } from './datasets';
 
 const site = DATASETS[0]!;
 const stress = DATASETS[1]!;

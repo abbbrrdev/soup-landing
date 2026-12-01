@@ -23,8 +23,6 @@
   overflow-wrap: anywhere;
 }
 
-/* ---------- plain list: narrow screens, reduced motion, captures ---------- */
-
 .plain {
   display: flex;
   flex-direction: column;
@@ -69,8 +67,6 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-
-/* ---------- sticky explorer: wide screens ---------- */
 
 .explorer {
   position: relative;

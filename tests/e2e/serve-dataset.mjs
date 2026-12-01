@@ -1,7 +1,7 @@
 /**
- * Test server that mirrors the judges' setup: copy dist/ to a fresh folder,
- * replace site.json in it with the given data file, then serve that folder
- * as plain static files (no rewrites, no compression) on 127.0.0.1.
+ * Test server for plain static hosting: copy dist/ to a fresh folder, replace
+ * site.json in it with the given data file, then serve that folder as plain
+ * static files (no rewrites, no compression) on 127.0.0.1.
  *
  * Usage: node tests/e2e/serve-dataset.mjs <data.json> <port>
  */

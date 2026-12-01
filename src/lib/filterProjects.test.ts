@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+
 import { normalizeProject } from '../data/normalize';
 import type { Project } from '../data/types';
-import { NO_FILTERS, categoriesOf, filterProjects, hasActiveFilters } from './filterProjects';
+
+import { categoriesOf, filterProjects, hasActiveFilters, NO_FILTERS } from './filterProjects';
 
 function project(id: string, status: string, extra: Record<string, unknown> = {}): Project {
   const p = normalizeProject({ id, name: id, status, ...extra });

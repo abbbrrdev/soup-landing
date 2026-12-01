@@ -1,8 +1,9 @@
+import { InstallCommand } from '../../components/InstallCommand';
+import { SafeText } from '../../components/SafeText';
 import type { Project } from '../../data/types';
 import { isKnownStatus, statusMeaning } from '../../lib/status';
 import { projectHref } from '../../routing/routes';
-import { InstallCommand } from '../../components/InstallCommand';
-import { SafeText } from '../../components/SafeText';
+
 import styles from './MapDetails.module.css';
 
 interface MapDetailsProps {

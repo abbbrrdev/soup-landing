@@ -1,7 +1,8 @@
-import type { Company } from '../../data/types';
-import { statementParts } from '../../lib/homeModel';
-import { useInView } from '../../lib/useInView';
 import { ScrambleLabel } from '../../components/ScrambleLabel';
+import type { Company } from '../../data/types';
+import { statementParts } from '../../lib/home/statement';
+import { useInView } from '../../lib/useInView';
+
 import styles from './Statement.module.css';
 
 interface StatementProps {

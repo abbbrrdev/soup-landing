@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Packs dist/ into dist.zip with index.html at the root of the archive (no
- * parent folder), as the brief requires. Dependency-free: a small ZIP writer
- * on top of node:zlib (deflate) with a CRC-32 table.
+ * parent folder), so it can be unzipped and served as is. Dependency-free: a
+ * small ZIP writer on top of node:zlib (deflate) with a CRC-32 table.
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';

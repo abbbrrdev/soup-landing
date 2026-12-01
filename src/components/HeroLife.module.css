@@ -11,8 +11,6 @@
   pointer-events: none;
 }
 
-/* ---------- patches: tree and boy, painted into the picture ---------- */
-
 /* The patch sits exactly over its rectangle of the picture. The strip inside
    is the whole sheet (frames + 8px gutters), sized so one frame fills the
    patch; translateX by var(--step) (in % of the strip) moves one frame. Smooth scaling (not pixelated), like the picture. */
@@ -119,8 +117,6 @@
   }
 }
 
-/* ---------- falling leaves ---------- */
-
 .leaf {
   background-size: 100% 100%;
   opacity: 0;
@@ -155,9 +151,6 @@
   }
 }
 
-/* ---------- the boy ---------- */
-
-/* ---------- night: the torch in the boy's hand lights the book ---------- */
 .bookGlow {
   position: absolute;
   left: 60%;
@@ -181,8 +174,6 @@
     opacity: 1;
   }
 }
-
-/* ---------- birds (day) ---------- */
 
 /* Above the headline: the band between the nav and the h1. */
 .flock {
@@ -251,8 +242,6 @@
     animation-timing-function: steps(1, end);
   }
 }
-
-/* ---------- reduced motion: still picture, no particles ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   .leaf,

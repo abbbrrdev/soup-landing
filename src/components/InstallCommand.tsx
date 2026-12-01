@@ -1,4 +1,5 @@
 import { CopyButton } from './CopyButton';
+
 import styles from './InstallCommand.module.css';
 
 interface InstallCommandProps {
@@ -27,7 +28,7 @@ export function InstallCommand({ command }: InstallCommandProps) {
       <pre className={styles.code}>
         {lines.map((line, i) => (
           <span key={i} className={styles.line} data-several={several || undefined}>
-            <span className={styles.prompt} aria-hidden="true">
+            <span className={styles.sigil} aria-hidden="true">
               ${' '}
             </span>
             <code dir="ltr">{line}</code>

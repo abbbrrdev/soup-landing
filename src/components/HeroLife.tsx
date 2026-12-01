@@ -1,5 +1,10 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { type CSSProperties, useEffect, useState } from 'react';
+
+import type { CSSVars } from '../lib/cssVars';
+
+import type { Crop, Theme } from './heroFrames';
 import { ShootingStar } from './ShootingStar';
+
 import styles from './HeroLife.module.css';
 
 /**
@@ -16,11 +21,6 @@ import styles from './HeroLife.module.css';
  * Purely decorative: the whole scene is aria-hidden.
  */
 
-export type Theme = 'day' | 'night';
-export type Crop = 'wide' | 'tall';
-
-type Vars = CSSProperties & Record<`--${string}`, string | number>;
-
 interface Rect {
   /** left / top / width / height in % of the picture */
   l: number;
@@ -36,7 +36,7 @@ interface Patch extends Rect {
 }
 
 /** The strip is the whole sheet, scaled so one frame fills the patch; step = one frame + gutter, in % of the strip. */
-function stripStyle(p: Patch, image: string): Vars {
+function stripStyle(p: Patch, image: string): CSSVars {
   return {
     width: `${(p.sheet / p.frame) * 100}%`,
     backgroundImage: image,
@@ -126,8 +126,6 @@ function between(min: number, max: number): number {
   return min + Math.random() * (max - min);
 }
 
-/* ---------- the boy: a small script, not random noise ---------- */
-
 const READ = 0;
 const BLINK = 1;
 const FLIP_A = 2;
@@ -188,8 +186,6 @@ function useBoyFrame(running: boolean): number {
   return frame;
 }
 
-/* ---------- ground: tree, boy, leaves ---------- */
-
 interface GroundProps {
   theme: Theme;
   crop: Crop;
@@ -231,7 +227,7 @@ export function GroundLife({ theme, crop, running, still }: GroundProps) {
         : Array.from({ length: spec.leaves }, (_, i) => {
             const kind = Math.floor(rand(i) * 6);
             const duration = 6 + rand(i + 10) * 4;
-            const leaf: Vars = {
+            const leaf: CSSVars = {
               left: `${spec.crown.x0 + rand(i + 20) * (spec.crown.x1 - spec.crown.x0)}%`,
               top: `${spec.crown.y0 + rand(i + 30) * (spec.crown.y1 - spec.crown.y0)}%`,
               width: `${spec.leafW * (kind === 0 || kind === 3 ? 0.6 : 1)}%`,
@@ -248,7 +244,15 @@ export function GroundLife({ theme, crop, running, still }: GroundProps) {
   );
 }
 
-/* ---------- sky: birds by day, shooting stars by night ---------- */
+function birdStyle(b: { x: number; y: number; scale: number; flap: number }): CSSVars {
+  return {
+    left: `${b.x}px`,
+    top: `${b.y}px`,
+    '--scale': b.scale,
+    backgroundImage: sprite('bird'),
+    animationDelay: `${b.flap}s`,
+  };
+}
 
 const BIRDS = [
   { x: 0, y: 6, scale: 1, flap: 0 },
@@ -262,19 +266,7 @@ export function SkyLife({ theme, running }: { theme: Theme; running: boolean }) 
       <span className={styles.flock}>
         <span className={styles.arc}>
           {BIRDS.map((b, i) => (
-            <span
-              key={i}
-              className={styles.bird}
-              style={
-                {
-                  left: `${b.x}px`,
-                  top: `${b.y}px`,
-                  '--scale': b.scale,
-                  backgroundImage: sprite('bird'),
-                  animationDelay: `${b.flap}s`,
-                } as Vars
-              }
-            />
+            <span key={i} className={styles.bird} style={birdStyle(b)} />
           ))}
         </span>
       </span>

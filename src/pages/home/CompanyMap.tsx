@@ -1,12 +1,16 @@
-import { useState, type CSSProperties } from 'react';
-import type { Company, Project } from '../../data/types';
-import { mapEntries, ringPositions, type Point } from '../../lib/companyMap';
-import { defaultMapProject } from '../../lib/homeModel';
-import { decor } from '../../lib/decor';
-import { isKnownStatus, statusLabel } from '../../lib/status';
+import { useState } from 'react';
+
 import { DecorPicture } from '../../components/DecorPicture';
-import { SectionHead } from './SectionHead';
+import type { Company, Project } from '../../data/types';
+import { mapEntries, type Point, ringPositions } from '../../lib/companyMap';
+import type { CSSVars } from '../../lib/cssVars';
+import { decor } from '../../lib/decor';
+import { defaultMapProject } from '../../lib/home/picks';
+import { isKnownStatus, statusLabel } from '../../lib/status';
+
 import { MapDetails } from './MapDetails';
+import { SectionHead } from './SectionHead';
+
 import styles from './CompanyMap.module.css';
 
 /** Up to this many projects sit on a ring around the company; more form a grid below it. */
@@ -86,13 +90,13 @@ export function CompanyMap({ company, projects }: CompanyMapProps) {
             <ul className={styles.nodes} aria-label="Projects on the map">
               {entries.map(({ project, parentId }, i) => {
                 const point = points[i];
-                const style = point
-                  ? ({
+                const style: CSSVars | undefined = point
+                  ? {
                       '--x': `${point.x}%`,
                       '--y': `${point.y}%`,
                       // Centred on its point, so at most twice the distance to the nearer edge.
                       '--node-max': `${Math.min(34, 2 * Math.min(point.x, 100 - point.x) - 2)}%`,
-                    } as CSSProperties)
+                    }
                   : undefined;
                 const parent = parentId ? projects.find((p) => p.id === parentId) : undefined;
                 return (

@@ -4,8 +4,9 @@
  * hero's text and buttons, and never past the right edge. A card counts when
  * it is visible (opacity above a trace).
  */
-import { expect, test, type Page } from '@playwright/test';
-import { DATASETS, baseUrl } from './datasets';
+import { expect, type Page, test } from '@playwright/test';
+
+import { baseUrl, DATASETS } from './datasets';
 
 interface Box {
   x: number;

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+
 import { afterFirstScreen } from './afterFirstScreen';
 
 /** True once the first screen has been painted (see afterFirstScreen) and the browser is idle. */

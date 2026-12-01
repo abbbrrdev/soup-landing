@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+
 import { scrambleFrame } from '../lib/fx/scramble';
+import { isStaticMode } from '../lib/fx/staticMode';
 import { useReducedMotion } from '../lib/useReducedMotion';
-import { isFxOff } from '../lib/fx/fxOff';
 
 interface ScrambleLabelProps {
   /** Interface words only; data text is never scrambled. */
@@ -12,7 +13,7 @@ interface ScrambleLabelProps {
 const DURATION_MS = 520;
 
 /**
- * A mono label that scrambles briefly the first time it comes into view.
+ * A mono label that scrambles for a moment the first time it comes into view.
  * Screen readers and copy/paste get the real text; the moving glyphs are
  * aria-hidden. Static under reduced motion.
  */
@@ -38,7 +39,7 @@ export function ScrambleLabel({ text, className }: ScrambleLabelProps) {
       ([entry]) => {
         if (!entry?.isIntersecting) return;
         io.disconnect();
-        if (!isFxOff()) run();
+        if (!isStaticMode()) run();
       },
       { rootMargin: '0px 0px -10% 0px' },
     );

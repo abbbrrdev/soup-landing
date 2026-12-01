@@ -11,7 +11,7 @@
  * ("lowbias32"), so neighbouring cells are unrelated — no runs, no stripes,
  * no repeat along a row at any width.
  */
-export function hash(x: number, y: number, salt = 0): number {
+function hash(x: number, y: number, salt = 0): number {
   let h = (Math.imul(x, 0x9e3779b1) ^ Math.imul(y, 0x85ebca77) ^ Math.imul(salt, 0xc2b2ae3d)) >>> 0;
   h ^= h >>> 16;
   h = Math.imul(h, 0x7feb352d) >>> 0;
@@ -21,7 +21,7 @@ export function hash(x: number, y: number, salt = 0): number {
   return (h >>> 0) / 4294967296;
 }
 
-export function smoothstep(edge0: number, edge1: number, x: number): number {
+function smoothstep(edge0: number, edge1: number, x: number): number {
   const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
   return t * t * (3 - 2 * t);
 }
@@ -33,7 +33,7 @@ export interface DissolveBand {
   band: number;
 }
 
-export interface DissolveOptions extends DissolveBand {
+interface DissolveOptions extends DissolveBand {
   /** Canvas size in CSS px. */
   width: number;
   height: number;
@@ -51,8 +51,8 @@ export interface DissolveOptions extends DissolveBand {
   texture?: DissolveTexture | undefined;
 }
 
-export interface DissolveTexture {
-  image: CanvasImageSource;
+interface DissolveTexture {
+  image: HTMLCanvasElement | HTMLImageElement;
   /** Tile size in CSS px. */
   size: number;
   /** Where the canvas starts inside the page's tiling, in CSS px. */
@@ -110,7 +110,7 @@ function paintTexture(ctx: CanvasRenderingContext2D, t: DissolveTexture, dpr: nu
   const pattern = ctx.createPattern(t.image, 'repeat');
   if (!pattern) return;
   const mod = (v: number) => ((v % t.size) + t.size) % t.size;
-  const natural = (t.image as { width?: number }).width || t.size;
+  const natural = t.image.width || t.size;
   pattern.setTransform(
     new DOMMatrix()
       .scaleSelf(dpr, dpr)

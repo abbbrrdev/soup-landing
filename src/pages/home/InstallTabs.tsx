@@ -1,9 +1,11 @@
-import { useId, useRef, type KeyboardEvent } from 'react';
-import type { Project } from '../../data/types';
-import { isKnownStatus } from '../../lib/status';
-import { safeUrl } from '../../lib/safeUrl';
+import { type KeyboardEvent, useId, useRef } from 'react';
+
 import { InstallCommand } from '../../components/InstallCommand';
 import { SafeText } from '../../components/SafeText';
+import type { Project } from '../../data/types';
+import { safeUrl } from '../../lib/safeUrl';
+import { isKnownStatus } from '../../lib/status';
+
 import styles from './InstallTabs.module.css';
 
 interface InstallTabsProps {

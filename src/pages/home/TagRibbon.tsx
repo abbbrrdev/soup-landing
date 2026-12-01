@@ -1,11 +1,14 @@
-import { forwardRef, useEffect, useRef, useState, type CSSProperties } from 'react';
-import type { Project } from '../../data/types';
-import { tagRibbon, type RibbonTag } from '../../lib/homeModel';
-import { isKnownStatus } from '../../lib/status';
-import { useFxOff } from '../../lib/fx/fxOff';
-import { useReducedMotion } from '../../lib/useReducedMotion';
-import { ScrambleLabel } from '../../components/ScrambleLabel';
+import { forwardRef, useEffect, useRef, useState } from 'react';
+
 import { SafeText } from '../../components/SafeText';
+import { ScrambleLabel } from '../../components/ScrambleLabel';
+import type { Project } from '../../data/types';
+import type { CSSVars } from '../../lib/cssVars';
+import { useStaticMode } from '../../lib/fx/staticMode';
+import { type RibbonTag, tagRibbon } from '../../lib/home/tagRibbon';
+import { isKnownStatus } from '../../lib/status';
+import { useReducedMotion } from '../../lib/useReducedMotion';
+
 import styles from './TagRibbon.module.css';
 
 interface TagRibbonProps {
@@ -26,8 +29,8 @@ const SPEED = 40;
 export function TagRibbon({ projects }: TagRibbonProps) {
   const tags = tagRibbon(projects);
   const reduced = useReducedMotion();
-  const fxOff = useFxOff();
-  const moving = tags.length >= MIN_MOVING && !reduced && !fxOff;
+  const staticMode = useStaticMode();
+  const moving = tags.length >= MIN_MOVING && !reduced && !staticMode;
   const trackRef = useRef<HTMLUListElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const [duration, setDuration] = useState(60);
@@ -49,6 +52,8 @@ export function TagRibbon({ projects }: TagRibbonProps) {
 
   if (tags.length === 0) return null;
 
+  const durationStyle: CSSVars = { '--duration': `${duration}s` };
+
   return (
     <section className={styles.section} aria-labelledby="ribbon-title">
       <h2 id="ribbon-title" className="visuallyHidden">
@@ -60,7 +65,7 @@ export function TagRibbon({ projects }: TagRibbonProps) {
         className={styles.box}
         data-moving={moving || undefined}
         data-paused={offScreen || undefined}
-        style={{ '--duration': `${duration}s` } as CSSProperties}
+        style={durationStyle}
       >
         <div className={styles.lane}>
           <TagList ref={trackRef} tags={tags} />

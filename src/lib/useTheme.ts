@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
-import { switchThemeFrom, type Point } from './fx/themeTransition';
+
+import { type Point, switchThemeFrom } from './fx/themeTransition';
 
 type ThemeChoice = 'light' | 'dark' | null;
 

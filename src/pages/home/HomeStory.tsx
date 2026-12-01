@@ -1,12 +1,13 @@
 import type { Site } from '../../data/types';
-import { Statement } from './Statement';
-import { CompanyMap } from './CompanyMap';
-import { TagRibbon } from './TagRibbon';
+
 import { Chapters } from './Chapters';
+import { ComingNext } from './ComingNext';
+import { CompanyMap } from './CompanyMap';
+import { DotName } from './DotName';
 import { NightCatalog } from './NightCatalog';
 import { StartCta } from './StartCta';
-import { DotName } from './DotName';
-import { ComingNext } from './ComingNext';
+import { Statement } from './Statement';
+import { TagRibbon } from './TagRibbon';
 
 /**
  * The detailed sections of the home page, below the first screen. Loaded as

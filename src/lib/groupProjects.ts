@@ -1,5 +1,6 @@
 import type { Project } from '../data/types';
-import { STATUS_ORDER, isKnownStatus, statusMeta } from './status';
+
+import { isKnownStatus, STATUS_ORDER, statusMeta } from './status';
 
 export interface ProjectGroup {
   key: string;

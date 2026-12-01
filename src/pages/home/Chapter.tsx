@@ -1,13 +1,15 @@
-import type { Project } from '../../data/types';
-import { decorCycle } from '../../lib/decor';
-import { isKnownStatus, statusLabel, statusMeaning } from '../../lib/status';
-import { projectAnchorId, projectHref } from '../../routing/routes';
 import { DecorPicture } from '../../components/DecorPicture';
 import { FeatureAccordion } from '../../components/FeatureAccordion';
 import { LinkList } from '../../components/LinkList';
 import { SafeText } from '../../components/SafeText';
+import type { Project } from '../../data/types';
+import { decorCycle } from '../../lib/decor';
+import { isKnownStatus, statusLabel, statusMeaning } from '../../lib/status';
+import { projectAnchorId, projectHref } from '../../routing/routes';
+
 import { ChapterVisual } from './ChapterVisual';
 import { InkDecor } from './InkDecor';
+
 import styles from './Chapter.module.css';
 
 interface ChapterProps {

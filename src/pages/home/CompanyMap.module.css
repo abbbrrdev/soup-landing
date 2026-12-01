@@ -41,8 +41,6 @@
   }
 }
 
-/* ---------- the map ---------- */
-
 .map {
   position: relative;
   min-width: 0;
@@ -185,8 +183,6 @@
 .lines {
   display: none;
 }
-
-/* ---------- ring: 1–8 projects, wide enough ---------- */
 
 @media (min-width: 640px) {
   .map[data-mode='ring'] {

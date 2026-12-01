@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+
 import type { Feature } from '../data/types';
+
 import { SafeText } from './SafeText';
+
 import styles from './FeatureSteps.module.css';
 
 interface FeatureStepsProps {

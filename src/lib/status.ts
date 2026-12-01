@@ -51,7 +51,7 @@ const META: Record<KnownStatus, StatusMeta> = {
   },
 };
 
-export const OTHER_STATUS_MEANING = 'Status as given';
+const OTHER_STATUS_MEANING = 'Status as given';
 
 export function isKnownStatus(status: Status): status is KnownStatus {
   return Object.prototype.hasOwnProperty.call(META, status);
@@ -70,7 +70,7 @@ export function statusMeaning(status: Status): string {
   return statusMeta(status)?.meaning ?? OTHER_STATUS_MEANING;
 }
 
-export interface SummaryPart {
+interface SummaryPart {
   /** 'total', a known status, or 'other'. */
   key: string;
   text: string;

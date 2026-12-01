@@ -8,8 +8,9 @@ interface DecorPictureProps {
 
 /**
  * A decorative picture from public/decor: AVIF when there is one, WebP
- * otherwise; empty alt, fixed ratio. The <img> always has a real src, so a
- * full-page capture never shows a broken-image icon or an empty frame:
+ * otherwise; empty alt, fixed ratio. The <img> always has a real src, so the
+ * page never shows a broken-image icon or an empty frame (print and screenshot
+ * tools included):
  * - with a preview (lqip) in the manifest, the preview is the src until the
  *   page has loaded, gone idle and the picture is near the viewport; then the
  *   full picture replaces it (the preview stays as background meanwhile);

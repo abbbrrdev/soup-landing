@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+
 import type { Route } from '../routing/routes';
+
 import styles from './SectionIndex.module.css';
 
 interface SectionIndexProps {

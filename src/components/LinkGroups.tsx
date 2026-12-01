@@ -1,6 +1,8 @@
 import type { SiteLink } from '../data/types';
 import { groupLinksByKind } from '../lib/linkKinds';
+
 import { SafeLink } from './LinkList';
+
 import styles from './LinkGroups.module.css';
 
 interface LinkGroupsProps {

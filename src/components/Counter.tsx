@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { parseHighlightValue, type ParsedHighlight } from '../lib/parseHighlightValue';
+
+import { type ParsedHighlight, parseHighlightValue } from '../lib/parseHighlightValue';
 import { useInView } from '../lib/useInView';
 import { useReducedMotion } from '../lib/useReducedMotion';
+
 import { SafeText } from './SafeText';
 
 const DURATION = 900;

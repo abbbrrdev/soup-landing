@@ -138,8 +138,7 @@ ol {
   }
 }
 
-/* ---------- liquid glass (nav pills, theme button, hero cards) ----------
-   Same technique as glass3d.dev, written by hand: a blurred, saturated
+/* Same technique as glass3d.dev, written by hand: a blurred, saturated
    backdrop, a thin translucent fill, a bevel from inset highlights/shadows,
    a soft outer shadow and a faint noise grain. Used on a handful of
    elements only: backdrop-filter is expensive. */
@@ -181,8 +180,7 @@ ol {
   overflow-x: clip;
 }
 
-/* ---------- theme switch: the new theme grows as a pixel circle ----------
-   from the toggle (lib/fx/themeTransition sets --vt-x/--vt-y/--vt-max).
+/* from the toggle (lib/fx/themeTransition sets --vt-x/--vt-y/--vt-max).
    Mask = solid circle ∪ (pixel noise ∩ circle 40px larger): a torn edge.
    420ms with a smooth ease-out (no stepped radius: steps read as lag); the
    edge's pixels start coarse (16px) and settle to 8px. Only two registered

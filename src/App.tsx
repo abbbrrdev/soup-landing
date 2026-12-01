@@ -1,19 +1,20 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { loadSite, type LoadResult } from './data/loadSite';
-import { findProjectById } from './data/normalize';
-import { useHashRoute } from './routing/useHashRoute';
-import { HomePage } from './pages/HomePage';
-import { ProjectPage } from './pages/ProjectPage';
-import { NotFoundPage } from './pages/NotFoundPage';
-import { LoadErrorPage } from './pages/LoadErrorPage';
-import { LoadingScreen } from './pages/LoadingScreen';
-import { SiteNav } from './components/SiteNav';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+
+import { Intro } from './components/Intro';
 import { SiteFooter } from './components/SiteFooter';
+import { SiteNav } from './components/SiteNav';
 import { SkipLink } from './components/SkipLink';
-import { useMediaQuery } from './lib/useMediaQuery';
+import { type LoadResult, loadSite } from './data/loadSite';
+import { findProjectById } from './data/normalize';
 import { afterFirstScreen } from './lib/afterFirstScreen';
 import { introWanted } from './lib/intro';
-import { Intro } from './components/Intro';
+import { useMediaQuery } from './lib/useMediaQuery';
+import { HomePage } from './pages/HomePage';
+import { LoadErrorPage } from './pages/LoadErrorPage';
+import { LoadingScreen } from './pages/LoadingScreen';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { ProjectPage } from './pages/project/ProjectPage';
+import { useHashRoute } from './routing/useHashRoute';
 
 /** The hero's text blocks that assemble when the opening animation ends. */
 const heroText = () => Array.from(document.querySelectorAll<HTMLElement>('[data-intro-text]'));

@@ -1,5 +1,7 @@
 import { useState } from 'react';
+
 import { useReducedMotion } from '../lib/useReducedMotion';
+
 import styles from './Sticker.module.css';
 
 const BASE = `${import.meta.env.BASE_URL}stickers/`;

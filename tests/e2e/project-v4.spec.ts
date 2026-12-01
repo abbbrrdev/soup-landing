@@ -4,7 +4,8 @@
  * on phones; two to four stay steps.
  */
 import { expect, test } from '@playwright/test';
-import { DATASETS, baseUrl, readSite } from './datasets';
+
+import { baseUrl, DATASETS, readSite } from './datasets';
 
 const real = DATASETS[0]!;
 const site = readSite(real.file) as unknown as {

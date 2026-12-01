@@ -1,4 +1,5 @@
 import { ScrambleLabel } from '../../components/ScrambleLabel';
+
 import styles from './SectionHead.module.css';
 
 interface SectionHeadProps {

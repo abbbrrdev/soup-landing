@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+
 import styles from './CopyButton.module.css';
 
 interface CopyButtonProps {

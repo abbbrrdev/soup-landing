@@ -1,6 +1,6 @@
 import type { Project } from '../data/types';
 
-export interface MapEntry {
+interface MapEntry {
   project: Project;
   /** Id of the parent this node is drawn connected to; undefined = connected to the company. */
   parentId: string | undefined;

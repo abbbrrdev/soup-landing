@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+
 import type { Project } from '../../data/types';
 import { isKnownStatus } from '../../lib/status';
 import { useReducedMotion } from '../../lib/useReducedMotion';
 import { projectAnchorId } from '../../routing/routes';
+
 import styles from './HeroTicker.module.css';
 
 /**
@@ -191,7 +193,8 @@ export function HeroTicker({ projects }: HeroTickerProps) {
         onMouseLeave={() => setHovered(false)}
         onFocus={() => setFocused(true)}
         onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
+          const to = e.relatedTarget;
+          if (!(to instanceof Node && e.currentTarget.contains(to))) setFocused(false);
         }}
       >
         {shown.map((project, i) => {

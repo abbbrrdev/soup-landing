@@ -1,6 +1,7 @@
 /** Extras: search and filters, keyboard use with a visible focus, parent/child links. */
 import { expect, test } from '@playwright/test';
-import { DATASETS, baseUrl, readSite } from './datasets';
+
+import { baseUrl, DATASETS, readSite } from './datasets';
 
 const synthetic = DATASETS.find((d) => d.name === 'synthetic40');
 const real = DATASETS.find((d) => d.name === 'site');
@@ -110,7 +111,7 @@ test.describe('blocks assembling from particles', () => {
     const cards = page.locator('#projects article');
     const last = cards.last();
 
-    // Nothing is masked by default: full-page screenshots and checks see everything.
+    // Nothing is masked by default: screenshots, print and checks see everything.
     const masks = await cards.evaluateAll((els) =>
       els.map((el) => getComputedStyle(el).maskImage || 'none'),
     );
@@ -134,11 +135,11 @@ test.describe('blocks assembling from particles', () => {
     await expect.poll(() => last.evaluate(maskOf)).toBe('none');
   });
 
-  test('a stretched full-page viewport switches every effect off', async ({ page }) => {
+  test('a very tall viewport switches to static mode', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${baseUrl(synthetic)}/`, { waitUntil: 'networkidle' });
     await page.setViewportSize({ width: 1440, height: 6000 });
-    await expect(page.locator('html')).toHaveClass(/fx-off/);
+    await expect(page.locator('html')).toHaveClass(/static-mode/);
     await page.mouse.move(700, 450);
     await page.mouse.wheel(0, 200);
     await page.waitForTimeout(300);

@@ -1,8 +1,10 @@
-// Writes src/styles/ragged.css: the "torn pixel edge" of panels as four tiny
-// repeating SVG masks (one per side) plus a solid centre. Works in every
-// engine (mask-border is not in Firefox). Two rows of 3px cells: the outer row
-// is sparse, the inner one nearly full. Stable per-cell hash, so the edge
-// never changes between builds.
+#!/usr/bin/env node
+/**
+ * Writes src/styles/ragged.css: the torn pixel edge of panels as four tiny
+ * repeating SVG masks (one per side) plus a solid centre. Masks rather than
+ * mask-border, which Firefox lacks. Two rows of 3px cells: the outer row is
+ * sparse, the inner one nearly full. Stable per-cell hash: builds never differ.
+ */
 import { writeFileSync } from 'node:fs';
 
 const CELL = 3;

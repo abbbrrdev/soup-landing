@@ -1,6 +1,7 @@
+import { StatusBadge } from '../../components/StatusBadge';
 import type { Project } from '../../data/types';
 import { presentStatuses, statusMeaning } from '../../lib/status';
-import { StatusBadge } from '../../components/StatusBadge';
+
 import styles from './StatusLegend.module.css';
 
 interface StatusLegendProps {

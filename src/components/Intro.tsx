@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+
 import { drawDissolve } from '../lib/fx/dissolve';
-import { onFxOff } from '../lib/fx/fxOff';
+import { canvasDpr, easeOut } from '../lib/fx/easing';
 import { GRAIN_TILE, loadPaperGrain, paperGrainNow } from '../lib/fx/paperGrain';
+import { onStaticMode } from '../lib/fx/staticMode';
 import { markIntroSeen } from '../lib/intro';
+
 import styles from './Intro.module.css';
 
 /**
@@ -13,7 +16,7 @@ import styles from './Intro.module.css';
  * while the name scatters, and the hero's text assembles (revealEngine).
  *
  * Limits: 0.8s in all; it stops catching the pointer after 300ms; a click or a
- * key skips it; effects switching off (a full-page capture) removes it at once.
+ * key skips it; static mode (lib/fx/staticMode) removes it at once.
  * Decorative: aria-hidden, the page under it is complete and readable.
  */
 
@@ -43,12 +46,22 @@ interface Props {
   onDone: () => void;
 }
 
-const easeOut = (t: number) => 1 - (1 - t) ** 3;
+interface Cell {
+  x: number;
+  y: number;
+  color: string;
+}
 
 /** Cells of the mark + name, centred on the screen, as target points. */
-function layout(name: string, w: number, h: number, ink: string, accent: string) {
+function layout(
+  name: string,
+  w: number,
+  h: number,
+  ink: string,
+  accent: string,
+): { cells: Cell[]; cell: number } {
   const probe = document.createElement('canvas').getContext('2d');
-  if (!probe) return { cells: [] as { x: number; y: number; color: string }[], cell: 4 };
+  if (!probe) return { cells: [], cell: 4 };
   const family = getComputedStyle(document.body).fontFamily || 'sans-serif';
   let size = Math.min(w * 0.11, 112);
   const font = (s: number) => `600 ${s}px ${family}`;
@@ -122,9 +135,14 @@ function layout(name: string, w: number, h: number, ink: string, accent: string)
 
 export function Intro({ name, heroText, onDone }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // The animation plays once, with what it started with: the props are read
+  // through a ref, so the effect below depends on nothing and never restarts.
+  const props = useRef({ name, heroText, onDone });
+  props.current = { name, heroText, onDone };
   const [passThrough, setPassThrough] = useState(false);
 
   useEffect(() => {
+    const { name, heroText, onDone } = props.current;
     markIntroSeen();
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
@@ -138,7 +156,7 @@ export function Intro({ name, heroText, onDone }: Props) {
     const accent = root.getPropertyValue('--color-accent').trim() || '#b5481f';
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = canvasDpr();
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     void loadPaperGrain();
@@ -240,7 +258,7 @@ export function Intro({ name, heroText, onDone }: Props) {
     const skip = () => finish(true);
     window.addEventListener('pointerdown', skip, { once: true });
     window.addEventListener('keydown', skip, { once: true });
-    const offFx = onFxOff(skip);
+    const offFx = onStaticMode(skip);
 
     return () => {
       if (frame) cancelAnimationFrame(frame);
@@ -249,8 +267,6 @@ export function Intro({ name, heroText, onDone }: Props) {
       window.removeEventListener('keydown', skip);
       offFx();
     };
-    // Plays once, for the name it started with.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

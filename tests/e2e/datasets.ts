@@ -19,14 +19,14 @@ export const VIEWPORTS = [
   { width: 1440, height: 900 },
 ];
 
-export interface RawProject {
+interface RawProject {
   id: string;
   name: string;
   summary?: unknown;
   image?: unknown;
 }
 
-export interface RawSite {
+interface RawSite {
   company: { name: string; tagline?: unknown };
   projects: RawProject[];
 }

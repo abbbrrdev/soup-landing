@@ -1,10 +1,12 @@
-import { Suspense, lazy } from 'react';
-import type { Site } from '../data/types';
+import { lazy, Suspense } from 'react';
+
 import { PixelEdge } from '../components/PixelEdge';
+import type { Site } from '../data/types';
+import { afterFirstScreen } from '../lib/afterFirstScreen';
+
+import { About } from './home/About';
 import { Hero } from './home/Hero';
 import { ProjectsSection } from './home/ProjectsSection';
-import { About } from './home/About';
-import { afterFirstScreen } from '../lib/afterFirstScreen';
 
 /**
  * The sections below the first screen are one separate chunk, fetched once
@@ -32,8 +34,9 @@ interface HomePageProps {
 
 /**
  * Home: hero → what the company makes → the company map → a chapter per
- * project → every project by group (always in the main chunk: the gate needs
- * it) → every link in a night scene → the install command to start with → About.
+ * project → every project by group (always in the main chunk: every project is
+ * on the page at first load) → every link in a night scene → the install
+ * command to start with → About.
  */
 export function HomePage({ site }: HomePageProps) {
   const { company, projects } = site;

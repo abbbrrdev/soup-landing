@@ -1,17 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { Project } from '../../data/types';
-import { findChildren, findParent } from '../../data/normalize';
-import { groupAnchorId, groupProjects } from '../../lib/groupProjects';
+
 import { ProjectCard } from '../../components/ProjectCard';
+import { findChildren, findParent } from '../../data/normalize';
+import type { Project } from '../../data/types';
 import {
-  NO_FILTERS,
   categoriesOf,
   filterProjects,
   hasActiveFilters,
+  NO_FILTERS,
   type ProjectFilters as Filters,
 } from '../../lib/filterProjects';
+import { groupAnchorId, groupProjects } from '../../lib/groupProjects';
+
 import { ProjectFilters } from './ProjectFilters';
 import { StatusLegend } from './StatusLegend';
+
 import styles from './ProjectsSection.module.css';
 
 interface ProjectsSectionProps {

@@ -1,15 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Company, Project } from '../../data/types';
-import { catalogColumns } from '../../lib/homeModel';
-import { decor } from '../../lib/decor';
-import { PixelEdge } from '../../components/PixelEdge';
+
 import { LinkCatalog } from '../../components/LinkCatalog';
+import { PixelEdge } from '../../components/PixelEdge';
 import { ShootingStar } from '../../components/ShootingStar';
-import { useReducedMotion } from '../../lib/useReducedMotion';
-import { useFxOff } from '../../lib/fx/fxOff';
-import '../../styles/nightStars.css';
-import { SectionHead } from './SectionHead';
+import type { Company, Project } from '../../data/types';
+import type { CSSVars } from '../../lib/cssVars';
+import { decor } from '../../lib/decor';
+import { useStaticMode } from '../../lib/fx/staticMode';
+import { catalogColumns } from '../../lib/home/linkCatalog';
 import { useLoadWhenNear } from '../../lib/useLoadWhenNear';
+import { useReducedMotion } from '../../lib/useReducedMotion';
+
+import { SectionHead } from './SectionHead';
+
+import '../../styles/nightStars.css';
 import styles from './NightCatalog.module.css';
 
 interface NightCatalogProps {
@@ -35,7 +39,7 @@ export function NightCatalog({ company, projects }: NightCatalogProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [inView, setInView] = useState(false);
   const reduced = useReducedMotion();
-  const fxOff = useFxOff();
+  const staticMode = useStaticMode();
 
   useEffect(() => {
     const node = sectionRef.current;
@@ -63,7 +67,7 @@ export function NightCatalog({ company, projects }: NightCatalogProps) {
           <span className={styles.twinkle} />
           <span className={`${styles.twinkle} ${styles.twinkleLate}`} />
           <ShootingStar
-            running={inView && !reduced && !fxOff}
+            running={inView && !reduced && !staticMode}
             every={[6000, 10_000]}
             area={{ x: [10, 85], y: [4, 40] }}
           />
@@ -105,6 +109,10 @@ function NightPicture() {
   const hasTall = tall.some(Boolean);
   const hasAvif = [...wide, ...tall].every((d) => !d || d.avif);
   const tallFirst = tall[0] ?? tall[1];
+  const lqipStyle: CSSVars = {
+    '--lqip-wide': fallback.lqip ? `url("${fallback.lqip}")` : 'none',
+    '--lqip-tall': tallFirst?.lqip ? `url("${tallFirst.lqip}")` : 'none',
+  };
 
   return (
     <>
@@ -136,10 +144,7 @@ function NightPicture() {
           aria-hidden="true"
           loading="lazy"
           decoding="async"
-          style={{
-            ['--lqip-wide' as string]: fallback.lqip ? `url("${fallback.lqip}")` : 'none',
-            ['--lqip-tall' as string]: tallFirst?.lqip ? `url("${tallFirst.lqip}")` : 'none',
-          }}
+          style={lqipStyle}
         />
       </picture>
     </>

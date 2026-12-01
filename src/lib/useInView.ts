@@ -7,10 +7,10 @@ interface UseInViewOptions {
 
 /** True once the element has scrolled into view; stays true afterwards. */
 export function useInView<T extends Element>({
-  // Generous by design: reveal-on-scroll is a flourish, not a gate for
-  // correctness, so most realistic page lengths should already read as
-  // "in view" on first paint — a screenshot or crawler that never scrolls
-  // must still see real content, not a permanently blank/opacity:0 section.
+  // Generous by design: reveal-on-scroll is a flourish, not a condition for
+  // seeing content, so most realistic page lengths already read as "in view"
+  // on first paint — a reader, crawler or screenshot tool that never scrolls
+  // still sees real content, never a blank section.
   rootMargin = '0px 0px 1200px 0px',
   threshold = 0,
 }: UseInViewOptions = {}): [React.RefObject<T>, boolean] {

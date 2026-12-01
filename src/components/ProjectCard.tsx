@@ -1,10 +1,13 @@
 import { useState } from 'react';
+
 import type { Project } from '../data/types';
-import { projectAnchorId, projectHref } from '../routing/routes';
 import { isKnownStatus, statusMeaning, statusMeta } from '../lib/status';
+import { projectAnchorId, projectHref } from '../routing/routes';
+
 import { SafeText } from './SafeText';
 import { StatusBadge } from './StatusBadge';
 import { Sticker } from './Sticker';
+
 import styles from './ProjectCard.module.css';
 
 interface ProjectCardProps {

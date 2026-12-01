@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { layoutName, type DotNameLayout } from '../../lib/fx/dotNameLayout';
-import { useFxOff } from '../../lib/fx/fxOff';
+
+import { type DotNameLayout, layoutName } from '../../lib/fx/dotNameLayout';
+import { useStaticMode } from '../../lib/fx/staticMode';
 import { useLoadWhenNear } from '../../lib/useLoadWhenNear';
 import { useReducedMotion } from '../../lib/useReducedMotion';
 import { useIsDark } from '../../lib/useTheme';
+
 import styles from './DotName.module.css';
 
 interface DotNameProps {
@@ -26,7 +28,7 @@ export function DotName({ name }: DotNameProps) {
   const [layout, setLayout] = useState<(DotNameLayout & { width: number }) | undefined>(undefined);
   const [nearRef, near] = useLoadWhenNear<HTMLDivElement>();
   const reduced = useReducedMotion();
-  const fxOff = useFxOff();
+  const staticMode = useStaticMode();
   const dark = useIsDark();
   const setBox = useCallback(
     (el: HTMLDivElement | null) => {
@@ -92,7 +94,7 @@ export function DotName({ name }: DotNameProps) {
             style.getPropertyValue('--dot-top').trim() || '#b4491f',
             style.getPropertyValue('--dot-bottom').trim() || '#d99a16',
           ],
-          still: reduced || fxOff,
+          still: reduced || staticMode,
         });
       })
       .catch(() => undefined);
@@ -100,7 +102,7 @@ export function DotName({ name }: DotNameProps) {
       cancelled = true;
       stop?.();
     };
-  }, [near, layout, reduced, fxOff, dark]);
+  }, [near, layout, reduced, staticMode, dark]);
 
   return (
     <div ref={setBox} className={styles.box} data-dot-name="" aria-hidden="true">

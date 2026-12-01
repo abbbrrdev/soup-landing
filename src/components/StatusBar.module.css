@@ -1,4 +1,4 @@
-/* Wide screens only; never in a stretched full-page capture. */
+/* Wide screens only; never in static mode (lib/fx/staticMode). */
 .bar {
   display: none;
 }
@@ -6,8 +6,8 @@
 @media (min-width: 1024px) {
   .bar {
     /* Sticky at the very end of the page, not fixed: while scrolling it rides
-       the bottom of the screen; in a full-page capture it sits in its own
-       place after the footer instead of floating over the middle. */
+       the bottom of the screen; in a page-length screenshot it sits in its
+       own place after the footer instead of floating over the middle. */
     position: sticky;
     z-index: 45;
     bottom: 0;
@@ -32,7 +32,7 @@
   }
 }
 
-:global(.fx-off) .bar {
+:global(.static-mode) .bar {
   display: none;
 }
 

@@ -13,7 +13,11 @@
     "test:e2e": "npm run build && npm run gen:stress40 && playwright test",
     "gen:stress40": "node scripts/gen-stress-40.mjs",
     "build:stickers": "node scripts/build-stickers.mjs",
-    "zip": "npm run build && node scripts/make-zip.mjs"
+    "zip": "npm run build && node scripts/make-zip.mjs",
+    "gen:stars": "node scripts/gen-night-stars.mjs",
+    "gen:noise": "node scripts/gen-noise-masks.mjs",
+    "gen:edge": "node scripts/gen-ragged-edge.mjs",
+    "fit:scene": "python3 scripts/fit-scene-patches.py"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -22,7 +26,6 @@
   "devDependencies": {
     "@eslint/js": "^9.14.0",
     "@playwright/test": "^1.48.0",
-    "@testing-library/react": "^16.0.1",
     "@types/node": "^22.20.7",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
@@ -30,6 +33,7 @@
     "eslint": "^9.14.0",
     "eslint-plugin-react-hooks": "^5.0.0",
     "eslint-plugin-react-refresh": "^0.4.14",
+    "eslint-plugin-simple-import-sort": "^12.1.1",
     "jsdom": "^25.0.1",
     "prettier": "^3.3.3",
     "typescript": "^5.6.3",

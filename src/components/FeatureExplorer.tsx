@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
+
 import type { Project } from '../data/types';
-import { docsLink } from '../lib/homeModel';
-import { useFxOff } from '../lib/fx/fxOff';
+import { useStaticMode } from '../lib/fx/staticMode';
+import { docsLink } from '../lib/home/projectLinks';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { useReducedMotion } from '../lib/useReducedMotion';
+
 import { InstallCommand } from './InstallCommand';
 import { SafeText } from './SafeText';
+
 import styles from './FeatureExplorer.module.css';
 
 interface FeatureExplorerProps {
@@ -23,14 +26,14 @@ function pad(n: number): string {
  * that feature); middle, the active one large; right, one card with the
  * project's install command, key numbers and docs link (the same for every
  * feature — the data has no per-feature commands). Narrow screens, reduced
- * motion and full-page captures get a plain numbered list instead.
+ * motion and static mode get a plain numbered list instead.
  */
 export function FeatureExplorer({ project }: FeatureExplorerProps) {
   const { features } = project;
   const wide = useMediaQuery('(min-width: 1024px)');
   const reduced = useReducedMotion();
-  const fxOff = useFxOff();
-  const sticky = wide && !reduced && !fxOff;
+  const staticMode = useStaticMode();
+  const sticky = wide && !reduced && !staticMode;
   const sectionRef = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   const count = features.length;

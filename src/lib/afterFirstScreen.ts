@@ -29,7 +29,7 @@ export const afterFirstScreen: Promise<void> = new Promise((resolve) => {
     const po = new PerformanceObserver((list) => {
       const image = list
         .getEntries()
-        .some((e) => (e as LargestContentfulPaint).element?.tagName === 'IMG');
+        .some((e) => 'element' in e && e.element instanceof HTMLImageElement);
       if (image) {
         po.disconnect();
         finish();

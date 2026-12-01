@@ -1,7 +1,10 @@
 import { useId, useState } from 'react';
-import { useFxOff } from '../lib/fx/fxOff';
+
+import { useStaticMode } from '../lib/fx/staticMode';
 import { isLongText } from '../lib/text';
+
 import { SafeText } from './SafeText';
+
 import styles from './LongText.module.css';
 
 interface LongTextProps {
@@ -12,13 +15,13 @@ interface LongTextProps {
 /**
  * Paragraphs from the data. A long text starts folded to four lines under a
  * fade, with "Show all" (aria-expanded) — never cut for good. Unfolded in
- * full-page captures (effects off).
+ * static mode.
  */
 export function LongText({ paragraphs, className }: LongTextProps) {
   const id = useId();
-  const fxOff = useFxOff();
+  const staticMode = useStaticMode();
   const [open, setOpen] = useState(false);
-  const foldable = isLongText(paragraphs) && !fxOff;
+  const foldable = isLongText(paragraphs) && !staticMode;
   const folded = foldable && !open;
 
   return (

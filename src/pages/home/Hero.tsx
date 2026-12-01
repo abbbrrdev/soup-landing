@@ -1,9 +1,11 @@
-import type { Site } from '../../data/types';
-import { summarizeStatuses } from '../../lib/status';
 import { HeroScene } from '../../components/HeroScene';
 import { PixelEdge } from '../../components/PixelEdge';
+import type { Site } from '../../data/types';
 import { useSkySentinel } from '../../lib/navOverSky';
+import { summarizeStatuses } from '../../lib/status';
+
 import { HeroTicker } from './HeroTicker';
+
 import styles from './Hero.module.css';
 
 interface HeroProps {

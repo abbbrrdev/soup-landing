@@ -1,7 +1,9 @@
 import type { SiteLink } from '../data/types';
-import { safeUrl } from '../lib/safeUrl';
-import { SafeText } from './SafeText';
 import { kindLabel } from '../lib/linkKinds';
+import { safeUrl } from '../lib/safeUrl';
+
+import { SafeText } from './SafeText';
+
 import styles from './LinkList.module.css';
 
 interface LinkListProps {

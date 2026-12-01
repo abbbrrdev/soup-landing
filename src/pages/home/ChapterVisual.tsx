@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import type { Project } from '../../data/types';
-import { decorCycle } from '../../lib/decor';
-import { resolveImageSrc } from '../../lib/resolveAsset';
+
 import { DecorPicture } from '../../components/DecorPicture';
 import { InstallCommand } from '../../components/InstallCommand';
 import { SafeText } from '../../components/SafeText';
+import type { Project } from '../../data/types';
+import { decorCycle } from '../../lib/decor';
+import { resolveImageSrc } from '../../lib/resolveAsset';
+
 import styles from './ChapterVisual.module.css';
 
 interface ChapterVisualProps {

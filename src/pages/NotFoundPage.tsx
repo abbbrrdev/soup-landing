@@ -1,6 +1,7 @@
+import { SafeText } from '../components/SafeText';
 import type { Company } from '../data/types';
 import { homeHref } from '../routing/routes';
-import { SafeText } from '../components/SafeText';
+
 import styles from './StatusPage.module.css';
 
 interface NotFoundPageProps {

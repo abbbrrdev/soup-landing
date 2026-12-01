@@ -3,7 +3,8 @@
  * already complete, gone within 1.2s, never in the way.
  */
 import { expect, test } from '@playwright/test';
-import { DATASETS, baseUrl, readSite } from './datasets';
+
+import { baseUrl, DATASETS, readSite } from './datasets';
 
 const dataset = DATASETS[0]!;
 const site = readSite(dataset.file);
@@ -71,10 +72,10 @@ test('site.json failing: the error screen at once, no opening animation', async 
   await expect(page.locator('#projects')).toHaveCount(0);
 });
 
-test('a full-page capture never shows it', async ({ page }) => {
+test('static mode (a very tall viewport) never shows it', async ({ page }) => {
   await page.goto(home);
   await expect(page.locator(intro)).toHaveCount(1);
-  // Playwright's fullPage stretches the viewport: effects switch off, the cover goes.
+  // A viewport stretched to the page height switches to static mode: the cover goes.
   await page.setViewportSize({ width: 1440, height: 6000 });
   await expect(page.locator(intro)).toHaveCount(0, { timeout: 300 });
   await expect(page.locator('.rv-wait, .rv-run')).toHaveCount(0);

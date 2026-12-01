@@ -22,8 +22,6 @@
   --color-accent: var(--sky-accent);
 }
 
-/* ---------- layout ---------- */
-
 .inner {
   display: grid;
   gap: var(--space-7);

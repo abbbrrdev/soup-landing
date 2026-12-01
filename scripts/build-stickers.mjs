@@ -29,16 +29,8 @@ const STICKERS = {
   'on-it': { n: 8, at: 2.5 },
   'let-it-cook': { n: 18 },
   gn: { n: 23 },
-  // Decor
+  // About section
   'you-got-this': { n: 17 },
-  lol: { n: 20, at: 1.25 },
-  fast: { n: 36, at: 0.5 },
-  bot: { n: 30, at: 0.5 },
-  coffee: { n: 3 },
-  ai: { n: 28, at: 0.5 },
-  lora: { n: 29, at: 0.5 },
-  xp: { n: 32, at: 0.5 },
-  run: { n: 37, at: 0.5 },
 };
 
 function run(cmd, args) {

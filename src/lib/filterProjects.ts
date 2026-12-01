@@ -1,4 +1,5 @@
 import type { Project } from '../data/types';
+
 import { isKnownStatus, statusLabel, statusMeaning } from './status';
 
 export interface ProjectFilters {
@@ -44,7 +45,7 @@ function searchText(project: Project): string {
   );
 }
 
-export function statusKey(project: Project): string {
+function statusKey(project: Project): string {
   return isKnownStatus(project.status) ? project.status : 'other';
 }
 

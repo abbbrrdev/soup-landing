@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { layoutName, splitName } from './dotNameLayout';
 
 /** A fake font: every character is 0.6em wide. */

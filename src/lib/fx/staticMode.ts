@@ -1,12 +1,12 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * "Effects off": a full-page capture (Playwright fullPage, some screenshot
- * tools) stretches the viewport to the whole page height. Every scroll effect
- * would then fire at once — half-assembled cards, a dissolved hero. When the
- * viewport is taller than 2.5 screens, or grows more than twice in one
- * resize, effects switch off for the rest of the visit: `html.fx-off`, and
- * every effect shows its final state.
+ * Static mode: every effect shows its final state. Print, screenshot tools
+ * that capture the whole page and very tall viewports stretch the viewport to
+ * the page height, and every scroll effect would fire at once — half-assembled
+ * cards, a dissolved hero. When the viewport is taller than 2.5 screens, or
+ * grows more than twice in one resize, the page switches to static mode for
+ * the rest of the visit (`html.static-mode`).
  */
 
 const TALL_FACTOR = 2.5;
@@ -22,7 +22,7 @@ function screenHeight(): number {
 function switchOff() {
   if (off) return;
   off = true;
-  document.documentElement.classList.add('fx-off');
+  document.documentElement.classList.add('static-mode');
   listeners.forEach((l) => l());
 }
 
@@ -36,15 +36,15 @@ if (typeof window !== 'undefined') {
   });
 }
 
-export function isFxOff(): boolean {
+export function isStaticMode(): boolean {
   return off;
 }
 
-export function onFxOff(listener: () => void): () => void {
+export function onStaticMode(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
-export function useFxOff(): boolean {
-  return useSyncExternalStore(onFxOff, isFxOff, () => false);
+export function useStaticMode(): boolean {
+  return useSyncExternalStore(onStaticMode, isStaticMode, () => false);
 }

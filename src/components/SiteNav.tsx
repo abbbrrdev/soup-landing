@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
-import type { Company } from '../data/types';
 import type { MouseEvent } from 'react';
-import { homeHref } from '../routing/routes';
-import { scrollToTop } from '../lib/scrollToTop';
+import { useEffect, useRef, useState } from 'react';
+
+import type { Company } from '../data/types';
 import { useNavOverSky } from '../lib/navOverSky';
+import { scrollToTop } from '../lib/scrollToTop';
+import { homeHref } from '../routing/routes';
+
 import { ThemeToggle } from './ThemeToggle';
+
 import styles from './SiteNav.module.css';
 
 /** Already on the home page: the brand link just scrolls up instead of being a no-op. */
@@ -80,8 +83,8 @@ const SHOW_SLACK = 48;
 /**
  * True while the reader scrolls down the page (past half a screen): the bar
  * tucks away, and comes back as soon as they scroll up. It also keeps a
- * full-page capture taken after scrolling down from showing the bar in the
- * middle of the page (a sticky bar is drawn where the viewport was).
+ * screenshot of the whole page, taken after scrolling down, from showing the
+ * bar in the middle of the page (a sticky bar is drawn where the viewport was).
  */
 function useTuckedOnScrollDown(): boolean {
   const [tucked, setTucked] = useState(false);

@@ -1,5 +1,6 @@
 import type { Status } from '../data/types';
 import { isKnownStatus, statusLabel } from '../lib/status';
+
 import styles from './StatusBadge.module.css';
 
 interface StatusBadgeProps {

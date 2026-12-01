@@ -1,5 +1,6 @@
 import type { DotNameLayout } from './dotNameLayout';
-import { isFxOff } from './fxOff';
+import { canvasDpr } from './easing';
+import { isStaticMode } from './staticMode';
 
 /**
  * The company name in dots (a separate chunk, loaded when the block is near).
@@ -7,11 +8,11 @@ import { isFxOff } from './fxOff';
  * every sample becomes a 2–4px square. On first view the squares rise from
  * below into place; a pointer within ~90px pushes them away and springs pull
  * them back; a slow flicker (15 fps) keeps the name alive. The loop runs only
- * while the block is on screen; under reduced motion or with effects off it is
+ * while the block is on screen; under reduced motion or in static mode it is
  * one still picture.
  */
 
-export interface DotFieldOptions {
+interface DotFieldOptions {
   layout: DotNameLayout;
   fontFamily: string;
   /** Padding above and below the text, CSS px. */
@@ -40,7 +41,8 @@ function toRgb(ctx: CanvasRenderingContext2D, color: string): [number, number, n
   ctx.fillStyle = color;
   const hex = ctx.fillStyle;
   if (hex.startsWith('#') && hex.length === 7) {
-    return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
+    const channel = (i: number) => parseInt(hex.slice(i, i + 2), 16);
+    return [channel(1), channel(3), channel(5)];
   }
   const m = hex.match(/\d+(\.\d+)?/g)?.map(Number) ?? [0, 0, 0];
   return [m[0] ?? 0, m[1] ?? 0, m[2] ?? 0];
@@ -53,7 +55,7 @@ export function startDotField(canvas: HTMLCanvasElement, options: DotFieldOption
   if (!ctx) return () => undefined;
   const width = canvas.clientWidth;
   const height = layout.height + pad * 2;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const dpr = canvasDpr();
   canvas.width = Math.round(width * dpr);
   canvas.height = Math.round(height * dpr);
 
@@ -127,7 +129,7 @@ export function startDotField(canvas: HTMLCanvasElement, options: DotFieldOption
     ctx.globalAlpha = 1;
   };
 
-  if (options.still || isFxOff()) {
+  if (options.still || isStaticMode()) {
     draw();
     return () => undefined;
   }
@@ -142,8 +144,8 @@ export function startDotField(canvas: HTMLCanvasElement, options: DotFieldOption
 
   const tick = (now: number) => {
     frame = 0;
-    if (!visible || isFxOff()) {
-      if (isFxOff()) {
+    if (!visible || isStaticMode()) {
+      if (isStaticMode()) {
         for (let i = 0; i < n; i += 1) {
           x[i] = hx[i] ?? 0;
           y[i] = hy[i] ?? 0;

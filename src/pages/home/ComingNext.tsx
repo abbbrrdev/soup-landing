@@ -1,9 +1,11 @@
+import { SafeText } from '../../components/SafeText';
+import { StatusBadge } from '../../components/StatusBadge';
 import type { Project } from '../../data/types';
 import { groupAnchorId } from '../../lib/groupProjects';
 import { projectHref } from '../../routing/routes';
-import { SafeText } from '../../components/SafeText';
-import { StatusBadge } from '../../components/StatusBadge';
+
 import { SectionHead } from './SectionHead';
+
 import styles from './ComingNext.module.css';
 
 interface ComingNextProps {

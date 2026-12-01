@@ -1,9 +1,12 @@
 import { useEffect, useRef } from 'react';
-import { useIsDark } from '../lib/useTheme';
-import { useReducedMotion } from '../lib/useReducedMotion';
-import { drawDissolve, type DissolveBand } from '../lib/fx/dissolve';
-import { useFxOff } from '../lib/fx/fxOff';
+
+import { type DissolveBand, drawDissolve } from '../lib/fx/dissolve';
+import { canvasDpr } from '../lib/fx/easing';
 import { GRAIN_TILE, loadPaperGrain, paperGrainNow } from '../lib/fx/paperGrain';
+import { useStaticMode } from '../lib/fx/staticMode';
+import { useReducedMotion } from '../lib/useReducedMotion';
+import { useIsDark } from '../lib/useTheme';
+
 import styles from './PixelEdge.module.css';
 
 /**
@@ -16,7 +19,7 @@ import styles from './PixelEdge.module.css';
  * - `scroll="enter"`: the edge rises through the viewport (progress = how far
  *   it has come up from the bottom); the scene below grows into the one above.
  * - no `scroll`, or reduced motion: a still edge.
- * - effects off (lib/fx/fxOff): frozen at the final state, the hero whole.
+ * - static mode (lib/fx/staticMode): frozen at the final state, the hero whole.
  *
  * Redrawn only when the progress, the size or the theme changes, and only
  * while on screen.
@@ -46,8 +49,7 @@ export function PixelEdge({ fill, className, scroll, grain = false }: PixelEdgeP
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dark = useIsDark();
   const reduced = useReducedMotion();
-  // Effects off (a stretched full-page capture): the edge freezes in its final state.
-  const frozen = useFxOff();
+  const frozen = useStaticMode();
   const mode = reduced ? undefined : scroll;
 
   useEffect(() => {
@@ -70,7 +72,7 @@ export function PixelEdge({ fill, className, scroll, grain = false }: PixelEdgeP
         const host = wrap.parentElement;
         if (!host) return 0;
         const r = host.getBoundingClientRect();
-        // The hero entirely in the viewport (a stretched full-page capture too) is whole.
+        // The hero entirely in the viewport (a very tall one too) is whole.
         if (r.top >= 0 && r.bottom <= window.innerHeight) return 0;
         return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)));
       }
@@ -111,7 +113,7 @@ export function PixelEdge({ fill, className, scroll, grain = false }: PixelEdgeP
         texture: textureNow(),
         width: w,
         height: h,
-        dpr: Math.min(2, window.devicePixelRatio || 1),
+        dpr: canvasDpr(),
         cell: window.matchMedia('(max-width: 1023px)').matches ? 3 : 4,
         color,
         dust: dust && progress > 0.2 ? dust : undefined,
@@ -149,9 +151,9 @@ export function PixelEdge({ fill, className, scroll, grain = false }: PixelEdgeP
       window.addEventListener('scroll', schedule, { passive: true });
       if (mode === 'leave') {
         // More than a screen away, nobody sees the hero: it is drawn whole, so
-        // a capture that never scrolls back (full-page screenshot after a
-        // scroll) shows the scene intact. It is redrawn at its real progress
-        // a screen before it comes back into view.
+        // a screenshot of the whole page taken after a scroll shows the scene
+        // intact. It is redrawn at its real progress a screen before it comes
+        // back into view.
         const host = wrap.parentElement ?? wrap;
         io = new IntersectionObserver(
           ([entry]) => {

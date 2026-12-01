@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+
 import { parseHash, type Route } from './routes';
 
 function currentRoute(): Route {

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { formatDate } from './text';
+
+import { formatDate, isLongText } from './text';
 
 describe('formatDate', () => {
   afterEach(() => {
@@ -25,5 +26,14 @@ describe('formatDate', () => {
     expect(formatDate('2026-13-45')).toBe('2026-13-45');
     expect(formatDate('')).toBeUndefined();
     expect(formatDate(undefined)).toBeUndefined();
+  });
+});
+
+describe('isLongText', () => {
+  it('folds more than four paragraphs or more than 600 characters', () => {
+    expect(isLongText(['a', 'b', 'c', 'd'])).toBe(false);
+    expect(isLongText(['a', 'b', 'c', 'd', 'e'])).toBe(true);
+    expect(isLongText(['x'.repeat(601)])).toBe(true);
+    expect(isLongText(['x'.repeat(600)])).toBe(false);
   });
 });

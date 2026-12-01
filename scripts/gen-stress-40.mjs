@@ -1,3 +1,8 @@
+#!/usr/bin/env node
+/**
+ * Writes site.synthetic40.json: 40 generated projects (every status, long
+ * names, missing fields) to check the layout at the largest supported size.
+ */
 import { writeFileSync } from 'node:fs';
 
 const STATUSES = ['released', 'beta', 'in_development', 'archived', 'experimental'];
@@ -25,7 +30,7 @@ function project(i) {
 const site = {
   schema: 1,
   company: {
-    // 40 characters: the longest company name the brief allows (layout check).
+    // 40 characters: the longest company name the layout supports.
     name: 'Synthetic Fortytest Holding Company Ltd.',
     tagline: 'A generated company with forty generated projects.',
     about:

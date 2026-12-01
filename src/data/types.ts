@@ -3,7 +3,7 @@ export type KnownStatus = 'released' | 'beta' | 'in_development' | 'archived';
 /** Any status string the data may carry; unknown values are shown as given. */
 export type Status = KnownStatus | (string & {});
 
-export type KnownLinkKind =
+type KnownLinkKind =
   'site' | 'docs' | 'github' | 'download' | 'paper' | 'video' | 'community' | 'social';
 
 export type LinkKind = KnownLinkKind | (string & {});

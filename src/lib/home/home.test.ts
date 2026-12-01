@@ -1,23 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeCompany, normalizeProject } from '../data/normalize';
-import type { Project } from '../data/types';
-import { mapEntries, ringPositions } from './companyMap';
-import {
-  catalogColumns,
-  chapterProjects,
-  ctaProject,
-  companySlug,
-  defaultMapProject,
-  docsLink,
-  footerFacts,
-  installProjects,
-  linkCaption,
-  sourceLinks,
-  tagRibbon,
-  projectLinkColumns,
-  sentences,
-  statementParts,
-} from './homeModel';
+
+import { normalizeCompany, normalizeProject } from '../../data/normalize';
+import type { Project } from '../../data/types';
+import { mapEntries, ringPositions } from '../companyMap';
+
+import { companySlug, footerFacts } from './footer';
+import { catalogColumns, linkCaption, projectLinkColumns } from './linkCatalog';
+import { chapterProjects, ctaProject, defaultMapProject, installProjects } from './picks';
+import { docsLink, sourceLinks } from './projectLinks';
+import { sentences, statementParts } from './statement';
+import { tagRibbon } from './tagRibbon';
 
 function project(id: string, status: string, extra: Record<string, unknown> = {}): Project {
   const p = normalizeProject({ id, name: id.toUpperCase(), status, ...extra });
@@ -182,16 +174,6 @@ describe('ringPositions', () => {
   });
 });
 
-describe('scrambleFrame', () => {
-  it('settles from the left, keeps spaces and ends with the text', async () => {
-    const { scrambleFrame } = await import('./fx/scramble');
-    const zero = () => 0;
-    expect(scrambleFrame('AB CD', 1)).toBe('AB CD');
-    expect(scrambleFrame('AB CD', 0, zero)).toBe('AA AA');
-    expect(scrambleFrame('AB CD', 0.4, zero)).toBe('AB AA');
-  });
-});
-
 describe('catalog extras', () => {
   it('adds a Write column with the contact address', () => {
     const columns = catalogColumns(
@@ -286,16 +268,6 @@ describe('docsLink', () => {
       'Open the site',
     );
     expect(docsLink(project('a', 'beta'))).toBeUndefined();
-  });
-});
-
-describe('isLongText', () => {
-  it('folds more than four paragraphs or more than 600 characters', async () => {
-    const { isLongText } = await import('./text');
-    expect(isLongText(['a', 'b', 'c', 'd'])).toBe(false);
-    expect(isLongText(['a', 'b', 'c', 'd', 'e'])).toBe(true);
-    expect(isLongText(['x'.repeat(601)])).toBe(true);
-    expect(isLongText(['x'.repeat(600)])).toBe(false);
   });
 });
 

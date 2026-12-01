@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+
 import { normalizeProject } from '../data/normalize';
 import type { Project } from '../data/types';
+
 import { groupProjects } from './groupProjects';
 import { presentStatuses, summarizeStatuses } from './status';
 

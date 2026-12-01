@@ -44,8 +44,7 @@
   image-rendering: pixelated;
 }
 
-/* ---------- night: the same grass by moonlight ----------
-   Darker, colder and less saturated (yellow flowers sink into it), its tips
+/* Darker, colder and less saturated (yellow flowers sink into it), its tips
    fading into the page instead of a hard cut; fireflies take the flowers' place. */
 .fireflies {
   display: none;

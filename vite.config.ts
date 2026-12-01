@@ -1,12 +1,12 @@
+import react from '@vitejs/plugin-react';
 import type { HtmlTagDescriptor, Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
-import react from '@vitejs/plugin-react';
 
 /**
  * Preloads for the production build, added after Vite has processed index.html
  * so Vite never rewrites them:
- * - ./site.json exactly as loadSite() fetches it (the judges replace that file,
- *   so it must not be bundled into assets/);
+ * - ./site.json exactly as loadSite() fetches it (it is replaced after the
+ *   build to show another company, so it must not be bundled into assets/);
  * - the hashed Latin Inter file, so the headline font arrives with the CSS.
  */
 function preloadPlugin(): Plugin {

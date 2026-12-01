@@ -1,8 +1,9 @@
-/** Size limits of the brief (§3): whole dist ≤ 15 MB, first load of the home page ≤ 1500 KB uncompressed. */
+/** Size budgets: whole dist ≤ 15 MB, first load of the home page ≤ 1500 KB uncompressed. */
+import { expect, test } from '@playwright/test';
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test } from '@playwright/test';
-import { DATASETS, VIEWPORTS, baseUrl } from './datasets';
+
+import { baseUrl, DATASETS, VIEWPORTS } from './datasets';
 
 const MB = 1024 * 1024;
 const KB = 1024;
@@ -29,7 +30,7 @@ for (const dataset of DATASETS) {
       await page.setViewportSize(viewport);
       let bytes = 0;
       page.on('response', async (response) => {
-        // Images referenced by the data do not count (brief §3). Build images live
+        // Images referenced by the data are the company's, not the build's. Build images live
         // in assets/, stickers/ and bg/; anything else that is an image came from the data.
         const path = new URL(response.url()).pathname;
         const buildFile =

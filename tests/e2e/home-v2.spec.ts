@@ -4,7 +4,8 @@
  * data, nothing empty, nothing clickable that should not be.
  */
 import { expect, test } from '@playwright/test';
-import { DATASETS, baseUrl, readSite, squash } from './datasets';
+
+import { baseUrl, DATASETS, readSite, squash } from './datasets';
 
 interface RawExtra {
   featured?: unknown;

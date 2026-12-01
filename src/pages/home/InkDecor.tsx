@@ -1,4 +1,5 @@
 import { decorList } from '../../lib/decor';
+
 import styles from './InkDecor.module.css';
 
 interface InkDecorProps {

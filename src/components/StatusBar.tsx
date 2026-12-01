@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+
 import type { Site } from '../data/types';
-import type { Route } from '../routing/routes';
-import { companySlug } from '../lib/homeModel';
+import { companySlug } from '../lib/home/footer';
 import { kindLabel } from '../lib/linkKinds';
 import { safeUrl } from '../lib/safeUrl';
+import type { Route } from '../routing/routes';
+
 import styles from './StatusBar.module.css';
 
 interface StatusBarProps {
@@ -18,10 +20,10 @@ const MAX_LINKS = 4;
  * "■ acme · 12 projects   ~/projects/x › <section in the middle of the
  * screen>", the company links on the right, and the reading progress as a
  * line along its top edge. Sticky after the footer (see the CSS), hidden near
- * the top of the page, below 1024px and with effects off, so it never floats
- * over the middle of a full-page screenshot.
+ * the top of the page, below 1024px and in static mode, so it never floats
+ * over the middle of a screenshot of the whole page.
  */
-export function StatusBar({ site, route }: StatusBarProps) {
+function StatusBar({ site, route }: StatusBarProps) {
   const { company, projects } = site;
   const progressRef = useRef<HTMLSpanElement>(null);
   const [section, setSection] = useState('');

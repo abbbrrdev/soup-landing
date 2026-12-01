@@ -82,8 +82,6 @@
   mask-image: linear-gradient(to bottom, transparent, #000 8%);
 }
 
-/* ---------- clouds ---------- */
-
 .cloudTrack {
   position: absolute;
   inset-inline: 0;
@@ -109,8 +107,6 @@
     transform: translateX(var(--to));
   }
 }
-
-/* ---------- chimney smoke ---------- */
 
 .smoke {
   position: absolute;
@@ -146,8 +142,6 @@
     opacity: 0;
   }
 }
-
-/* ---------- night ---------- */
 
 .star {
   position: absolute;
@@ -260,8 +254,6 @@
     opacity: 0.9;
   }
 }
-
-/* ---------- motion control ---------- */
 
 .scene[data-paused] * {
   animation-play-state: paused !important;

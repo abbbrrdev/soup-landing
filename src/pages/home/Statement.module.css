@@ -70,7 +70,7 @@
   stroke-dashoffset: 0;
 }
 
-:global(.fx-off) .underline path {
+:global(.static-mode) .underline path {
   stroke-dashoffset: 0;
   transition: none;
 }

@@ -4,8 +4,6 @@
   min-width: 0;
 }
 
-/* ---------- header: a slice of the same sky as the home hero ---------- */
-
 .header {
   position: relative;
   overflow: hidden;
@@ -154,8 +152,6 @@
 .muted {
   color: var(--color-ink-soft);
 }
-
-/* ---------- body: content column + details column ---------- */
 
 .body {
   display: grid;
@@ -313,8 +309,6 @@
   color: var(--color-ink-soft);
 }
 
-/* ---------- details column ---------- */
-
 .details {
   min-width: 0;
 }
@@ -407,8 +401,6 @@
   }
 }
 
-/* ---------- previous / next ---------- */
-
 .neighbours {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -466,8 +458,6 @@
     grid-column: auto;
   }
 }
-
-/* ---------- everything else: the project's links by kind ---------- */
 
 .everything {
   display: flex;

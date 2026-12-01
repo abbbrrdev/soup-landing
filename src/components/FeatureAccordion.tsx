@@ -1,6 +1,9 @@
 import { useId, useState } from 'react';
+
 import type { Feature } from '../data/types';
+
 import { SafeText } from './SafeText';
+
 import styles from './FeatureAccordion.module.css';
 
 interface FeatureAccordionProps {
