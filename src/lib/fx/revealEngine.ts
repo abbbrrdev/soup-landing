@@ -1,4 +1,6 @@
 import { isFxOff, onFxOff } from './fxOff';
+import { drawDissolve } from './dissolve';
+import { GRAIN_TILE, loadPaperGrain, paperGrainNow } from './paperGrain';
 import './revealEngine.css';
 
 /**
@@ -16,6 +18,10 @@ import './revealEngine.css';
  *   left to right, at most six in a row; the rest start at once.
  * - No layout reads in the loop: a block's box is read once (from the
  *   IntersectionObserver entry) and particles live in page coordinates.
+ * - Pictures (data-reveal="image") assemble with the pixel dissolve of the
+ *   scene edges instead (lib/fx/dissolve, the same drawing): a canvas over
+ *   the picture is filled with what is behind it (the page, grain included)
+ *   and that cover dissolves away from the bottom up. No particles.
  */
 
 const SELECTOR = '[data-reveal], h1, h2, h3, h4, p, dl > div';
@@ -27,8 +33,9 @@ const CASCADE_MS = 60;
 const CASCADE_MAX = 6;
 const MAX_PARTICLES = 1200;
 const FADE_MS = 120;
+const IMAGE_MS = 850;
 
-type Kind = 'card' | 'text';
+type Kind = 'card' | 'text' | 'image';
 
 interface Particle {
   x0: number;
@@ -54,7 +61,104 @@ let started = false;
 let rescanQueued = false;
 
 function kindOf(el: Element): Kind {
-  return el.getAttribute('data-reveal') === 'card' ? 'card' : 'text';
+  const value = el.getAttribute('data-reveal');
+  return value === 'card' || value === 'image' ? value : 'text';
+}
+
+/* ---------- pictures: a dissolving cover ---------- */
+
+interface Cover {
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+  color: string;
+  grain: boolean;
+  start: number;
+}
+
+const covers = new Map<HTMLElement, Cover>();
+
+/** What is painted right behind the element: the nearest opaque background, else the page. */
+function backdropOf(el: HTMLElement): { color: string; grain: boolean } {
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const bg = getComputedStyle(p).backgroundColor;
+    if (bg && !/rgba\([^)]*,\s*0\)|transparent/.test(bg)) {
+      return { color: bg, grain: p === document.documentElement };
+    }
+  }
+  return { color: getComputedStyle(document.documentElement).backgroundColor, grain: true };
+}
+
+/** Progress 0 (whole cover) → 1 (gone). The canvas is flipped, so the cover recedes upwards. */
+function paintCover(el: HTMLElement, cover: Cover, progress: number) {
+  const w = el.clientWidth;
+  const h = el.clientHeight;
+  const band = Math.max(40, h * 0.4);
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const image = cover.grain ? paperGrainNow() : null;
+  let texture;
+  if (image) {
+    const r = el.getBoundingClientRect();
+    const b = document.documentElement.getBoundingClientRect();
+    // The canvas is flipped (CSS), so the grain is mirrored: same paper, other phase.
+    texture = { image, size: GRAIN_TILE, offsetX: r.left - b.left, offsetY: r.top - b.top };
+  }
+  // The cover is the "scene below" of a dissolve drawn from the top edge:
+  // solid down to `base`, scattered for `band` more.
+  const base = (1 - progress) * (h + band) - band;
+  drawDissolve(cover.ctx, {
+    width: w,
+    height: h,
+    dpr,
+    cell: window.matchMedia('(max-width: 1023px)').matches ? 3 : 4,
+    color: cover.color,
+    base: Math.max(0, base),
+    band: base < 0 ? Math.max(0, band + base) : band,
+    texture,
+  });
+}
+
+function addCover(el: HTMLElement) {
+  if (covers.has(el)) return;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'rv-cover';
+  canvas.setAttribute('aria-hidden', 'true');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  if (getComputedStyle(el).position === 'static') el.classList.add('rv-host');
+  el.appendChild(canvas);
+  const cover = { canvas, ctx, ...backdropOf(el), start: 0 };
+  covers.set(el, cover);
+  paintCover(el, cover, 0);
+  if (cover.grain && !paperGrainNow()) {
+    void loadPaperGrain().then(() => {
+      if (covers.get(el) === cover && !cover.start) paintCover(el, cover, 0);
+    });
+  }
+}
+
+function removeCover(el: HTMLElement) {
+  const cover = covers.get(el);
+  if (!cover) return;
+  cover.canvas.remove();
+  el.classList.remove('rv-host');
+  covers.delete(el);
+}
+
+function runCover(el: HTMLElement, delay: number) {
+  const cover = covers.get(el);
+  if (!cover) return;
+  cover.start = performance.now() + delay;
+  const step = (now: number) => {
+    if (covers.get(el) !== cover) return;
+    const t = Math.max(0, (now - cover.start) / IMAGE_MS);
+    if (t >= 1) {
+      finish(el);
+      return;
+    }
+    paintCover(el, cover, easeOut(t));
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
 /** Outermost blocks only, outside skipped areas and not hidden for screen readers only. */
@@ -71,12 +175,14 @@ function blocks(root: ParentNode = document): HTMLElement[] {
 }
 
 function hide(el: HTMLElement) {
-  el.classList.add('rv-wait');
+  if (kindOf(el) === 'image') addCover(el);
+  else el.classList.add('rv-wait');
   waiting.add(el);
   observer?.observe(el);
 }
 
 function finish(el: HTMLElement) {
+  removeCover(el);
   el.classList.remove('rv-wait', 'rv-run');
   el.style.removeProperty('--rv-delay');
   el.style.removeProperty('--rv-dur');
@@ -96,6 +202,14 @@ function adopt(list: HTMLElement[]) {
 
 function run(el: HTMLElement, rect: DOMRectReadOnly, delay: number) {
   const kind = kindOf(el);
+  if (kind === 'image') {
+    waiting.delete(el);
+    observer?.unobserve(el);
+    runCover(el, delay);
+    // Safety net: never leave a picture covered.
+    window.setTimeout(() => finish(el), delay + IMAGE_MS + 300);
+    return;
+  }
   const duration = kind === 'card' ? CARD_MS : TEXT_MS;
   el.style.setProperty('--rv-delay', `${delay}ms`);
   el.style.setProperty('--rv-dur', `${duration}ms`);
@@ -238,6 +352,7 @@ function draw(now: number) {
 
 function stopAll() {
   waiting.forEach(finish);
+  [...covers.keys()].forEach(finish);
   document.querySelectorAll<HTMLElement>('.rv-run').forEach(finish);
   particles = [];
   if (frame) cancelAnimationFrame(frame);
@@ -273,4 +388,30 @@ export function start(): void {
     subtree: true,
   });
   onFxOff(stopAll);
+}
+
+/**
+ * The hero's text right after the opening animation: the given blocks are
+ * hidden and assemble at once (no input needed), quickly and in a short
+ * cascade, with the same mask and particles as every other block. Effects
+ * switching off finishes them.
+ */
+export function assembleNow(elements: HTMLElement[], cascade = 40): void {
+  if (isFxOff()) return;
+  elements.forEach((el) => {
+    done.add(el);
+    el.classList.add('rv-wait');
+  });
+  elements.forEach((el, i) => {
+    run(el, el.getBoundingClientRect(), i * cascade);
+  });
+  const off = onFxOff(() => {
+    elements.forEach(finish);
+    off();
+  });
+}
+
+/** Ends the hero's assembly at once (the visitor skipped the opening). */
+export function finishNow(elements: HTMLElement[]): void {
+  elements.forEach(finish);
 }

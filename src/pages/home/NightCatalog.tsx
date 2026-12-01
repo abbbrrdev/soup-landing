@@ -83,7 +83,7 @@ export function NightCatalog({ company, projects }: NightCatalogProps) {
             </div>
           </div>
         </div>
-        <PixelEdge fill="var(--page-bg)" className={styles.edgeOut} />
+        <PixelEdge fill="var(--page-bg)" className={styles.edgeOut} grain />
       </section>
     </>
   );

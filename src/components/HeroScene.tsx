@@ -3,6 +3,7 @@ import { useIsDark } from '../lib/useTheme';
 import { useAfterIdle } from '../lib/useAfterIdle';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { useReducedMotion } from '../lib/useReducedMotion';
+import { themeViewTransitionRunning } from '../lib/fx/themeTransition';
 import { GroundLife, SkyLife } from './HeroLife';
 import styles from './HeroScene.module.css';
 
@@ -298,20 +299,24 @@ export function HeroScene() {
   const paused = offScreen || hidden;
   const running = ready && !paused && !reduced;
 
-  // Theme switch: mount the new scene on top, fade it in, then drop the old one.
+  // Theme switch: the new scene goes on top during this very render (so a
+  // switch inside a View Transition is ready before it animates), fades in
+  // unless the transition already animates it, then the old one is dropped.
+  const top = layers[layers.length - 1];
+  if (top && top.theme !== theme) {
+    const entering = !themeViewTransitionRunning();
+    setLayers([...layers.filter((l) => l.theme !== theme), { theme, entering }]);
+  }
+
   useEffect(() => {
-    setLayers((current) => {
-      const top = current[current.length - 1];
-      if (top?.theme === theme) return current;
-      return [...current.filter((l) => l.theme !== theme), { theme, entering: true }];
-    });
+    if (layers.length < 2 && !layers.some((l) => l.entering)) return;
     const timer = window.setTimeout(() => {
       setLayers((current) =>
         current.filter((l) => l.theme === theme).map((l) => ({ ...l, entering: false })),
       );
     }, CROSSFADE_MS + 50);
     return () => window.clearTimeout(timer);
-  }, [theme]);
+  }, [theme, layers]);
 
   // Pause every animation while the hero is off screen or the tab is hidden.
   useEffect(() => {

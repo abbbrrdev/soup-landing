@@ -12,7 +12,16 @@ import styles from './HeroTicker.module.css';
  * appears at the roof, the others move up one row, the top one floats up a
  * little and fades. Hover or focus pauses it; reduced motion shows the first
  * three and a link to the rest. The full list is the projects section below.
+ *
+ * Phones (< 768px) get their own, quieter version: up to three flat one-line
+ * chips over the roof, tied to the chimney by a thread — with more than three
+ * projects, two chips and a "+N more" chip to the catalogue. Static rather than
+ * one rotating chip: at 360px every status is readable at once, nothing to wait
+ * for, no motion on the first screen.
  */
+
+/** Chips on a phone. */
+const CHIPS = 3;
 
 const VISIBLE = 3;
 const STEP_MS = 2500;
@@ -47,6 +56,7 @@ export function HeroTicker({ projects }: HeroTickerProps) {
   const [offScreen, setOffScreen] = useState(false);
   const [hidden, setHidden] = useState(() => document.hidden);
   const ref = useRef<HTMLUListElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   const running = cycles && !hovered && !focused && !offScreen && !hidden;
 
@@ -64,6 +74,51 @@ export function HeroTicker({ projects }: HeroTickerProps) {
       observer?.disconnect();
     };
   }, []);
+
+  // Cards never pass under the sticky nav: one that reaches it fades out
+  // (data-under-nav, see the CSS). The top card gets a card's height of margin,
+  // since it rises that much when it leaves.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const nav =
+        parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-height')) ||
+        56;
+      // Room for the 180ms fade while a card is still sliding up.
+      const limit = nav + 24;
+      for (const item of Array.from(root.querySelectorAll<HTMLElement>('li'))) {
+        const rect = item.getBoundingClientRect();
+        const rise = item.dataset.slot === '0' ? rect.height : 0;
+        if (rect.top - rise < limit) item.setAttribute('data-under-nav', '');
+        else item.removeAttribute('data-under-nav');
+      }
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(measure);
+    };
+    measure();
+    // The slots just moved: the cards slide for LEAVE_MS, so follow them every
+    // frame until they settle (a card rising into the top row may reach the nav).
+    const until = performance.now() + LEAVE_MS + 100;
+    let follow = 0;
+    const track = (now: number) => {
+      measure();
+      follow = now < until ? window.requestAnimationFrame(track) : 0;
+    };
+    follow = window.requestAnimationFrame(track);
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      if (frame) window.cancelAnimationFrame(frame);
+      if (follow) window.cancelAnimationFrame(follow);
+    };
+    // `start`: the slots moved, so the top card changed.
+  }, [start, count]);
 
   useEffect(() => {
     if (!running) return;
@@ -83,9 +138,49 @@ export function HeroTicker({ projects }: HeroTickerProps) {
 
   const shown = cycles ? projects : projects.slice(0, VISIBLE);
   const more = count - VISIBLE;
+  const chips = count > CHIPS ? projects.slice(0, CHIPS - 1) : projects;
+  const chipsMore = count - chips.length;
 
   return (
-    <div className={styles.ticker}>
+    <div className={styles.ticker} ref={rootRef}>
+      {/* Phones: flat chips over the roof, a thread down to the chimney. */}
+      <ul className={styles.chips} aria-label="Projects at a glance">
+        {chips.map((project) => {
+          const status = isKnownStatus(project.status) ? project.status : 'other';
+          return (
+            <li key={project.id} className={styles.chipItem} data-slot="chip">
+              <a
+                className={styles.chip}
+                href={`#${projectAnchorId(project.id)}`}
+                data-status={status}
+                title={[project.name, statusWords(project.status), project.statusNote]
+                  .filter(Boolean)
+                  .join(' · ')}
+              >
+                <span className={styles.dot} aria-hidden="true" />
+                <span className={styles.chipStatus} dir="auto">
+                  {statusWords(project.status)}
+                </span>
+                <span className={styles.chipSep} aria-hidden="true">
+                  ·
+                </span>
+                <span className={styles.chipName} dir="auto">
+                  {project.name}
+                </span>
+              </a>
+            </li>
+          );
+        })}
+        {chipsMore > 0 ? (
+          <li className={styles.chipItem} data-slot="chip">
+            <a className={`${styles.chip} ${styles.chipMore}`} href="#projects">
+              +{chipsMore} more
+            </a>
+          </li>
+        ) : null}
+      </ul>
+      <span className={styles.thread} aria-hidden="true" />
+
       <ul
         ref={ref}
         className={styles.stack}

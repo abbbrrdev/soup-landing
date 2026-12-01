@@ -12,6 +12,11 @@ import { SiteFooter } from './components/SiteFooter';
 import { SkipLink } from './components/SkipLink';
 import { useMediaQuery } from './lib/useMediaQuery';
 import { afterFirstScreen } from './lib/afterFirstScreen';
+import { introWanted } from './lib/intro';
+import { Intro } from './components/Intro';
+
+/** The hero's text blocks that assemble when the opening animation ends. */
+const heroText = () => Array.from(document.querySelectorAll<HTMLElement>('[data-intro-text]'));
 
 /** Wide screens only, and only after the first screen is painted: its own chunk. */
 const StatusBar = lazy(() => afterFirstScreen.then(() => import('./components/StatusBar')));
@@ -21,6 +26,8 @@ const SectionIndex = lazy(() => afterFirstScreen.then(() => import('./components
 export function App() {
   const [result, setResult] = useState<LoadResult | undefined>(undefined);
   const route = useHashRoute();
+  // Decided once, for the route the visit starts on (a deep link skips it).
+  const [intro, setIntro] = useState(() => introWanted(route));
   const wide = useMediaQuery('(min-width: 1024px)');
   const wider = useMediaQuery('(min-width: 1280px)');
 
@@ -91,6 +98,9 @@ export function App() {
 
   return (
     <>
+      {intro && route.name === 'home' ? (
+        <Intro name={site.company.name} heroText={heroText} onDone={() => setIntro(false)} />
+      ) : null}
       <SkipLink />
       <SiteNav company={site.company} />
       {page}

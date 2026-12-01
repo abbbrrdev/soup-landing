@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { switchThemeFrom, type Point } from './fx/themeTransition';
 
@@ -27,30 +27,46 @@ function currentIsDark(): boolean {
   return stored ? stored === 'dark' : systemPrefersDark();
 }
 
+/*
+ * One store for "is the page dark now", shared by every reader. It changes when
+ * the data-theme attribute or the system preference changes, and — on a switch
+ * from the toggle — synchronously inside the switch (notifyTheme in a
+ * flushSync), so every reader re-renders and redraws (canvases, the hero
+ * layer) before the transition starts animating, never during it.
+ */
+const listeners = new Set<() => void>();
+
+function notifyTheme(): void {
+  for (const listener of listeners) listener();
+}
+
+let watching = false;
+
+function watchTheme(): void {
+  if (watching) return;
+  watching = true;
+  new MutationObserver(notifyTheme).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', notifyTheme);
+}
+
+function subscribeTheme(listener: () => void): () => void {
+  watchTheme();
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 /**
  * Read-only view of the theme for components other than the toggle (the hero
- * scene): follows the data-theme attribute and the system preference.
+ * scene, pixel edges, canvases): follows the data-theme attribute and the
+ * system preference.
  */
 export function useIsDark(): boolean {
-  const [isDark, setIsDark] = useState(currentIsDark);
-
-  useEffect(() => {
-    const update = () => setIsDark(currentIsDark());
-    const observer = new MutationObserver(update);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme'],
-    });
-    const mql = window.matchMedia('(prefers-color-scheme: dark)');
-    mql.addEventListener('change', update);
-    update();
-    return () => {
-      observer.disconnect();
-      mql.removeEventListener('change', update);
-    };
-  }, []);
-
-  return isDark;
+  return useSyncExternalStore(subscribeTheme, currentIsDark);
 }
 
 /**
@@ -79,7 +95,11 @@ export function useTheme(): { isDark: boolean; toggle: (origin?: Point) => void 
     // attribute directly and render the new state right away.
     const apply = () => {
       document.documentElement.setAttribute('data-theme', next);
-      flushSync(() => setTheme(next));
+      // Every reader updates now, effects included (a sync render flushes them).
+      flushSync(() => {
+        setTheme(next);
+        notifyTheme();
+      });
     };
     if (origin) switchThemeFrom(origin, apply);
     else apply();

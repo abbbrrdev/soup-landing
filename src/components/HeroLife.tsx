@@ -6,9 +6,10 @@ import styles from './HeroLife.module.css';
  * Animated life of the hero scene. The tree and the boy are painted into the
  * background picture itself (their first frame); animation comes from
  * "patches" in public/bg/scene/: frames cut from the finished scene, masked to
- * the pixels that change, laid exactly over the same spot. Around them: grass
- * tufts and falling leaves in one wind blowing right, birds by day and shooting
- * stars by night.
+ * the pixels that change, laid exactly over the same spot. Around them:
+ * falling leaves in one wind blowing right, birds by day and shooting stars by
+ * night. (The grass is the picture's own: a separate swaying grass layer read
+ * as a sticker over it, so there is none.)
  *
  * Mounted only for the current theme and crop, and only after the page has
  * loaded and gone idle, so none of these files touch the first load or LCP.
@@ -44,7 +45,6 @@ function stripStyle(p: Patch, image: string): Vars {
 }
 
 interface LifeSpec {
-  grass: { side: 'left' | 'right'; offset: number; w: number }[];
   /** Crown area leaves break off from, in % of the frame. */
   crown: { x0: number; x1: number; y0: number; y1: number };
   leaves: number;
@@ -56,17 +56,12 @@ interface LifeSpec {
 
 const LIFE: Record<Crop, LifeSpec> = {
   wide: {
-    grass: [
-      { side: 'left', offset: 0, w: 11.4 },
-      { side: 'right', offset: 1.5, w: 11.4 },
-    ],
     crown: { x0: 2, x1: 20, y0: 55, y1: 72 },
     leaves: 5,
     leafW: 1.12,
     fall: { dx0: 12, dx1: 26, dy: 17 },
   },
   tall: {
-    grass: [{ side: 'left', offset: 0, w: 22 }],
     crown: { x0: 2, x1: 26, y0: 74, y1: 82 },
     leaves: 3,
     leafW: 1.4,
@@ -77,7 +72,10 @@ const LIFE: Record<Crop, LifeSpec> = {
 /**
  * Patch rectangles and sheet geometry, copied from public/bg/scene/rects.json
  * (the source of truth). Frames sit side by side with an 8px transparent gutter,
- * so scaling never bleeds the neighbouring frame into the patch edge.
+ * so scaling never bleeds the neighbouring frame into the patch edge. Every
+ * frame is transparent except where something moves — the boy's face and book,
+ * the tree's leaves — fitted to the picture by scripts/fit-scene-patches.py:
+ * at rest the picture itself shows, so there is no edge to see.
  */
 const GUTTER = 8;
 
@@ -190,7 +188,7 @@ function useBoyFrame(running: boolean): number {
   return frame;
 }
 
-/* ---------- ground: tree, boy, grass, leaves ---------- */
+/* ---------- ground: tree, boy, leaves ---------- */
 
 interface GroundProps {
   theme: Theme;
@@ -228,18 +226,6 @@ export function GroundLife({ theme, crop, running, still }: GroundProps) {
         )}
         {theme === 'night' ? <span className={styles.bookGlow} /> : null}
       </span>
-      {spec.grass.map((g, i) => (
-        <span
-          key={i}
-          className={styles.grass}
-          style={{
-            [g.side]: `${g.offset}%`,
-            width: `${g.w}%`,
-            backgroundImage: sprite(`grass-${theme}`),
-            animationDelay: `${-i * 1.1}s`,
-          }}
-        />
-      ))}
       {still
         ? null
         : Array.from({ length: spec.leaves }, (_, i) => {

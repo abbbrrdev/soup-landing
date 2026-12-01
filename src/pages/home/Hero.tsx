@@ -22,7 +22,7 @@ export function Hero({ site }: HeroProps) {
 
       <div className={styles.inner}>
         <div className={styles.copy}>
-          <h1 id="page-title" tabIndex={-1} className={styles.title}>
+          <h1 id="page-title" tabIndex={-1} className={styles.title} data-intro-text>
             <span className={styles.name} dir="auto">
               {company.name}
             </span>
@@ -33,7 +33,7 @@ export function Hero({ site }: HeroProps) {
             ) : null}
           </h1>
 
-          <ul className={styles.summary} aria-label="Projects by status">
+          <ul className={styles.summary} aria-label="Projects by status" data-intro-text>
             {summary.map((part) => (
               <li key={part.key} data-key={part.key}>
                 {part.key !== 'total' ? <span className={styles.dot} aria-hidden="true" /> : null}
@@ -43,7 +43,7 @@ export function Hero({ site }: HeroProps) {
           </ul>
 
           {projects.length > 0 ? (
-            <div className={styles.actions}>
+            <div className={styles.actions} data-intro-text>
               <a className={styles.primary} href="#projects">
                 See every project <span aria-hidden="true">↓</span>
               </a>
@@ -59,7 +59,7 @@ export function Hero({ site }: HeroProps) {
       <HeroTicker projects={projects} />
 
       {/* The landscape dissolves into the page as the hero scrolls away. */}
-      <PixelEdge fill="var(--color-bg)" className={styles.edge} scroll="leave" />
+      <PixelEdge fill="var(--color-bg)" className={styles.edge} scroll="leave" grain />
       <span ref={sentinel} className={styles.sentinel} aria-hidden="true" />
     </section>
   );

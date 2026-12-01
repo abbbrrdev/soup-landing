@@ -44,10 +44,24 @@ export interface DissolveOptions extends DissolveBand {
   /** A few cells in the thin part of the band take one of these colours instead. */
   dust?: readonly string[] | undefined;
   dustShare?: number;
+  /**
+   * Paper grain laid over the painted cells (only over them), so a fill that
+   * meets the page reads as the page itself, grain and all — no flat band.
+   */
+  texture?: DissolveTexture | undefined;
+}
+
+export interface DissolveTexture {
+  image: CanvasImageSource;
+  /** Tile size in CSS px. */
+  size: number;
+  /** Where the canvas starts inside the page's tiling, in CSS px. */
+  offsetX: number;
+  offsetY: number;
 }
 
 export function drawDissolve(ctx: CanvasRenderingContext2D, o: DissolveOptions): void {
-  const { width, height, dpr, cell, color, base, band, dust, dustShare = 0.07 } = o;
+  const { width, height, dpr, cell, color, base, band, dust, dustShare = 0.07, texture } = o;
   const canvas = ctx.canvas;
   if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
     canvas.width = Math.round(width * dpr);
@@ -65,6 +79,15 @@ export function drawDissolve(ctx: CanvasRenderingContext2D, o: DissolveOptions):
     const density = 1 - smoothstep(base, base + band, (r + 0.5) * cell);
     if (density <= 0) break;
     const y = Math.round(bottom - (r + 1) * px);
+    // A solid row (below the band) is one rectangle, not a cell at a time.
+    if (density >= 1) {
+      if (current !== color) {
+        ctx.fillStyle = color;
+        current = color;
+      }
+      ctx.fillRect(0, y, canvas.width, Math.ceil(px));
+      continue;
+    }
     for (let c = 0; c < cols; c += 1) {
       if (hash(c, r) >= density) continue;
       let paint = color;
@@ -79,4 +102,24 @@ export function drawDissolve(ctx: CanvasRenderingContext2D, o: DissolveOptions):
       ctx.fillRect(Math.round(c * px), y, Math.ceil(px), Math.ceil(px));
     }
   }
+
+  if (texture) paintTexture(ctx, texture, dpr);
+}
+
+function paintTexture(ctx: CanvasRenderingContext2D, t: DissolveTexture, dpr: number): void {
+  const pattern = ctx.createPattern(t.image, 'repeat');
+  if (!pattern) return;
+  const mod = (v: number) => ((v % t.size) + t.size) % t.size;
+  const natural = (t.image as { width?: number }).width || t.size;
+  pattern.setTransform(
+    new DOMMatrix()
+      .scaleSelf(dpr, dpr)
+      .translateSelf(-mod(t.offsetX), -mod(t.offsetY))
+      .scaleSelf(t.size / natural, t.size / natural),
+  );
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-atop';
+  ctx.fillStyle = pattern;
+  ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.restore();
 }

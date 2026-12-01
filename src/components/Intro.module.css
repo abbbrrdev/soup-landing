@@ -1,0 +1,20 @@
+/* The opening animation's cover (components/Intro): over everything, the
+   page colour from its very first paint, until the canvas draws its own. */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  inline-size: 100vw;
+  block-size: 100vh;
+  max-width: none;
+  background: var(--page-bg);
+}
+
+.intro[data-drawn] {
+  background: none;
+}
+
+/* After 300ms it never catches the pointer: the page under it is usable. */
+.intro[data-pass] {
+  pointer-events: none;
+}

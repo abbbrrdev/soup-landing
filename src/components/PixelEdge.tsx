@@ -3,6 +3,7 @@ import { useIsDark } from '../lib/useTheme';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import { drawDissolve, type DissolveBand } from '../lib/fx/dissolve';
 import { useFxOff } from '../lib/fx/fxOff';
+import { GRAIN_TILE, loadPaperGrain, paperGrainNow } from '../lib/fx/paperGrain';
 import styles from './PixelEdge.module.css';
 
 /**
@@ -19,6 +20,10 @@ import styles from './PixelEdge.module.css';
  *
  * Redrawn only when the progress, the size or the theme changes, and only
  * while on screen.
+ *
+ * `grain`: the scene below is the page itself; its paper grain is laid over
+ * the painted cells, so the fill and the page are one surface (no flat band
+ * where the edge ends, which shows most in the dark theme).
  */
 
 /** Grass and flower colours of the hero scene, for the dust. */
@@ -32,9 +37,11 @@ interface PixelEdgeProps {
   fill: string;
   className?: string | undefined;
   scroll?: 'leave' | 'enter' | undefined;
+  /** The scene below is the page: paint its paper grain over the fill. */
+  grain?: boolean | undefined;
 }
 
-export function PixelEdge({ fill, className, scroll }: PixelEdgeProps) {
+export function PixelEdge({ fill, className, scroll, grain = false }: PixelEdgeProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dark = useIsDark();
@@ -52,6 +59,7 @@ export function PixelEdge({ fill, className, scroll }: PixelEdgeProps) {
     let lastProgress = -1;
     let frame = 0;
     let inView = true;
+    let alive = true;
     const color = getComputedStyle(wrap).color;
     const dust = mode === 'leave' ? DUST[dark ? 'night' : 'day'] : undefined;
 
@@ -87,10 +95,20 @@ export function PixelEdge({ fill, className, scroll }: PixelEdgeProps) {
       return { base: 3, band: h - 3 };
     };
 
+    const textureNow = () => {
+      const image = grain ? paperGrainNow() : null;
+      if (!image) return undefined;
+      // Where the edge sits in the root's tiling (both rects move together on scroll).
+      const r = wrap.getBoundingClientRect();
+      const b = document.documentElement.getBoundingClientRect();
+      return { image, size: GRAIN_TILE, offsetX: r.left - b.left, offsetY: r.top - b.top };
+    };
+
     const draw = (progress: number) => {
       const w = wrap.clientWidth;
       const h = wrap.clientHeight;
       drawDissolve(ctx, {
+        texture: textureNow(),
         width: w,
         height: h,
         dpr: Math.min(2, window.devicePixelRatio || 1),
@@ -113,6 +131,11 @@ export function PixelEdge({ fill, className, scroll }: PixelEdgeProps) {
     };
 
     draw(progressNow());
+    if (grain && !paperGrainNow()) {
+      void loadPaperGrain().then((image) => {
+        if (alive && image) draw(Math.max(0, lastProgress));
+      });
+    }
 
     // A scene edge redraws at the same progress on resize: only scrolling
     // moves it. The hero's edge is measured again (see progressNow).
@@ -149,13 +172,14 @@ export function PixelEdge({ fill, className, scroll }: PixelEdgeProps) {
     }
 
     return () => {
+      alive = false;
       resize.disconnect();
       io?.disconnect();
       window.removeEventListener('scroll', schedule);
       if (frame) window.cancelAnimationFrame(frame);
     };
     // `dark`: a theme switch changes the colours, so everything is redrawn.
-  }, [mode, dark, fill, frozen]);
+  }, [mode, dark, fill, frozen, grain]);
 
   return (
     <div

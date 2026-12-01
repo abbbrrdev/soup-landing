@@ -51,3 +51,22 @@
   pointer-events: none;
   image-rendering: pixelated;
 }
+
+/* A picture's dissolving cover (data-reveal="image"): over the picture, never
+   catching the pointer. The host gets a position only if it had none. */
+.rv-host {
+  position: relative;
+}
+
+.rv-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  inline-size: 100%;
+  block-size: 100%;
+  max-width: none;
+  pointer-events: none;
+  /* The dissolve is drawn solid at the canvas bottom: flipped, the cover
+     stays at the top and the picture appears from the bottom up. */
+  transform: scaleY(-1);
+}

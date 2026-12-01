@@ -44,7 +44,9 @@
 
 .frame {
   position: absolute;
-  inset-inline: 0;
+  /* --frame-zoom (Hero.module.css): wider than the hero on phones, cut on the right. */
+  left: 0;
+  inline-size: calc(var(--frame-zoom, 1) * 100%);
   bottom: 0;
   aspect-ratio: var(--ratio);
   overflow: clip;
@@ -172,7 +174,7 @@
 
 .glow {
   position: absolute;
-  background: radial-gradient(closest-side, rgb(255 196 110 / 0.55), rgb(255 170 80 / 0));
+  background: radial-gradient(closest-side, rgb(255 196 110 / 0.55), rgb(255 170 80 / 0) 90%);
   mix-blend-mode: screen;
   animation: breathe 4s ease-in-out infinite;
 }
@@ -182,7 +184,7 @@
   inline-size: 3%;
   aspect-ratio: 1;
   translate: -50% -50%;
-  background: radial-gradient(closest-side, rgb(255 205 120 / 0.6), rgb(255 180 90 / 0));
+  background: radial-gradient(closest-side, rgb(255 205 120 / 0.6), rgb(255 180 90 / 0) 90%);
   mix-blend-mode: screen;
   animation: breathe 4s ease-in-out infinite;
   animation-delay: -2s;
@@ -226,10 +228,16 @@
 
 .firefly {
   position: absolute;
-  inline-size: 3px;
-  block-size: 3px;
-  background: #d8f56a;
-  box-shadow: 0 0 6px #d8f56a;
+  /* A soft round glow, not a square: a frozen square read as a stray pixel. */
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #f1ffb0,
+    rgb(216 245 106 / 0.75) 45%,
+    rgb(216 245 106 / 0)
+  );
   opacity: 0;
   animation: firefly 9s ease-in-out infinite;
 }

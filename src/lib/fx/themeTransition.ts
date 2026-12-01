@@ -1,15 +1,20 @@
 /**
  * The theme switch as a pixel circle: the new theme grows from the toggle
- * button out to the farthest corner, with a torn 8px-noise edge (see the
- * ::view-transition rules in global.css). Needs View Transitions; without
- * them, or under reduced motion, the theme simply changes at once. Clicks
- * during a running transition are ignored.
+ * button out to the farthest corner, with a torn pixel-noise edge (see the
+ * ::view-transition rules in global.css), in 420ms. Without View Transitions
+ * the colours cross-fade in 200ms (.theme-fade); under reduced motion the
+ * theme simply changes at once. Clicks during a running switch are ignored.
  */
+
+/** Length of the fallback cross-fade (keep in step with .theme-fade). */
+const FADE_MS = 200;
 
 /** Width of the torn band outside the solid circle. */
 const BAND = 40;
 
 let running = false;
+/** A View Transition is animating the switch (it cross-fades everything itself). */
+let viewTransition = false;
 
 export interface Point {
   x: number;
@@ -20,11 +25,21 @@ export interface Point {
 export function switchThemeFrom(origin: Point, apply: () => void): void {
   if (running) return;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (typeof document.startViewTransition !== 'function' || reduced) {
+  if (reduced) {
     apply();
     return;
   }
   const root = document.documentElement;
+  if (typeof document.startViewTransition !== 'function') {
+    running = true;
+    root.classList.add('theme-fade');
+    apply();
+    window.setTimeout(() => {
+      root.classList.remove('theme-fade');
+      running = false;
+    }, FADE_MS + 40);
+    return;
+  }
   const radius = Math.hypot(
     Math.max(origin.x, window.innerWidth - origin.x),
     Math.max(origin.y, window.innerHeight - origin.y),
@@ -33,12 +48,19 @@ export function switchThemeFrom(origin: Point, apply: () => void): void {
   root.style.setProperty('--vt-y', `${origin.y}px`);
   root.style.setProperty('--vt-max', `${Math.ceil(radius + BAND)}px`);
   running = true;
+  viewTransition = true;
   const transition = document.startViewTransition(apply);
   transition.finished.finally(() => {
     running = false;
+    viewTransition = false;
   });
 }
 
 export function themeTransitionRunning(): boolean {
   return running;
+}
+
+/** True while a View Transition switches the theme: parts with their own fades skip them. */
+export function themeViewTransitionRunning(): boolean {
+  return viewTransition;
 }

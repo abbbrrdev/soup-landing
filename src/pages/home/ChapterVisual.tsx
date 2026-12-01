@@ -29,7 +29,7 @@ export function ChapterVisual({ project, index }: ChapterVisualProps) {
   if (!src && !fallback && tiles.length === 0 && !project.install) return null;
 
   return (
-    <div data-reveal="card" className={styles.frame}>
+    <div data-reveal="image" className={styles.frame}>
       <div className={`${styles.window} ragged`} data-has-image={src ? '' : undefined}>
         {src ? (
           <img

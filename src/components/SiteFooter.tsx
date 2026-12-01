@@ -88,6 +88,8 @@ export function SiteFooter({ site }: SiteFooterProps) {
           }
         />
       ) : null}
+      {/* Night only (CSS): fireflies over the darkened grass, outside its filter. */}
+      {grass && ready ? <div className={styles.fireflies} aria-hidden="true" /> : null}
     </footer>
   );
 }

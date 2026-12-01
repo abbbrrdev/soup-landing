@@ -81,7 +81,7 @@ export function StartCta({ company, projects }: StartCtaProps) {
         )}
       </div>
       {card ? (
-        <div data-reveal="card" className={styles.cardFrame}>
+        <div data-reveal="image" className={styles.cardFrame}>
           <div className={`${styles.card} ragged`}>
             <DecorPicture image={card} className={styles.cardImage} />
           </div>

@@ -1,4 +1,5 @@
 import { useTheme } from '../lib/useTheme';
+import { warmOtherThemePicture } from '../lib/warmOtherTheme';
 import styles from './ThemeToggle.module.css';
 
 export function ThemeToggle() {
@@ -9,6 +10,10 @@ export function ThemeToggle() {
     <button
       type="button"
       className={`${styles.toggle} glass`}
+      // Intent to switch: get the other theme's hero picture ready now.
+      onPointerEnter={warmOtherThemePicture}
+      onPointerDown={warmOtherThemePicture}
+      onFocus={warmOtherThemePicture}
       onClick={(event) => {
         const box = event.currentTarget.getBoundingClientRect();
         toggle({ x: box.left + box.width / 2, y: box.top + box.height / 2 });

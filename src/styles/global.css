@@ -6,6 +6,12 @@
 
 html {
   color-scheme: light dark;
+  /* The page of the current theme, on the root so it covers everything:
+     overscroll, the safe area, below the body, the frame before the app paints.
+     Paper grain: grey turbulence at 4.5% opacity, one 160px tile
+     (lib/fx/paperGrain paints the same grain into pixel edges). */
+  background-color: var(--page-bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)' opacity='.045'/%3E%3C/svg%3E");
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -17,9 +23,6 @@ html {
 
 body {
   margin: 0;
-  background-color: var(--page-bg);
-  /* Paper grain: grey turbulence at 4.5% opacity, one 160px tile. */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)' opacity='.045'/%3E%3C/svg%3E");
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: var(--fs-body);
@@ -180,15 +183,24 @@ ol {
 
 /* ---------- theme switch: the new theme grows as a pixel circle ----------
    from the toggle (lib/fx/themeTransition sets --vt-x/--vt-y/--vt-max).
-   Mask = solid circle ∪ (8px noise ∩ circle 40px larger): a torn edge. */
+   Mask = solid circle ∪ (pixel noise ∩ circle 40px larger): a torn edge.
+   420ms with a smooth ease-out (no stepped radius: steps read as lag); the
+   edge's pixels start coarse (16px) and settle to 8px. Only two registered
+   lengths animate; nothing is computed while it runs. */
 @property --vt-r {
   syntax: '<length>';
   inherits: true;
   initial-value: 0px;
 }
 
+@property --vt-cell {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 64px;
+}
+
 ::view-transition-group(root) {
-  animation-duration: 550ms;
+  animation-duration: 420ms;
 }
 
 ::view-transition-old(root) {
@@ -198,7 +210,7 @@ ol {
 
 ::view-transition-new(root) {
   z-index: 2;
-  animation: theme-grow 550ms steps(11, end) both;
+  animation: theme-grow 420ms cubic-bezier(0.3, 0.7, 0.25, 1) both;
   --vt-at: var(--vt-x, 50%) var(--vt-y, 0px);
   -webkit-mask-image:
     radial-gradient(circle at var(--vt-at), #000 var(--vt-r), transparent var(--vt-r)),
@@ -218,13 +230,14 @@ ol {
     );
   -webkit-mask-repeat: no-repeat, repeat, no-repeat;
   mask-repeat: no-repeat, repeat, no-repeat;
+  /* The noise tile is 8 cells across: a 128px tile = 16px pixels. */
   -webkit-mask-size:
     100% 100%,
-    64px 64px,
+    var(--vt-cell) var(--vt-cell),
     100% 100%;
   mask-size:
     100% 100%,
-    64px 64px,
+    var(--vt-cell) var(--vt-cell),
     100% 100%;
   -webkit-mask-composite: source-over, source-in;
   mask-composite: add, intersect;
@@ -233,8 +246,28 @@ ol {
 @keyframes theme-grow {
   from {
     --vt-r: 0px;
+    --vt-cell: 128px;
+  }
+  55% {
+    --vt-cell: 64px;
   }
   to {
     --vt-r: var(--vt-max, 150vmax);
+    --vt-cell: 64px;
   }
+}
+
+/* No View Transitions (Firefox, older Safari): a quick cross-fade of colours,
+   200ms (lib/fx/themeTransition adds the class for the switch only). */
+.theme-fade,
+.theme-fade *,
+.theme-fade *::before,
+.theme-fade *::after {
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease,
+    fill 200ms ease,
+    stroke 200ms ease,
+    box-shadow 200ms ease !important;
 }

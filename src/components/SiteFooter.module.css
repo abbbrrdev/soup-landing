@@ -44,6 +44,102 @@
   image-rendering: pixelated;
 }
 
+/* ---------- night: the same grass by moonlight ----------
+   Darker, colder and less saturated (yellow flowers sink into it), its tips
+   fading into the page instead of a hard cut; fireflies take the flowers' place. */
+.fireflies {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .grass {
+    filter: brightness(0.42) saturate(0.55) hue-rotate(18deg);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%);
+    mask-image: linear-gradient(to bottom, transparent, #000 45%);
+  }
+
+  :root:not([data-theme='light']) .fireflies {
+    display: block;
+  }
+}
+
+:root[data-theme='dark'] .grass {
+  filter: brightness(0.42) saturate(0.55) hue-rotate(18deg);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%);
+  mask-image: linear-gradient(to bottom, transparent, #000 45%);
+}
+
+:root[data-theme='dark'] .fireflies {
+  display: block;
+}
+
+/* Zero-height layer over the grass's lower part; two tiles of soft dots at
+   different sizes, so the pattern never lines up into a grid. */
+.fireflies {
+  position: relative;
+  block-size: 0;
+  pointer-events: none;
+}
+
+.fireflies::before,
+.fireflies::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 6px;
+  block-size: clamp(40px, 4.5vw, 70px);
+  background-image:
+    radial-gradient(circle, #f1ffb0 0 1px, rgb(216 245 106 / 0.5) 2px, transparent 4px),
+    radial-gradient(circle, #f1ffb0 0 1px, rgb(216 245 106 / 0.45) 2px, transparent 4px),
+    radial-gradient(circle, #e8ff9a 0 1px, rgb(216 245 106 / 0.4) 2px, transparent 4px);
+  background-repeat: repeat-x;
+  animation: firefly-glow 4.2s ease-in-out infinite;
+}
+
+.fireflies::before {
+  background-size:
+    230px 10px,
+    370px 10px,
+    510px 10px;
+  background-position:
+    40px 30%,
+    150px 70%,
+    300px 45%;
+}
+
+.fireflies::after {
+  background-size:
+    290px 10px,
+    430px 10px,
+    610px 10px;
+  background-position:
+    100px 60%,
+    260px 20%,
+    450px 80%;
+  animation-delay: -2.1s;
+  animation-duration: 5.3s;
+}
+
+@keyframes firefly-glow {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fireflies::before,
+  .fireflies::after {
+    animation: none;
+    opacity: 0.8;
+  }
+}
+
 .legal {
   display: flex;
   align-items: flex-start;

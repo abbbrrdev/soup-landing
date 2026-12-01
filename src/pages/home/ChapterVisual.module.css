@@ -80,3 +80,43 @@
   color: var(--panel-ink-soft);
   overflow-wrap: anywhere;
 }
+
+/* Phones: nothing over the picture. The picture is its own 4:3 block, the
+   numbers a two-column grid under it, the terminal below them; the window
+   grows with its content, so no tile is ever cut off or laid over the image. */
+@media (max-width: 767px) {
+  .window,
+  .window[data-has-image] {
+    aspect-ratio: auto;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    padding: 0 0 var(--space-3);
+  }
+
+  .decor,
+  .image {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    display: block;
+    block-size: auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .image {
+    padding: var(--space-4);
+  }
+
+  .overlay {
+    padding-inline: var(--space-3);
+  }
+
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* One tile left over in the last row spans both columns. */
+  .tile:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}

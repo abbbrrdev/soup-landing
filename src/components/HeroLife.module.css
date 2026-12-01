@@ -2,7 +2,6 @@
    background-position. Positions are % of the frame (ground) or of the hero (sky);
    the frame is an inline-size container, so cqi = 1% of its width. */
 
-.grass,
 .leaf,
 .bird {
   position: absolute;
@@ -22,8 +21,8 @@
   display: block;
   overflow: clip;
   pointer-events: none;
-  /* Frame 1 of a patch matches the picture only up to compression noise, so
-     the patches fade in instead of popping in after the lazy load. */
+  /* Frame 1 of a patch is fully transparent (scripts/fit-scene-patches.py);
+     the fade only softens the first moving frame after the lazy load. */
   animation: patch-in 600ms ease-out both;
 }
 
@@ -120,32 +119,6 @@
   }
 }
 
-/* ---------- grass ---------- */
-
-.grass {
-  bottom: 0;
-  aspect-ratio: 286 / 90;
-  background-size: 300% 100%;
-  animation: grass-sway 2.8s infinite;
-}
-
-@keyframes grass-sway {
-  0%,
-  100% {
-    background-position-x: 0%;
-    animation-timing-function: steps(1, end);
-  }
-  25%,
-  75% {
-    background-position-x: 50%;
-    animation-timing-function: steps(1, end);
-  }
-  50% {
-    background-position-x: 100%;
-    animation-timing-function: steps(1, end);
-  }
-}
-
 /* ---------- falling leaves ---------- */
 
 .leaf {
@@ -189,10 +162,11 @@
   position: absolute;
   left: 60%;
   top: 62%;
-  inline-size: 90%;
+  /* A small flame on the open book, not a halo over the boy. */
+  inline-size: 46%;
   aspect-ratio: 1;
   translate: -50% -50%;
-  background: radial-gradient(closest-side, rgb(255 214 130 / 0.55), rgb(255 190 90 / 0));
+  background: radial-gradient(closest-side, rgb(255 214 130 / 0.4), rgb(255 190 90 / 0) 90%);
   mix-blend-mode: screen;
   opacity: 0.85;
   animation: glow 3s ease-in-out infinite;
@@ -284,10 +258,6 @@
   .leaf,
   .flock {
     display: none;
-  }
-
-  .grass {
-    background-position-x: 0%;
   }
 
   .bookGlow {

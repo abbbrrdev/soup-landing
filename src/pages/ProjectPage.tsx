@@ -391,7 +391,7 @@ function ProjectHeader({ project, updated }: ProjectHeaderProps) {
           </p>
         </div>
       </div>
-      <PixelEdge fill="var(--color-bg)" className={styles.edge} />
+      <PixelEdge fill="var(--color-bg)" className={styles.edge} grain />
       <span ref={sentinel} className={styles.sentinel} aria-hidden="true" />
     </header>
   );

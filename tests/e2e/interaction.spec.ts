@@ -42,7 +42,8 @@ test.describe('search and filters', () => {
     await page.goto(`${baseUrl(real)}/`, { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: /^In development/ }).click();
     await expect(page.locator('#p-soup-cli')).toHaveCount(0);
-    await page.locator('a[href="#p-soup-cli"]').first().click();
+    // The visible one: phones have their own chips (hidden here) with the same links.
+    await page.locator('a[href="#p-soup-cli"]:visible').first().click();
     await expect(page.locator('#p-soup-cli')).toBeVisible();
     await expect(page.locator('#projects article')).toHaveCount(
       readSite(real.file).projects.length,
@@ -103,6 +104,9 @@ test.describe('blocks assembling from particles', () => {
     };
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${baseUrl(synthetic)}/`, { waitUntil: 'networkidle' });
+    // The opening animation (≤ 1.2s) assembles the hero text once; let it end.
+    await expect(page.locator('[data-intro]')).toHaveCount(0, { timeout: 1500 });
+    await expect(page.locator('#page-title')).not.toHaveClass(/rv-/);
     const cards = page.locator('#projects article');
     const last = cards.last();
 
