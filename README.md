@@ -5,7 +5,7 @@ A new website for Soup: one page that explains the company, maps every Soup proj
 
 ![Home page hero, day theme](docs/hero-day.webp)
 
-**Live copy:** LIVE_URL
+**Live copy:** https://abbbrrdev.github.io/soup-landing/
 
 ## Build
 
