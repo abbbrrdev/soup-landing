@@ -14,7 +14,7 @@ import { isStaticMode } from './staticMode';
  * is recorded as seen (the page can scroll without the input we wait for: a
  * restored position on reload, a scrollbar drag, Safari's momentum before its
  * first wheel event reaches us); the engine then only hides blocks that were
- * never seen and are below the viewport.
+ * never seen and are more than 1.5 viewport heights below it (revealEngine).
  */
 
 const SCROLL_KEYS = new Set([

@@ -9,6 +9,7 @@ import { decor } from '../../lib/decor';
 import { useStaticMode } from '../../lib/fx/staticMode';
 import { catalogColumns } from '../../lib/home/linkCatalog';
 import { useLoadWhenNear } from '../../lib/useLoadWhenNear';
+import { usePreloadedPicture } from '../../lib/usePreloadedPicture';
 import { useReducedMotion } from '../../lib/useReducedMotion';
 
 import { SectionHead } from './SectionHead';
@@ -95,11 +96,10 @@ export function NightCatalog({ company, projects }: NightCatalogProps) {
 
 /** The night steppe, filling the scene from the bottom; its top fades into the sky colour above. */
 function NightPicture() {
-  const [ref, ready] = useLoadWhenNear<HTMLImageElement>();
+  const [ref, near] = useLoadWhenNear<HTMLImageElement>();
   const wide = [decor('night-16x9-1024'), decor('night-16x9')];
   const tall = [decor('night-9x16-600'), decor('night-9x16')];
   const fallback = wide[0] ?? wide[1];
-  if (!fallback) return null;
 
   const set = (list: typeof wide, type: 'avif' | 'webp') =>
     list
@@ -109,6 +109,21 @@ function NightPicture() {
   const hasTall = tall.some(Boolean);
   const hasAvif = [...wide, ...tall].every((d) => !d || d.avif);
   const tallFirst = tall[0] ?? tall[1];
+  // The same sources as the <picture> below, loaded and decoded before they replace the preview.
+  const ready = usePreloadedPicture(
+    near && fallback !== undefined,
+    [
+      ...(hasTall && hasAvif
+        ? [{ media: TALL, type: 'image/avif', srcSet: set(tall, 'avif'), sizes: '100vw' }]
+        : []),
+      ...(hasTall
+        ? [{ media: TALL, type: 'image/webp', srcSet: set(tall, 'webp'), sizes: '100vw' }]
+        : []),
+      ...(hasAvif ? [{ type: 'image/avif', srcSet: set(wide, 'avif'), sizes: '100vw' }] : []),
+    ],
+    { src: fallback?.webp ?? '', srcSet: set(wide, 'webp'), sizes: '100vw' },
+  );
+  if (!fallback) return null;
   const lqipStyle: CSSVars = {
     '--lqip-wide': fallback.lqip ? `url("${fallback.lqip}")` : 'none',
     '--lqip-tall': tallFirst?.lqip ? `url("${tallFirst.lqip}")` : 'none',
@@ -142,8 +157,8 @@ function NightPicture() {
           height={fallback.height}
           alt=""
           aria-hidden="true"
-          loading="lazy"
-          decoding="async"
+          loading="eager"
+          decoding={ready ? 'sync' : 'async'}
           style={lqipStyle}
         />
       </picture>

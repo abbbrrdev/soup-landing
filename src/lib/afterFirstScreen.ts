@@ -6,6 +6,12 @@
  *
  * The window load event alone is too early: this is a client-rendered page,
  * and the hero picture only exists after site.json has arrived.
+ *
+ * The visitor scrolling (or pressing a key) also ends the wait: the first
+ * screen has been seen, and what is below is needed now. Browsers stop
+ * reporting LCP at the first input, so a quick scroller would otherwise wait
+ * for the fallback — pictures standing as previews, the sections below
+ * arriving late and pushing the page.
  */
 
 /** Without an image LCP report (no hero picture, or no support), give up waiting after this. */
@@ -37,6 +43,13 @@ export const afterFirstScreen: Promise<void> = new Promise((resolve) => {
     });
     po.observe({ type: 'largest-contentful-paint', buffered: true });
   }
+
+  const INPUT = ['wheel', 'touchmove', 'keydown', 'scroll'] as const;
+  const onInput = () => {
+    INPUT.forEach((type) => window.removeEventListener(type, onInput));
+    finish();
+  };
+  INPUT.forEach((type) => window.addEventListener(type, onInput, { passive: true }));
 
   const onLoad = () => window.setTimeout(finish, supported ? FALLBACK_MS : NO_SUPPORT_MS);
   if (document.readyState === 'complete') onLoad();

@@ -27,6 +27,13 @@ const HERO_CASCADE_MS = 40;
 const SAFETY_MS = 200;
 /** A block starts when 15% of it, or 15% of the viewport's height of it, is in view. */
 const IN_VIEW_SHARE = 0.15;
+/**
+ * Only a block whose top is further down than this many viewport heights may
+ * be hidden; anything nearer is shown for good. During a flick the painted
+ * page can run ahead of what the main thread measures (iOS, Android), and a
+ * block just below the edge may already be on screen.
+ */
+const HIDE_BELOW = 1.5;
 
 type Kind = 'card' | 'text' | 'image';
 
@@ -59,17 +66,19 @@ function finish(el: HTMLElement) {
 }
 
 /**
- * New blocks: never seen and below the viewport → hidden until they come in;
- * anything else (seen before the engine started, in or above the viewport) →
- * left as it is, for good.
+ * New blocks, decided once and synchronously, by where they are right now:
+ * never seen and far below the viewport (HIDE_BELOW) → hidden until they come
+ * in; anything else (seen before the engine started, on screen, near it or
+ * above it) → left as it is, for good. Hiding is a mask or a cover only: the
+ * block keeps its box, nothing around it moves.
  */
 function adopt(list: HTMLElement[], seen?: WeakSet<Element>) {
-  const vh = window.innerHeight;
+  const limit = window.innerHeight * HIDE_BELOW;
   for (const el of list) {
     if (done.has(el)) continue;
     done.add(el);
     if (seen?.has(el)) continue;
-    if (el.getBoundingClientRect().top > vh) hide(el);
+    if (el.getBoundingClientRect().top > limit) hide(el);
   }
 }
 
@@ -137,7 +146,7 @@ function queueRescan() {
 }
 
 /**
- * Starts once: hides every block below the viewport that was never seen
+ * Starts once: hides every block far below the viewport that was never seen
  * (`seen`, recorded by lib/fx/reveal until now) and assembles each as it
  * comes in.
  */

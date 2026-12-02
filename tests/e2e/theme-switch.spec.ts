@@ -217,3 +217,108 @@ test('the switch takes 650-750ms with View Transitions', async ({ page }) => {
   expect(took).toBeGreaterThanOrEqual(640);
   expect(took).toBeLessThanOrEqual(850);
 });
+
+/** Radius of the pixel circle (--vt-r on the new snapshot), sampled every frame of one switch. */
+async function circleRadii(page: Page): Promise<{ t: number; r: number }[]> {
+  return page.evaluate(async () => {
+    const out: { t: number; r: number }[] = [];
+    (document.querySelector('button[aria-label^="Switch to"]') as HTMLButtonElement).click();
+    const t0 = performance.now();
+    await new Promise<void>((done) => {
+      const frame = () => {
+        const t = performance.now() - t0;
+        const running = document
+          .getAnimations()
+          .some((a) =>
+            (a.effect as KeyframeEffect | null)?.pseudoElement?.includes('view-transition'),
+          );
+        if (running) {
+          const cs = getComputedStyle(document.documentElement, '::view-transition-new(root)');
+          out.push({ t, r: parseFloat(cs.getPropertyValue('--vt-r')) || 0 });
+        }
+        if (t < 1000) requestAnimationFrame(frame);
+        else done();
+      };
+      requestAnimationFrame(frame);
+    });
+    return out;
+  });
+}
+
+test('the pixel circle grows smoothly from the button (no frozen spot, no jump)', async ({
+  page,
+}) => {
+  await page.goto(`${baseUrl(site)}/`, { waitUntil: 'networkidle' });
+  const supported = await page.evaluate(() => typeof document.startViewTransition === 'function');
+  test.skip(!supported, 'no View Transitions: the 350ms cross-fade');
+  await page.waitForTimeout(500);
+  const radii = await circleRadii(page);
+  expect(radii.length, 'frames of the transition').toBeGreaterThan(10);
+  const max = Math.max(...radii.map((s) => s.r));
+  expect(max).toBeGreaterThan(500);
+  // Grows, never shrinks, and passes through the middle sizes on the way.
+  for (let i = 1; i < radii.length; i += 1) {
+    expect(radii[i]!.r, `frame ${i}`).toBeGreaterThanOrEqual(radii[i - 1]!.r - 0.5);
+  }
+  const middle = radii.filter((s) => s.r > 0.1 * max && s.r < 0.9 * max);
+  expect(middle.length, `in-between sizes: ${JSON.stringify(radii)}`).toBeGreaterThanOrEqual(3);
+});
+
+/** Nothing of a switch is left once it is over: classes, inline variables, pseudo animations. */
+async function leftovers(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const root = document.documentElement;
+    const found: string[] = [];
+    if (root.classList.contains('theme-fade')) found.push('class theme-fade');
+    for (const name of ['--vt-x', '--vt-y', '--vt-max']) {
+      if (root.style.getPropertyValue(name)) found.push(`inline ${name}`);
+    }
+    for (const a of document.getAnimations()) {
+      const pseudo = (a.effect as KeyframeEffect | null)?.pseudoElement;
+      if (pseudo?.includes('view-transition')) found.push(`animation on ${pseudo}`);
+    }
+    return found;
+  });
+}
+
+for (const mode of ['native', 'no View Transitions', 'View Transition fails'] as const) {
+  test(`three switches in a row (${mode}): nothing left behind, the button sits on the current theme`, async ({
+    page,
+  }) => {
+    if (mode === 'no View Transitions') {
+      await page.addInitScript(() => {
+        delete (Document.prototype as { startViewTransition?: unknown }).startViewTransition;
+      });
+    } else if (mode === 'View Transition fails') {
+      await page.addInitScript(() => {
+        Object.defineProperty(Document.prototype, 'startViewTransition', {
+          configurable: true,
+          value: () => {
+            throw new DOMException('test', 'InvalidStateError');
+          },
+        });
+      });
+    }
+    await page.goto(`${baseUrl(site)}/`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(500);
+    const box = (await toggle(page).boundingBox())!;
+    const cx = box.x + box.width / 2;
+    const below = box.y + box.height + 12;
+    let dark = false;
+    for (let i = 0; i < 3; i += 1) {
+      await toggle(page).click();
+      dark = !dark;
+      await page.waitForTimeout(1000);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', dark ? 'dark' : 'light');
+      expect(await leftovers(page)).toEqual([]);
+      // Around the button (below it, to the left and right of it): the sky of this theme only.
+      for (const [x, y] of [
+        [cx - 12, below],
+        [cx - 60, below + 30],
+        [cx + 24, below + 30],
+      ] as const) {
+        await expectSky(page, dark, x, y);
+      }
+    }
+  });
+}
