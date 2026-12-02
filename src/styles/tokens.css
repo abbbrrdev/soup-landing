@@ -117,53 +117,10 @@
   --ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* Night sky. Kept in one place and applied both for the system preference
-   (unless the visitor picked light) and for an explicit dark choice. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    color-scheme: dark;
-    --color-bg: #17150f;
-    --color-surface: #211e17;
-    --color-surface-sunken: #1c1a14;
-    --color-ink: #f3eee3;
-    --color-ink-soft: #bbb39f;
-    --color-ink-muted: #918a77;
-    --color-border: #332f25;
-    --color-border-strong: #4a4434;
-    --color-accent: #e58357;
-    --color-focus: #f3eee3;
-    --sky-top: #141b2c;
-    --sky-low: #19170f;
-    --sky-pic: #06103a;
-    --sky-pic-low: #0c1a4e;
-    --sky-ink-soft: #c6cde4;
-    --sky-ink-muted: #a3aed3;
-    --sky-accent: #e58357;
-    --status-released-fg: #93d9ae;
-    --status-released-bg: #1f3427;
-    --status-released-dot: #5cc285;
-    --status-beta-fg: #f0c674;
-    --status-beta-bg: #392e14;
-    --status-beta-dot: #e6ad3a;
-    --status-in_development-fg: #a9c1f0;
-    --status-in_development-bg: #212b42;
-    --status-in_development-dot: #7499e6;
-    --status-archived-fg: #bbb39f;
-    --status-archived-bg: #2b281f;
-    --status-archived-dot: #8f8875;
-    --status-other-fg: #f3eee3;
-    --status-other-dot: #f3eee3;
-    --shadow-card: 0 1px 0 rgb(0 0 0 / 0.2), 0 8px 24px -12px rgb(0 0 0 / 0.5);
-    --glass-fill: rgb(15 20 45 / 0.45);
-    --glass-solid: #141a33;
-    --glass-hover: rgb(255 255 255 / 0.1);
-    --glass-highlight: rgb(255 255 255 / 0.18);
-    --glass-edge: rgb(0 0 0 / 0.35);
-    --glass-inner: rgb(120 140 255 / 0.08);
-    --glass-shadow: 0 10px 28px -10px rgb(0 0 0 / 0.6);
-  }
-}
-
+/* Night sky. The theme is only ever read from data-theme on <html>: the boot
+   script in index.html always sets it (stored choice, else the system theme),
+   so no rule here looks at prefers-color-scheme — a light system with a dark
+   choice must never get a light colour. */
 :root[data-theme='dark'] {
   color-scheme: dark;
   --color-bg: #17150f;

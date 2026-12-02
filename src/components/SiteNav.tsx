@@ -26,8 +26,11 @@ interface SiteNavProps {
 /**
  * Sticky bar over the hero: the company name on the left, a glass pill of
  * section links and a glass theme button on the right. Fully transparent
- * while the hero (or a project header) is under it; once that sky has
- * scrolled up behind the bar, the bar turns to glass. Its real height is written to
+ * over the sky while the page is at the very top; as soon as it scrolls, the
+ * sky's own content (title, status line, buttons) passes under the bar, so
+ * the bar takes a frosted scrim in the sky's colour and the name and links
+ * stay readable over it. Once that sky has scrolled up behind the bar, the
+ * bar turns to glass. Its real height is written to
  * --nav-height so anchored sections and cards scroll to just below it
  * (see [id] in global.css).
  */
@@ -36,6 +39,7 @@ export function SiteNav({ company }: SiteNavProps) {
   // Fully transparent while a sky (hero, project header) is under the bar.
   const overSky = useNavOverSky();
   const tucked = useTuckedOnScrollDown();
+  const scrolled = useScrolled();
 
   useEffect(() => {
     const node = ref.current;
@@ -53,6 +57,7 @@ export function SiteNav({ company }: SiteNavProps) {
       ref={ref}
       className={styles.bar}
       data-glass={overSky ? undefined : ''}
+      data-scrim={overSky && scrolled ? '' : undefined}
       data-tucked={tucked && !overSky ? '' : undefined}
     >
       <div className={styles.inner}>
@@ -72,6 +77,28 @@ export function SiteNav({ company }: SiteNavProps) {
       </div>
     </header>
   );
+}
+
+/** True once the page is scrolled at all: content may be under the bar. */
+function useScrolled(): boolean {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setScrolled(window.scrollY > 0);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return scrolled;
 }
 
 /** Scroll distance (px) down before the bar hides… */

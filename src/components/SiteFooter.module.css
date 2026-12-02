@@ -50,18 +50,6 @@
   display: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .grass {
-    filter: brightness(0.42) saturate(0.55) hue-rotate(18deg);
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%);
-    mask-image: linear-gradient(to bottom, transparent, #000 45%);
-  }
-
-  :root:not([data-theme='light']) .fireflies {
-    display: block;
-  }
-}
-
 :root[data-theme='dark'] .grass {
   filter: brightness(0.42) saturate(0.55) hue-rotate(18deg);
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%);

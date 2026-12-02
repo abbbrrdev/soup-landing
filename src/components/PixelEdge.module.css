@@ -19,3 +19,9 @@
   block-size: 100%;
   max-width: none;
 }
+
+/* The theme cross-fade (.theme-fade in global.css) animates every colour; the
+   edge's colour is the canvas fill's source and must switch at once. */
+:global(.theme-fade) .edge {
+  transition: none !important;
+}

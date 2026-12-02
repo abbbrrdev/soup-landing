@@ -4,6 +4,7 @@ import { type DissolveBand, drawDissolve } from '../lib/fx/dissolve';
 import { canvasDpr } from '../lib/fx/easing';
 import { GRAIN_TILE, loadPaperGrain, paperGrainNow } from '../lib/fx/paperGrain';
 import { useStaticMode } from '../lib/fx/staticMode';
+import { THEME_SWITCHED } from '../lib/fx/themeTransition';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import { useIsDark } from '../lib/useTheme';
 
@@ -35,6 +36,19 @@ const DUST = {
   night: ['#2f5a3c', '#45744f', '#c7ac4c', '#6a59a6'],
 };
 
+/**
+ * The fill as a colour, read at the moment of drawing. A `var(--token)` fill is
+ * read from the custom property itself: unlike the element's `color`, it never
+ * animates, so a theme switch's colour cross-fade (.theme-fade) cannot hand the
+ * canvas the old theme's colour at the first frame of the fade.
+ */
+function resolveFill(wrap: HTMLElement, fill: string): string {
+  const style = getComputedStyle(wrap);
+  const token = /^var\(\s*(--[\w-]+)\s*\)$/.exec(fill.trim())?.[1];
+  const value = token ? style.getPropertyValue(token).trim() : '';
+  return value || style.color;
+}
+
 interface PixelEdgeProps {
   /** Colour of the scene below the edge, as a CSS value (usually a token). */
   fill: string;
@@ -62,7 +76,6 @@ export function PixelEdge({ fill, className, scroll, grain = false }: PixelEdgeP
     let frame = 0;
     let inView = true;
     let alive = true;
-    const color = getComputedStyle(wrap).color;
     const dust = mode === 'leave' ? DUST[dark ? 'night' : 'day'] : undefined;
 
     const progressNow = (): number => {
@@ -115,7 +128,7 @@ export function PixelEdge({ fill, className, scroll, grain = false }: PixelEdgeP
         height: h,
         dpr: canvasDpr(),
         cell: window.matchMedia('(max-width: 1023px)').matches ? 3 : 4,
-        color,
+        color: resolveFill(wrap, fill),
         dust: dust && progress > 0.2 ? dust : undefined,
         ...bandFor(progress, h),
       });
@@ -145,6 +158,10 @@ export function PixelEdge({ fill, className, scroll, grain = false }: PixelEdgeP
       draw(mode === 'leave' ? (inView ? progressNow() : 0) : Math.max(0, lastProgress)),
     );
     resize.observe(wrap);
+
+    // Once a theme switch is over, drawn again with the settled colours.
+    const settled = () => draw(Math.max(0, lastProgress));
+    window.addEventListener(THEME_SWITCHED, settled);
 
     let io: IntersectionObserver | undefined;
     if (mode && !frozen) {
@@ -178,9 +195,11 @@ export function PixelEdge({ fill, className, scroll, grain = false }: PixelEdgeP
       resize.disconnect();
       io?.disconnect();
       window.removeEventListener('scroll', schedule);
+      window.removeEventListener(THEME_SWITCHED, settled);
       if (frame) window.cancelAnimationFrame(frame);
     };
-    // `dark`: a theme switch changes the colours, so everything is redrawn.
+    // `dark`: a theme switch changes the colours, so everything is redrawn
+    // (the colour itself is read again on every draw, see resolveFill).
   }, [mode, dark, fill, frozen, grain]);
 
   return (

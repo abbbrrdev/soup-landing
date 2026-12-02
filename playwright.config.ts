@@ -10,9 +10,11 @@ import { DATASETS } from './tests/e2e/datasets';
  * run the gate, the CSP check and the specs about engine-specific behaviour:
  * the theme switch, the hero cards, the reveal, layout stability and picture
  * loading. A 390px Chromium phone runs the touch-scrolling reveal check.
+ * The phones and Firefox run the dark-mobile checks (theme of the hero's
+ * dissolve, the nav over the hero).
  */
 const CROSS_ENGINE =
-  /(acceptance|security|theme-switch|hero-cards|reveal|reveal-touch|layout-stability|images)\.spec\.ts$/;
+  /(acceptance|security|theme-switch|hero-cards|reveal|reveal-touch|layout-stability|images|dark-mobile)\.spec\.ts$/;
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -27,12 +29,13 @@ export default defineConfig({
     {
       name: 'webkit-mobile',
       use: { ...devices['iPhone 15 Pro Max'] },
-      testMatch: /(acceptance|security|reveal|reveal-touch|layout-stability)\.spec\.ts$/,
+      testMatch:
+        /(acceptance|security|reveal|reveal-touch|layout-stability|dark-mobile)\.spec\.ts$/,
     },
     {
       name: 'chromium-mobile',
       use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } },
-      testMatch: /reveal-touch\.spec\.ts$/,
+      testMatch: /(reveal-touch|dark-mobile)\.spec\.ts$/,
     },
     { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testMatch: CROSS_ENGINE },
   ],

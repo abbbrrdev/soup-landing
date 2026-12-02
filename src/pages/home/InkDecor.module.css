@@ -27,14 +27,6 @@
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .ink {
-    filter: invert(1);
-    mix-blend-mode: screen;
-    opacity: 0.45;
-  }
-}
-
 :root[data-theme='dark'] .ink {
   filter: invert(1);
   mix-blend-mode: screen;

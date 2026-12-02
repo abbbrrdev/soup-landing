@@ -1,6 +1,7 @@
 import { drawDissolve } from './dissolve';
 import { canvasDpr, easeOut } from './easing';
 import { GRAIN_TILE, loadPaperGrain, paperGrainNow } from './paperGrain';
+import { THEME_SWITCHED } from './themeTransition';
 
 /**
  * Pictures (data-reveal="image") assemble with the pixel dissolve of the
@@ -25,6 +26,32 @@ interface Cover {
 }
 
 const covers = new Map<HTMLElement, Cover>();
+
+/*
+ * A cover's colour is what is behind the picture in the current theme. A cover
+ * can wait for its reveal across a theme switch, and one added during the
+ * switch's colour cross-fade reads a colour half way: once the page shows only
+ * the new theme, every cover takes its colour again (and a waiting one is
+ * repainted), so no cover keeps the other theme's colour.
+ */
+let watchingTheme = false;
+function watchTheme(): void {
+  if (watchingTheme || typeof window === 'undefined') return;
+  watchingTheme = true;
+  const refresh = () => {
+    for (const [el, cover] of covers) {
+      Object.assign(cover, backdropOf(el));
+      if (!cover.start) paint(el, cover, 0);
+    }
+  };
+  // The end of an animated switch, and any other change of the attribute
+  // (a switch without animation, the system theme).
+  window.addEventListener(THEME_SWITCHED, refresh);
+  new MutationObserver(refresh).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  });
+}
 
 /** What is painted right behind the element: the nearest opaque background, else the page. */
 function backdropOf(el: HTMLElement): { color: string; grain: boolean } {
@@ -68,6 +95,7 @@ function paint(el: HTMLElement, cover: Cover, progress: number) {
 /** Covers the picture with what is behind it, until runCover. */
 export function addCover(el: HTMLElement): void {
   if (covers.has(el)) return;
+  watchTheme();
   const canvas = document.createElement('canvas');
   canvas.className = 'rv-cover';
   canvas.setAttribute('aria-hidden', 'true');

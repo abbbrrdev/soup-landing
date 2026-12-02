@@ -49,6 +49,14 @@
   border-block-end-color: var(--glass-edge);
 }
 
+/* Still over the sky but scrolled: the sky's text passes under the bar. An
+   opaque scrim in the sky's own colour (the top of the hero picture, in the
+   current theme) hides it — a translucent one still lets the big white title
+   ghost through under the name — and blends into the picture. */
+.bar[data-scrim] {
+  background-color: var(--sky-pic);
+}
+
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .bar[data-glass] {
     background-color: var(--glass-solid);

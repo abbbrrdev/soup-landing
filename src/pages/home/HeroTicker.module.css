@@ -158,12 +158,6 @@
   text-underline-offset: 3px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .chip {
-    --ticker-fill: rgb(10 16 36 / 0.66);
-  }
-}
-
 :root[data-theme='dark'] .chip {
   --ticker-fill: rgb(10 16 36 / 0.66);
 }
@@ -290,12 +284,6 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .card {
     --ticker-fill: rgb(22 40 34 / 0.92);
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .card {
-    --ticker-fill: rgb(10 16 36 / 0.6);
   }
 }
 
