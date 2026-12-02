@@ -2,6 +2,10 @@
   position: sticky;
   top: 0;
   z-index: 50;
+  /* A fixed height, the token's: the content (a 40.6px pill, 8px above and
+     below) used to round to 58px and move the hero by 2px once measured. */
+  box-sizing: border-box;
+  block-size: var(--nav-height);
   border-block-end: 1px solid transparent;
   transition:
     background-color 200ms var(--ease-standard),
@@ -57,7 +61,7 @@
   gap: var(--space-3);
   max-width: var(--content-max);
   margin-inline: auto;
-  padding-block: var(--space-2);
+  block-size: 100%;
   padding-inline: var(--gutter);
   min-width: 0;
 }

@@ -25,8 +25,8 @@ export function useNavOverSky(): boolean {
   return useSyncExternalStore(subscribe, () => overSky);
 }
 
-/** First-paint fallback of --nav-height (tokens.css: 3.5rem). */
-const NAV_HEIGHT_FALLBACK_PX = 56;
+/** First-paint fallback of --nav-height (tokens.css: 3.625rem). */
+const NAV_HEIGHT_FALLBACK_PX = 58;
 
 /** The sticky nav's real height, as SiteNav measures it into --nav-height. */
 export function navHeightPx(): number {

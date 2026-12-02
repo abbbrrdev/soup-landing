@@ -33,7 +33,7 @@
 }
 
 .layer[data-entering] {
-  animation: fade-in 400ms ease-out both;
+  animation: fade-in 350ms ease-in-out both;
 }
 
 @keyframes fade-in {

@@ -51,3 +51,57 @@
   src: url('../assets/fonts/space-mono-700-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+2000-206F;
 }
+
+/* Fallbacks with the web fonts' metrics, so the swap moves nothing: until
+   Inter / Space Mono arrive (or if they never do), the system face is scaled
+   to the same average advance and given the same ascent and descent, and the
+   lines wrap as they will with the real font. Measured on the font files:
+   Inter 400–500 ≈ 1.08 × Arial, Inter 600–700 ≈ 1.013 × Arial Bold (ascent
+   0.969 em, descent 0.241 em); Space Mono = 1.017 × Menlo / Courier New
+   (monospaced: the same width per character exactly; ascent 1.12, descent 0.361). */
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 100 549;
+  src:
+    local('Arial'), local('ArialMT'), local('Helvetica'), local('Liberation Sans'), local('Roboto');
+  size-adjust: 108%;
+  ascent-override: 89.7%;
+  descent-override: 22.3%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 550 900;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Bold'),
+    local('Liberation Sans Bold'), local('Roboto Bold');
+  size-adjust: 101.3%;
+  ascent-override: 95.6%;
+  descent-override: 23.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Space Mono Fallback';
+  font-weight: 100 549;
+  src:
+    local('Menlo'), local('Menlo-Regular'), local('Courier New'), local('CourierNewPSMT'),
+    local('Liberation Mono');
+  size-adjust: 101.7%;
+  ascent-override: 110.1%;
+  descent-override: 35.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Space Mono Fallback';
+  font-weight: 550 900;
+  src:
+    local('Menlo Bold'), local('Menlo-Bold'), local('Courier New Bold'),
+    local('CourierNewPS-BoldMT'), local('Liberation Mono Bold');
+  size-adjust: 101.7%;
+  ascent-override: 110.1%;
+  descent-override: 35.5%;
+  line-gap-override: 0%;
+}

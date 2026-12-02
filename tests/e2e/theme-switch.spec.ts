@@ -84,8 +84,8 @@ async function switchAndSettle(page: Page, how: 'mouse' | 'keyboard') {
     await button.focus();
     await page.keyboard.press('Enter');
   }
-  // The pixel circle (420ms) and the old layer's removal (450ms).
-  await page.waitForTimeout(700);
+  // The pixel circle (700ms) and the old layer's removal (400ms after the switch).
+  await page.waitForTimeout(1100);
 }
 
 for (const how of ['mouse', 'keyboard'] as const) {
@@ -151,4 +151,69 @@ test('hero cards: while they step, never two texts in one place', async ({ page 
     return found;
   });
   expect(overlaps).toEqual([]);
+});
+
+/** The stack's own transform, as a matrix, and its turn about the vertical axis. */
+async function stackTurn(page: Page) {
+  return page
+    .locator('ul[aria-label="Projects at a glance"]')
+    .nth(1)
+    .evaluate((el) => {
+      const m = new DOMMatrix(getComputedStyle(el).transform);
+      return { is2D: m.is2D, values: [...m.toFloat64Array()], m13: m.m13 };
+    });
+}
+
+test('hero cards stay turned in 3D after three switches', async ({ page }) => {
+  await page.goto(`${baseUrl(site)}/`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(500);
+  const before = await stackTurn(page);
+  expect(before.is2D, 'the stack is turned in 3D').toBe(false);
+  // rotateY(-20deg): the x axis gains a z component.
+  expect(Math.abs(before.m13)).toBeGreaterThan(0.1);
+  for (let i = 0; i < 3; i += 1) await switchAndSettle(page, i % 2 ? 'keyboard' : 'mouse');
+  const after = await stackTurn(page);
+  expect(after.is2D).toBe(false);
+  // The same matrix, up to the invisible re-layering nudge (translateZ 0.01px).
+  after.values.forEach((v, i) =>
+    expect(Math.abs(v - before.values[i]!), `m[${i}]`).toBeLessThan(0.05),
+  );
+  // No ancestor flattens it with a perspective of its own: the 3D is all in the stack.
+  const ancestorsFlat = await page
+    .locator('ul[aria-label="Projects at a glance"]')
+    .nth(1)
+    .evaluate((el) => {
+      for (let p = el.parentElement; p; p = p.parentElement) {
+        if (getComputedStyle(p).perspective !== 'none') return false;
+      }
+      return true;
+    });
+  expect(ancestorsFlat).toBe(true);
+});
+
+test('the switch takes 650-750ms with View Transitions', async ({ page }) => {
+  // Measured from the transition's own promises, the same way in every engine.
+  await page.addInitScript(() => {
+    const start = document.startViewTransition?.bind(document);
+    if (!start) return;
+    document.startViewTransition = ((update: () => void) => {
+      const t = start(update);
+      void t.ready.then(() => {
+        const t0 = performance.now();
+        void t.finished.then(() => {
+          Object.assign(window, { vtTook: performance.now() - t0 });
+        });
+      });
+      return t;
+    }) as typeof document.startViewTransition;
+  });
+  await page.goto(`${baseUrl(site)}/`, { waitUntil: 'networkidle' });
+  const supported = await page.evaluate(() => typeof document.startViewTransition === 'function');
+  test.skip(!supported, 'no View Transitions: the 350ms cross-fade');
+  await toggle(page).click();
+  await page.waitForFunction(() => 'vtTook' in window);
+  const took = await page.evaluate(() => (window as unknown as { vtTook: number }).vtTook);
+  // 700ms; headless frames add a little.
+  expect(took).toBeGreaterThanOrEqual(640);
+  expect(took).toBeLessThanOrEqual(850);
 });

@@ -23,7 +23,7 @@ import styles from './HeroScene.module.css';
  */
 
 /** Matches the layer fade in HeroScene.module.css. */
-const CROSSFADE_MS = 400;
+const CROSSFADE_MS = 350;
 
 interface Layer {
   theme: Theme;

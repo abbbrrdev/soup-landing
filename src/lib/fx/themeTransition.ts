@@ -1,13 +1,19 @@
 /**
  * The theme switch as a pixel circle: the new theme grows from the toggle
  * button out to the farthest corner, with a torn pixel-noise edge (see the
- * ::view-transition rules in global.css), in 420ms. Without View Transitions
- * the colours cross-fade in 200ms (.theme-fade); under reduced motion the
- * theme simply changes at once. Clicks during a running switch are ignored.
+ * ::view-transition rules in global.css), in 700ms, ease-in-out. Without View
+ * Transitions the colours cross-fade in 350ms (.theme-fade); under reduced
+ * motion the theme simply changes at once. Clicks during a running switch are
+ * ignored. When a switch is over, THEME_SWITCHED is dispatched on window.
  */
 
 /** Length of the fallback cross-fade (keep in step with .theme-fade). */
-const FADE_MS = 200;
+const FADE_MS = 350;
+
+/** Window event after every theme switch, once the page shows only the new theme. */
+export const THEME_SWITCHED = 'themeswitched';
+
+const switched = () => window.dispatchEvent(new Event(THEME_SWITCHED));
 
 /** Width of the torn band outside the solid circle. */
 const BAND = 40;
@@ -27,6 +33,7 @@ export function switchThemeFrom(origin: Point, apply: () => void): void {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced) {
     apply();
+    switched();
     return;
   }
   const root = document.documentElement;
@@ -37,6 +44,7 @@ export function switchThemeFrom(origin: Point, apply: () => void): void {
     window.setTimeout(() => {
       root.classList.remove('theme-fade');
       running = false;
+      switched();
     }, FADE_MS + 40);
     return;
   }
@@ -53,6 +61,7 @@ export function switchThemeFrom(origin: Point, apply: () => void): void {
   transition.finished.finally(() => {
     running = false;
     viewTransition = false;
+    switched();
   });
 }
 

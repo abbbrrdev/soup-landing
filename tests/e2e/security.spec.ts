@@ -7,6 +7,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { baseUrl, DATASETS, readSite, VIEWPORTS } from './datasets';
+import { scrollInput } from './scroll';
 
 interface Problems {
   violations: string[];
@@ -70,20 +71,20 @@ for (const dataset of DATASETS) {
         await page.mouse.move(viewport.width / 2, viewport.height / 2);
         const height = await page.evaluate(() => document.documentElement.scrollHeight);
         for (let y = 0; y < height; y += 1000) {
-          await page.mouse.wheel(0, 1000);
+          await scrollInput(page, 1000);
           await page.waitForTimeout(40);
         }
         await page.waitForTimeout(800);
 
         // The theme switch (pixel circle), there and back. A short scroll up
         // brings the nav back (it tucks away while scrolling down).
-        await page.mouse.wheel(0, -300);
+        await scrollInput(page, -300);
         await page.waitForTimeout(400);
         const toggle = page.locator('button[aria-label^="Switch to"]');
         await toggle.click();
-        await page.waitForTimeout(600);
+        await page.waitForTimeout(900);
         await toggle.click();
-        await page.waitForTimeout(600);
+        await page.waitForTimeout(900);
 
         // A project page, its sticker animation, and a page that is not there.
         await page.goto(`${baseUrl(dataset)}/#/projects/${project.id}`, {

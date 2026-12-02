@@ -1,3 +1,4 @@
+import { revealBlocks } from './revealBlocks';
 import { addCover, coveredElements, removeCover, runCover } from './revealCover';
 import { clearParticles, spawnParticles } from './revealParticles';
 import { isStaticMode, onStaticMode } from './staticMode';
@@ -17,9 +18,6 @@ import './revealEngine.css';
  *   past the first few the rest start at once.
  */
 
-const SELECTOR = '[data-reveal], h1, h2, h3, h4, p, dl > div';
-/** Page content only: the site nav is never animated. */
-const SCOPE = 'main, footer';
 const CARD_MS = 700;
 const TEXT_MS = 500;
 const CASCADE_MS = 60;
@@ -44,19 +42,6 @@ function kindOf(el: Element): Kind {
   return value === 'card' || value === 'image' ? value : 'text';
 }
 
-/** Outermost blocks only, outside skipped areas and not hidden for screen readers only. */
-function blocks(root: ParentNode = document): HTMLElement[] {
-  const found = new Set<HTMLElement>();
-  root.querySelectorAll<HTMLElement>(SELECTOR).forEach((el) => {
-    if (!el.closest(SCOPE) || el.closest('[data-reveal-skip], nav, .visuallyHidden')) return;
-    found.add(el);
-  });
-  return [...found].filter((el) => {
-    for (let p = el.parentElement; p; p = p.parentElement) if (found.has(p)) return false;
-    return true;
-  });
-}
-
 function hide(el: HTMLElement) {
   if (kindOf(el) === 'image') addCover(el);
   else el.classList.add('rv-wait');
@@ -73,12 +58,17 @@ function finish(el: HTMLElement) {
   observer?.unobserve(el);
 }
 
-/** New blocks: below the viewport → hidden until they come in; anywhere else → left as they are. */
-function adopt(list: HTMLElement[]) {
+/**
+ * New blocks: never seen and below the viewport → hidden until they come in;
+ * anything else (seen before the engine started, in or above the viewport) →
+ * left as it is, for good.
+ */
+function adopt(list: HTMLElement[], seen?: WeakSet<Element>) {
   const vh = window.innerHeight;
   for (const el of list) {
     if (done.has(el)) continue;
     done.add(el);
+    if (seen?.has(el)) continue;
     if (el.getBoundingClientRect().top > vh) hide(el);
   }
 }
@@ -142,19 +132,23 @@ function queueRescan() {
   rescanQueued = true;
   requestAnimationFrame(() => {
     rescanQueued = false;
-    adopt(blocks());
+    adopt(revealBlocks());
   });
 }
 
-/** Starts once: hides every block below the viewport and assembles each as it comes in. */
-export function start(): void {
+/**
+ * Starts once: hides every block below the viewport that was never seen
+ * (`seen`, recorded by lib/fx/reveal until now) and assembles each as it
+ * comes in.
+ */
+export function start(seen?: WeakSet<Element>): void {
   if (started || isStaticMode()) return;
   started = true;
   observer = new IntersectionObserver(onIntersect, {
     threshold: [0, IN_VIEW_SHARE, 2 * IN_VIEW_SHARE],
     rootMargin: '0px 0px -10% 0px',
   });
-  adopt(blocks());
+  adopt(revealBlocks(), seen);
   // Blocks mounted later (route change, filters, a lazy section) join in.
   mutations = new MutationObserver(queueRescan);
   mutations.observe(document.getElementById('root') ?? document.body, {

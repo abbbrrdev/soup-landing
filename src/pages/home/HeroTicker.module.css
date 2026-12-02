@@ -20,9 +20,6 @@
   );
   inline-size: var(--stack-w);
   left: calc(var(--frame-zoom, 1) * var(--roof-x) * 1cqi - var(--stack-w) / 2);
-  /* Seen from the boy's side: the vanishing point is down at the left. */
-  perspective: 900px;
-  perspective-origin: -40% 140%;
   pointer-events: none;
 }
 
@@ -54,7 +51,6 @@
     inline-size: auto;
     left: 0;
     bottom: calc(var(--frame-h) * (100 - 72.7) / 100 + var(--thread));
-    perspective: none;
   }
 
   .stack,
@@ -185,9 +181,18 @@
   padding: 0;
   list-style: none;
   /* Turned towards the boy under the tree (left, below): the left edge goes
-     back, the top leans away a little. Standing on the roof: origin at the bottom. */
-  transform: rotateY(-20deg) rotateX(6deg);
+     back, the top leans away a little. Standing on the roof: origin at the bottom.
+     Seen from the boy's side: the vanishing point is down at the left, at
+     (-40%, 140%) of the stack — (-90%, +40%) from the origin. The perspective
+     is part of the stack's own transform, not a `perspective` on its parent:
+     WebKit loses a parent's perspective when it rebuilds layers (after a View
+     Transition) and paints the stack flat; its own matrix cannot be lost.
+     A layer of its own (will-change) keeps WebKit on the 3D path. */
+  --turn: rotateY(-20deg) rotateX(6deg);
+  transform: translate(-90%, 40%) perspective(900px) translate(90%, -40%) var(--turn)
+    var(--relayer, translateZ(0));
   transform-origin: 50% 100%;
+  will-change: transform;
 }
 
 .stack[data-count='1'] {
@@ -392,6 +397,6 @@
 /* Narrow cards: a softer turn keeps the status words readable. */
 @media (max-width: 1023px) {
   .stack {
-    transform: rotateY(-12deg) rotateX(5deg);
+    --turn: rotateY(-12deg) rotateX(5deg);
   }
 }

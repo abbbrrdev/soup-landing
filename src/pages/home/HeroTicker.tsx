@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import type { Project } from '../../data/types';
+import { THEME_SWITCHED } from '../../lib/fx/themeTransition';
 import { navHeightPx } from '../../lib/navOverSky';
 import { isKnownStatus } from '../../lib/status';
 import { useReducedMotion } from '../../lib/useReducedMotion';
@@ -62,6 +63,20 @@ export function HeroTicker({ projects }: HeroTickerProps) {
   const rootRef = useRef<HTMLDivElement>(null);
 
   const running = cycles && !hovered && !focused && !offScreen && !hidden;
+
+  // After every theme switch the stack's 3D transform is set anew (an identity
+  // translateZ that alternates): WebKit can drop the 3D layer while a View
+  // Transition rebuilds the page and paint the cards flat until the transform
+  // changes. Invisible everywhere else.
+  useEffect(() => {
+    let flip = false;
+    const relayer = () => {
+      flip = !flip;
+      ref.current?.style.setProperty('--relayer', `translateZ(${flip ? 0.01 : 0}px)`);
+    };
+    window.addEventListener(THEME_SWITCHED, relayer);
+    return () => window.removeEventListener(THEME_SWITCHED, relayer);
+  }, []);
 
   useEffect(() => {
     const onVisibility = () => setHidden(document.hidden);
