@@ -11,6 +11,7 @@ import {
   type ProjectFilters as Filters,
 } from '../../lib/filterProjects';
 import { groupAnchorId, groupProjects } from '../../lib/groupProjects';
+import { safeDecode } from '../../lib/safeDecode';
 
 import { ProjectFilters } from './ProjectFilters';
 import { StatusLegend } from './StatusLegend';
@@ -39,8 +40,8 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
   // "Part of", status bar) clears the filters, then scrolls to the target.
   useEffect(() => {
     const onHashChange = () => {
-      const id = decodeURIComponent(window.location.hash.slice(1));
-      if (!/^(p|status)-/.test(id) || document.getElementById(id)) return;
+      const id = safeDecode(window.location.hash.slice(1));
+      if (!id || !/^(p|status)-/.test(id) || document.getElementById(id)) return;
       setFilters(NO_FILTERS);
       setPendingAnchor(id);
     };

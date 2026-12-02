@@ -1,4 +1,5 @@
 import react from '@vitejs/plugin-react';
+import { createHash } from 'node:crypto';
 import type { HtmlTagDescriptor, Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
@@ -72,9 +73,54 @@ function preloadPlugin(): Plugin {
   };
 }
 
+/**
+ * Content-Security-Policy for the production build, as a <meta> (static
+ * hosting such as GitHub Pages sets no headers). The one inline script (the
+ * theme set before the first paint, in index.html) is allowed by its SHA-256,
+ * computed here from the final HTML, so editing it can never break the policy.
+ * Styles need 'unsafe-inline' for React's style attributes. The policy also
+ * guarantees the site never talks to another host. Not in dev: HMR injects
+ * scripts of its own.
+ */
+function cspPlugin(): Plugin {
+  return {
+    name: 'content-security-policy',
+    apply: 'build',
+    enforce: 'post',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
+          ([, body]) =>
+            `'sha256-${createHash('sha256')
+              .update(body ?? '')
+              .digest('base64')}'`,
+        );
+        const policy = [
+          "default-src 'self'",
+          `script-src 'self' ${hashes.join(' ')}`.trim(),
+          "style-src 'self' 'unsafe-inline'",
+          "img-src 'self' data: blob:",
+          "font-src 'self'",
+          "connect-src 'self'",
+          "media-src 'self'",
+          "object-src 'none'",
+          "base-uri 'self'",
+          "form-action 'none'",
+        ].join('; ');
+        return html.replace(
+          /<meta charset="UTF-8" \/>/,
+          (charset) =>
+            `${charset}\n    <meta http-equiv="Content-Security-Policy" content="${policy}" />`,
+        );
+      },
+    },
+  };
+}
+
 export default defineConfig({
   base: './',
-  plugins: [react(), preloadPlugin()],
+  plugins: [react(), preloadPlugin(), cspPlugin()],
   build: {
     target: 'es2019',
     assetsInlineLimit: 0,

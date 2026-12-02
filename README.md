@@ -70,6 +70,8 @@ assets-src/     sources of generated assets (stickers, scene animation sheets)
 - **Images** (`src/lib/resolveAsset.ts`). Only images on the page's own origin (paths relative to
   `site.json`) are loaded. An image on another host is never requested: the project page offers it
   as an "Open image ↗" link instead. A missing local file removes the image block without a gap.
+- **Content-Security-Policy.** The build ships a strict CSP `<meta>`: same-origin only, no inline
+  script except the theme snippet (allowed by a SHA-256 computed at build time), `object-src 'none'`.
 
 ## Testing
 
@@ -114,15 +116,15 @@ scripts.
 
 ## Scripts
 
-| Command | What it does |
-| --- | --- |
-| `npm run zip` | Builds and packs `dist/` into `dist.zip` (`scripts/make-zip.mjs`, no dependencies) |
-| `npm run gen:stress40` | Writes `site.synthetic40.json`, 40 generated projects for layout tests |
-| `npm run build:stickers` | Still WebP + animated WebM stickers from `assets-src/stickers/` (needs ffmpeg, cwebp) |
-| `npm run fit:scene` | Fits the hero's animation sheets to the picture, so patches have no seam (Python, Pillow, numpy) |
-| `npm run gen:stars` | Writes `src/styles/nightStars.css`: pixel star tiles for the night scene |
-| `npm run gen:noise` | Writes `src/styles/noise.css`: the noise tiles of the pixel masks |
-| `npm run gen:edge` | Writes `src/styles/ragged.css`: the torn pixel edge of panels |
+| Command                  | What it does                                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------------------------ |
+| `npm run zip`            | Builds and packs `dist/` into `dist.zip` (`scripts/make-zip.mjs`, no dependencies)               |
+| `npm run gen:stress40`   | Writes `site.synthetic40.json`, 40 generated projects for layout tests                           |
+| `npm run build:stickers` | Still WebP + animated WebM stickers from `assets-src/stickers/` (needs ffmpeg, cwebp)            |
+| `npm run fit:scene`      | Fits the hero's animation sheets to the picture, so patches have no seam (Python, Pillow, numpy) |
+| `npm run gen:stars`      | Writes `src/styles/nightStars.css`: pixel star tiles for the night scene                         |
+| `npm run gen:noise`      | Writes `src/styles/noise.css`: the noise tiles of the pixel masks                                |
+| `npm run gen:edge`       | Writes `src/styles/ragged.css`: the torn pixel edge of panels                                    |
 
 ## Third-party
 

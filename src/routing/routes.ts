@@ -1,3 +1,5 @@
+import { safeDecode } from '../lib/safeDecode';
+
 /**
  * `home` may carry an in-page anchor: a hash that does not start with '/'
  * (e.g. `#about`, `#p-<id>`) is a section of the home page, not a route.
@@ -23,12 +25,8 @@ export function parseHash(hash: string): Route {
   const encoded = match[1];
   if (!encoded) return { name: 'not-found' };
 
-  try {
-    const id = decodeURIComponent(encoded);
-    return id ? { name: 'project', id } : { name: 'not-found' };
-  } catch {
-    return { name: 'not-found' };
-  }
+  const id = safeDecode(encoded);
+  return id ? { name: 'project', id } : { name: 'not-found' };
 }
 
 export function projectHref(id: string): string {
