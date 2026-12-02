@@ -311,4 +311,42 @@ test.describe('nav over the hero', () => {
       });
     }
   }
+
+  // The day sky lightens downwards: the flat scrim's lower edge dissolves into
+  // it over 24–32px instead of ending in a line. The night sky needs no tail.
+  for (const theme of ['light', 'dark'] as const) {
+    test(`${theme}: the scrim's lower edge ${theme === 'light' ? 'dissolves into the sky' : 'has no tail'}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 800 });
+      await open(page, { theme, how: 'stored' });
+      await scrollInput(page, 120);
+      await page.waitForTimeout(300);
+      // Scrolling up brings the bar back if it tucked away.
+      await scrollInput(page, -20);
+      await page.waitForTimeout(400);
+      const tail = await page.evaluate(() => {
+        const bar = document.querySelector('header')!;
+        const after = getComputedStyle(bar, '::after');
+        return {
+          scrim: bar.hasAttribute('data-scrim'),
+          opacity: parseFloat(after.opacity),
+          height: parseFloat(after.height),
+          image: after.backgroundImage,
+          border: getComputedStyle(bar).borderBottomColor,
+        };
+      });
+      expect(tail.scrim).toBe(true);
+      if (theme === 'light') {
+        expect(tail.opacity).toBe(1);
+        expect(tail.height).toBeGreaterThanOrEqual(24);
+        expect(tail.height).toBeLessThanOrEqual(32);
+        expect(tail.image).toMatch(/linear-gradient/);
+        expect(tail.image).toMatch(/(transparent|rgba\(0, 0, 0, 0\))\)$/);
+        expect(tail.border).toMatch(/transparent|rgba\(0, 0, 0, 0\)/);
+      } else {
+        expect(tail.opacity).toBe(0);
+      }
+    });
+  }
 });

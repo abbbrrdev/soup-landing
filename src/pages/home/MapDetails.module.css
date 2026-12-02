@@ -19,6 +19,10 @@
   gap: var(--space-4);
   inline-size: 100%;
   min-width: 0;
+}
+
+/* A newly picked project; the first one has no entrance of its own. */
+.swap {
   animation: details-in var(--motion-base) var(--ease-standard);
 }
 

@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+
 import { InstallCommand } from '../../components/InstallCommand';
 import { SafeText } from '../../components/SafeText';
 import type { Project } from '../../data/types';
@@ -10,13 +12,20 @@ interface MapDetailsProps {
   project: Project;
 }
 
-/** The dark panel next to the map: the picked project in short. Announced politely when it changes. */
+/**
+ * The dark panel next to the map: the picked project in short. Announced
+ * politely when it changes. Only a change of project fades the new one in:
+ * the first one is simply there, so the panel never slides while the page
+ * scrolls past it (the reveal is the only entrance).
+ */
 export function MapDetails({ project }: MapDetailsProps) {
+  const firstId = useRef(project.id);
+  const swapped = project.id !== firstId.current;
   const status = isKnownStatus(project.status) ? project.status : 'other';
   const text = project.summary ?? project.tagline;
   return (
     <div className={styles.details} aria-live="polite">
-      <div key={project.id} className={styles.body}>
+      <div key={project.id} className={swapped ? `${styles.body} ${styles.swap}` : styles.body}>
         <p className={styles.label}>Selected project</p>
         <SafeText as="h3" className={styles.name}>
           {project.name}

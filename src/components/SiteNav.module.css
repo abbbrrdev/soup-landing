@@ -57,6 +57,41 @@
   background-color: var(--sky-pic);
 }
 
+/* Light theme: the day sky lightens towards the horizon, so the flat scrim's
+   bottom edge would show as a line. A 28px tail in the scrim's colour
+   dissolves it into the picture; it fades in and out with the scrim. */
+.bar::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 100%;
+  block-size: 28px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--sky-pic),
+    color-mix(in srgb, var(--sky-pic) 72%, transparent) 30%,
+    color-mix(in srgb, var(--sky-pic) 30%, transparent) 62%,
+    transparent
+  );
+  transition: opacity 200ms var(--ease-standard);
+}
+
+:global(:root:not([data-theme='dark'])) .bar[data-scrim]::after {
+  opacity: 1;
+}
+
+:global(.static-mode) .bar::after {
+  content: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar::after {
+    transition: none;
+  }
+}
+
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .bar[data-glass] {
     background-color: var(--glass-solid);
