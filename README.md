@@ -23,6 +23,8 @@ answers "can I use it today?" for every project, and a page per project.
 
 ## Quick start
 
+Build in one command: `npm ci && npm run build` (→ `dist/`).
+
 ```sh
 npm ci
 npm run dev     # http://localhost:5173 (add ?data=site.stress.json to try other data)
