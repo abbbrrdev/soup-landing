@@ -13,8 +13,7 @@ import styles from './HeroLife.module.css';
  * "patches" in public/bg/scene/: frames cut from the finished scene, masked to
  * the pixels that change, laid exactly over the same spot. Around them:
  * falling leaves in one wind blowing right, birds by day and shooting stars by
- * night. (The grass is the picture's own: a separate swaying grass layer read
- * as a sticker over it, so there is none.)
+ * night.
  *
  * Mounted only for the current theme and crop, and only after the page has
  * loaded and gone idle, so none of these files touch the first load or LCP.

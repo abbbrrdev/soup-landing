@@ -1,4 +1,4 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { type RefObject, useEffect, useRef, useSyncExternalStore } from 'react';
 
 /**
  * Whether the sticky nav currently sits over a "sky" (the home hero or a
@@ -25,15 +25,23 @@ export function useNavOverSky(): boolean {
   return useSyncExternalStore(subscribe, () => overSky);
 }
 
+/** First-paint fallback of --nav-height (tokens.css: 3.5rem). */
+const NAV_HEIGHT_FALLBACK_PX = 56;
+
+/** The sticky nav's real height, as SiteNav measures it into --nav-height. */
+export function navHeightPx(): number {
+  const value = getComputedStyle(document.documentElement).getPropertyValue('--nav-height');
+  return parseFloat(value) || NAV_HEIGHT_FALLBACK_PX;
+}
+
 /** Ref for a 1px element at the very bottom of a sky (below its pixel edge). */
-export function useSkySentinel<T extends Element>() {
+export function useSkySentinel<T extends Element>(): RefObject<T> {
   const ref = useRef<T>(null);
 
   useEffect(() => {
     const node = ref.current;
     if (!node || typeof IntersectionObserver === 'undefined') return;
-    const navHeight =
-      parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-height')) || 56;
+    const navHeight = navHeightPx();
     // The root's top edge is moved down to the nav's bottom: the sentinel stops
     // intersecting once it scrolls up behind the nav.
     const observer = new IntersectionObserver(

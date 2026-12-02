@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import type { Project } from '../../data/types';
+import { navHeightPx } from '../../lib/navOverSky';
 import { isKnownStatus } from '../../lib/status';
 import { useReducedMotion } from '../../lib/useReducedMotion';
 import { projectAnchorId } from '../../routing/routes';
@@ -86,9 +87,7 @@ export function HeroTicker({ projects }: HeroTickerProps) {
     let frame = 0;
     const measure = () => {
       frame = 0;
-      const nav =
-        parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-height')) ||
-        56;
+      const nav = navHeightPx();
       // Room for the 180ms fade while a card is still sliding up.
       const limit = nav + 24;
       for (const item of Array.from(root.querySelectorAll<HTMLElement>('li'))) {

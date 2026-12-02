@@ -16,7 +16,7 @@ import styles from './HeroScene.module.css';
  * Hero background: a generated pixel landscape (day / night, landscape and
  * portrait crops) with CSS-only life on top — drifting cloud sprites, chimney
  * smoke and, at night, stars, a glowing window, server LEDs and fireflies.
- * The tree, the boy, grass, leaves, birds and shooting stars are in HeroLife.
+ * The tree, the boy, leaves, birds and shooting stars are in HeroLife.
  *
  * All overlay positions are percentages of the picture, measured on the source
  * art, so they stay glued to it at any width. Purely decorative: aria-hidden.
