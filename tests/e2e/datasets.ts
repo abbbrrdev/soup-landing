@@ -11,6 +11,10 @@ export const DATASETS: Dataset[] = [
   { name: 'site', file: 'public/site.json', port: 4301 },
   { name: 'stress', file: 'site.stress.json', port: 4302 },
   { name: 'synthetic40', file: 'site.synthetic40.json', port: 4303 },
+  // Only the required fields: company.name; id, name, status of one project.
+  { name: 'minimal', file: 'tests/data/site.minimal.json', port: 4304 },
+  // Two projects, partly filled; empty strings, empty lists, an empty contact.
+  { name: 'partial', file: 'tests/data/site.partial.json', port: 4305 },
 ];
 
 export const VIEWPORTS = [
@@ -27,7 +31,13 @@ interface RawProject {
 }
 
 interface RawSite {
-  company: { name: string; tagline?: unknown };
+  company: {
+    name: string;
+    tagline?: unknown;
+    about?: unknown;
+    contact?: { email?: unknown } | null;
+    links?: unknown;
+  };
   projects: RawProject[];
 }
 

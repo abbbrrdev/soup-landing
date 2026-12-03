@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "company": {
+    "name": "Two Pines",
+    "tagline": "",
+    "about": "",
+    "contact": {},
+    "links": []
+  },
+  "projects": [
+    {
+      "id": "pine-cli",
+      "name": "Pine CLI",
+      "tagline": "",
+      "summary": "A small command line tool that tidies up your folders.",
+      "status": "beta",
+      "category": "Tools",
+      "tags": ["cli"],
+      "install": "",
+      "links": [],
+      "highlights": [],
+      "features": [],
+      "image": ""
+    },
+    {
+      "id": "pine-notes",
+      "name": "Pine Notes",
+      "summary": "",
+      "description": "",
+      "audience": "",
+      "status": "in_development",
+      "links": [{ "kind": "github", "label": "", "url": "https://example.com/pine-notes" }],
+      "highlights": [],
+      "features": [{ "title": "Offline first" }]
+    }
+  ]
+}

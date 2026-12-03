@@ -42,7 +42,7 @@ export function About({ company }: AboutProps) {
         />
       </div>
 
-      <div className={styles.inner}>
+      <div className={hasAside ? styles.inner : `${styles.inner} ${styles.single}`}>
         <div className={styles.main}>
           <p className={styles.eyebrow}>About</p>
           <h2 id="about-title" className={styles.title}>

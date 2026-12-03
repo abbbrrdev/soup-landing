@@ -67,6 +67,11 @@
     gap: var(--space-8);
     align-items: start;
   }
+
+  /* Only the text (no email, no links): one column, no empty one beside it. */
+  .inner.single {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .main {

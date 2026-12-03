@@ -4,6 +4,7 @@ import { normalizeCompany, normalizeProject } from '../../data/normalize';
 import type { Project } from '../../data/types';
 import { mapEntries, ringPositions } from '../companyMap';
 
+import { hasAbout } from './about';
 import { companySlug, footerFacts } from './footer';
 import { catalogColumns, linkCaption, projectLinkColumns } from './linkCatalog';
 import { chapterProjects, ctaProject, defaultMapProject, installProjects } from './picks';
@@ -16,6 +17,25 @@ function project(id: string, status: string, extra: Record<string, unknown> = {}
   if (!p) throw new Error('invalid fixture');
   return p;
 }
+
+describe('hasAbout', () => {
+  it('is false with only a name, empty strings, an empty contact or no links', () => {
+    expect(hasAbout(normalizeCompany({ name: 'Solo' }))).toBe(false);
+    expect(
+      hasAbout(normalizeCompany({ name: 'Solo', about: '', contact: {}, links: [], tagline: '' })),
+    ).toBe(false);
+  });
+
+  it('is true with any one of about, email or a usable link', () => {
+    expect(hasAbout(normalizeCompany({ name: 'A', about: 'We make boats.' }))).toBe(true);
+    expect(hasAbout(normalizeCompany({ name: 'A', contact: { email: 'a@b.example' } }))).toBe(true);
+    expect(
+      hasAbout(
+        normalizeCompany({ name: 'A', links: [{ kind: 'site', url: 'https://a.example' }] }),
+      ),
+    ).toBe(true);
+  });
+});
 
 describe('statementParts', () => {
   it('puts the name and the first tagline sentence in dark, the rest in grey', () => {

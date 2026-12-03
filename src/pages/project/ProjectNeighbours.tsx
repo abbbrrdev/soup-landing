@@ -15,8 +15,8 @@ export function ProjectNeighbours({ prev, next }: ProjectNeighboursProps) {
   if (!prev && !next) return null;
   return (
     <nav className={styles.neighbours} aria-label="More projects">
-      {/* An empty cell keeps "Next" on the right when there is no previous one. */}
-      {prev ? <NeighbourLink project={prev} direction="prev" /> : <span />}
+      {/* "Next" sits in the right column by itself (CSS), no empty cell before it. */}
+      {prev ? <NeighbourLink project={prev} direction="prev" /> : null}
       {next ? <NeighbourLink project={next} direction="next" /> : null}
     </nav>
   );

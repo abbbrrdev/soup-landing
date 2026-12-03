@@ -7,6 +7,30 @@
   --dot-top: var(--color-accent);
   --dot-bottom: var(--status-beta-dot);
   min-width: 0;
+  position: relative;
+}
+
+/* The name in dots made by CSS, over the canvas until the canvas draws its
+   own: same font, size and lines, a gradient clipped to the text and masked
+   into a 6px grid of dots. */
+.ghost {
+  position: absolute;
+  inset-block-start: var(--space-6);
+  inset-inline: var(--gutter);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 700;
+  white-space: nowrap;
+  color: transparent;
+  background: linear-gradient(180deg, var(--dot-top), var(--dot-bottom));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-mask-image: radial-gradient(circle, #000 1.6px, transparent 2.2px);
+  mask-image: radial-gradient(circle, #000 1.6px, transparent 2.2px);
+  -webkit-mask-size: 6px 6px;
+  mask-size: 6px 6px;
+  pointer-events: none;
 }
 
 .canvas {

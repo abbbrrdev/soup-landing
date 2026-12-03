@@ -1,6 +1,7 @@
 import { HeroScene } from '../../components/HeroScene';
 import { PixelEdge } from '../../components/PixelEdge';
 import type { Site } from '../../data/types';
+import { hasAbout } from '../../lib/home/about';
 import { useSkySentinel } from '../../lib/navOverSky';
 import { summarizeStatuses } from '../../lib/status';
 
@@ -49,9 +50,11 @@ export function Hero({ site }: HeroProps) {
               <a className={styles.primary} href="#projects">
                 See every project <span aria-hidden="true">↓</span>
               </a>
-              <a className={styles.secondary} href="#about">
-                About us
-              </a>
+              {hasAbout(company) ? (
+                <a className={styles.secondary} href="#about">
+                  About us
+                </a>
+              ) : null}
             </div>
           ) : null}
         </div>

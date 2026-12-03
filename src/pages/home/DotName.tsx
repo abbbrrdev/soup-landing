@@ -27,6 +27,9 @@ export function DotName({ name }: DotNameProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [layout, setLayout] = useState<(DotNameLayout & { width: number }) | undefined>(undefined);
   const [nearRef, near] = useLoadWhenNear<HTMLDivElement>();
+  // Until the canvas has drawn, the name is shown in CSS dots (see .ghost): a
+  // screenshot taken before the block was ever near never gets an empty box.
+  const [drawn, setDrawn] = useState(false);
   const reduced = useReducedMotion();
   const staticMode = useStaticMode();
   const dark = useIsDark();
@@ -96,6 +99,7 @@ export function DotName({ name }: DotNameProps) {
           ],
           still: reduced || staticMode,
         });
+        setDrawn(true);
       })
       .catch(() => undefined);
     return () => {
@@ -106,10 +110,29 @@ export function DotName({ name }: DotNameProps) {
 
   return (
     <div ref={setBox} className={styles.box} data-dot-name="" aria-hidden="true">
+      {layout && !drawn ? (
+        <div
+          className={styles.ghost}
+          style={{
+            fontSize: layout.fontSize,
+            lineHeight: `${layout.lineHeight}px`,
+            paddingBlock: PAD,
+          }}
+        >
+          {layout.lines.map((line, i) => (
+            <span key={i} dir="auto">
+              {line}
+            </span>
+          ))}
+        </div>
+      ) : null}
       <canvas
         ref={canvasRef}
         className={styles.canvas}
-        style={{ blockSize: layout ? layout.height + PAD * 2 : undefined }}
+        style={{
+          blockSize: layout ? layout.height + PAD * 2 : undefined,
+          visibility: drawn ? undefined : 'hidden',
+        }}
       />
     </div>
   );

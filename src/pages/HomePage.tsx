@@ -3,6 +3,7 @@ import { lazy, Suspense } from 'react';
 import { PixelEdge } from '../components/PixelEdge';
 import type { Site } from '../data/types';
 import { afterFirstScreen } from '../lib/afterFirstScreen';
+import { hasAbout } from '../lib/home/about';
 
 import { About } from './home/About';
 import { Hero } from './home/Hero';
@@ -36,7 +37,7 @@ interface HomePageProps {
  * Home: hero → what the company makes → the company map → a chapter per
  * project → every project by group (always in the main chunk: every project is
  * on the page at first load) → every link in a night scene → the install
- * command to start with → About.
+ * command to start with → About (when the data has anything for it).
  */
 export function HomePage({ site }: HomePageProps) {
   const { company, projects } = site;
@@ -52,8 +53,13 @@ export function HomePage({ site }: HomePageProps) {
       <Suspense fallback={null}>
         <StoryBottom site={site} />
       </Suspense>
-      <PixelEdge fill="var(--sky-pic)" />
-      <About company={company} />
+      {/* No about text, email or link: no About section at all (and no sky edge into it). */}
+      {hasAbout(company) ? (
+        <>
+          <PixelEdge fill="var(--sky-pic)" />
+          <About company={company} />
+        </>
+      ) : null}
       <Suspense fallback={null}>
         <StoryEnd site={site} />
       </Suspense>

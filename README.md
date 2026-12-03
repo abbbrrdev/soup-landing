@@ -83,11 +83,13 @@ npm run test:e2e   # builds, then Playwright on dist/
 npm run lint       # ESLint (with sorted imports) · npx tsc -b for types
 ```
 
-The end-to-end suite serves `dist/` as plain static files with `site.json`, `site.stress.json` and a
-generated 40-project set, at 360, 768 and 1440 px. It checks that the company and every project
-render, no JS errors, no failed or external requests, inert HTML and `javascript:` links, no
-horizontal scroll, no `null`/`undefined` on screen, size budgets, search and filters, keyboard
-focus, the dark theme (no light seams), the theme switch, the opening animation and the hero cards.
+The end-to-end suite serves `dist/` as plain static files with `site.json`, `site.stress.json`, a
+generated 40-project set, a set with only the required fields (`tests/data/site.minimal.json`) and a
+partly filled one (`tests/data/site.partial.json`), at 360, 768 and 1440 px. It checks that the
+company and every project render, that no section, card or block is empty whatever the data leaves
+out, no JS errors, no failed or external requests, inert HTML and `javascript:` links, no horizontal
+scroll, no `null`/`undefined` on screen, size budgets, search and filters, keyboard focus, the dark
+theme (no light seams), the theme switch, the opening animation and the hero cards.
 
 ## Notes
 

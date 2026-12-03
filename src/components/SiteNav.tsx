@@ -2,6 +2,7 @@ import type { MouseEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
 import type { Company } from '../data/types';
+import { hasAbout } from '../lib/home/about';
 import { useNavOverSky } from '../lib/navOverSky';
 import { scrollToTop } from '../lib/scrollToTop';
 import { homeHref } from '../routing/routes';
@@ -70,8 +71,12 @@ export function SiteNav({ company }: SiteNavProps) {
         <nav aria-label="Sections" className={`${styles.nav} glass`}>
           {/* From a project page these lead back to the home page, to that section. */}
           <a href="#projects">Projects</a>
-          <span className={styles.divider} aria-hidden="true" />
-          <a href="#about">About</a>
+          {hasAbout(company) ? (
+            <>
+              <span className={styles.divider} aria-hidden="true" />
+              <a href="#about">About</a>
+            </>
+          ) : null}
         </nav>
         <ThemeToggle />
       </div>

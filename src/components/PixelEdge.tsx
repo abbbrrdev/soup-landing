@@ -208,6 +208,7 @@ export function PixelEdge({ fill, className, scroll, grain = false }: PixelEdgeP
       className={[styles.edge, className].filter(Boolean).join(' ')}
       style={{ color: fill }}
       aria-hidden="true"
+      data-edge=""
     >
       <canvas ref={canvasRef} className={styles.canvas} />
     </div>
