@@ -14,7 +14,7 @@ import { DATASETS } from './tests/e2e/datasets';
  * dissolve, the nav over the hero).
  */
 const CROSS_ENGINE =
-  /(acceptance|no-empty-blocks|security|theme-switch|hero-cards|reveal|reveal-touch|layout-stability|images|dark-mobile|scroll-return)\.spec\.ts$/;
+  /(acceptance|no-empty-blocks|security|theme-switch|hero-cards|reveal|reveal-touch|layout-stability|images|dark-mobile|scroll-return|fx-mode)\.spec\.ts$/;
 
 export default defineConfig({
   testDir: 'tests/e2e',

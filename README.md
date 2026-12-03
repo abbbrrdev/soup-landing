@@ -109,6 +109,8 @@ command one click deeper.
 - Status is said in plain words ("Ready to use today", "Not available yet") on every card.
 - The data is untrusted: every field may be missing, very long, right-to-left or contain HTML.
 - Motion is optional: reduced motion, print and screenshots get a calm, complete page.
+- Effects mode: `?fx=lite` or `?fx=full` forces it for the tab; `?fx=debug` logs which mode was
+  chosen and why (one `console.info` line).
 
 **What next.** A "how it works" strip per project (teach → check → run), real screenshots from the
 data, and a preview page to check a new site.json before publishing.

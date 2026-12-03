@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
-import { median, weakHardware } from './liteMode';
-import { isFast, step } from './scrollSpeed';
+import { judgeWindow, median, weakHardware } from './liteMode';
+import { isFast, windowSpeed } from './scrollSpeed';
 
 const nav = (fields: { deviceMemory?: number; hardwareConcurrency: number }) =>
   fields as unknown as Navigator & { deviceMemory?: number };
 
 describe('weakHardware', () => {
-  it('is weak at 4 GB or 4 cores where the engine reports memory', () => {
-    expect(weakHardware(nav({ deviceMemory: 4, hardwareConcurrency: 8 }))).toBe(true);
-    expect(weakHardware(nav({ deviceMemory: 8, hardwareConcurrency: 4 }))).toBe(true);
-    expect(weakHardware(nav({ deviceMemory: 8, hardwareConcurrency: 8 }))).toBe(false);
+  it('trusts only a very small memory, never the core count (Brave randomises it)', () => {
+    expect(weakHardware(nav({ deviceMemory: 2, hardwareConcurrency: 8 }))).toBe(true);
+    expect(weakHardware(nav({ deviceMemory: 8, hardwareConcurrency: 2 }))).toBe(false);
+    expect(weakHardware(nav({ deviceMemory: 4, hardwareConcurrency: 4 }))).toBe(false);
   });
 
-  it('decides nothing from rounded core counts alone (WebKit, Gecko)', () => {
-    expect(weakHardware(nav({ hardwareConcurrency: 4 }))).toBe(false);
+  it('decides nothing where memory is not reported (WebKit, Gecko)', () => {
+    expect(weakHardware(nav({ hardwareConcurrency: 2 }))).toBe(false);
   });
 });
 
@@ -26,19 +26,38 @@ describe('median', () => {
   });
 });
 
+describe('frame-rate windows', () => {
+  const frames = (ms: number) => Array<number>(40).fill(ms);
+
+  it('one good window settles it as full', () => {
+    expect(judgeWindow(frames(17), 1)).toEqual({ verdict: 'full', badStreak: 0 });
+  });
+
+  it('lite only after two slow windows in a row', () => {
+    const first = judgeWindow(frames(40), 0);
+    expect(first).toEqual({ verdict: undefined, badStreak: 1 });
+    expect(judgeWindow(frames(40), first.badStreak).verdict).toBe('lite');
+  });
+
+  it('a window with too few frames says nothing', () => {
+    expect(judgeWindow([40, 40], 1)).toEqual({ verdict: undefined, badStreak: 1 });
+  });
+});
+
 describe('scroll speed', () => {
-  it('is fast above 1.5 screens a second', () => {
-    expect(isFast(1.6 * 0.844, 844)).toBe(true);
-    expect(isFast(1.4 * 0.844, 844)).toBe(false);
+  it('is fast above 4.5 screens a second', () => {
+    expect(isFast(4.6 * 0.9, 900)).toBe(true);
+    expect(isFast(4.4 * 0.9, 900)).toBe(false);
   });
 
-  it('counts a long gap between scroll frames as a slow frame, a pause as none', () => {
-    expect(step({ speed: 0 }, 10, 40).slowFrame).toBe(true);
-    expect(step({ speed: 0 }, 10, 16).slowFrame).toBe(false);
-    expect(step({ speed: 0 }, 10, 500)).toEqual({ speed: 10 / 500, slowFrame: false });
-  });
-
-  it('smooths the speed over frames', () => {
-    expect(step({ speed: 2 }, 0, 16).speed).toBe(1);
+  it('is the distance over the last 250ms, not one event', () => {
+    // A trackpad burst: 110px every 16ms for 5 events, after a rest at y=0.
+    const burst = [
+      { t: 0, y: 0 },
+      ...[1, 2, 3, 4, 5].map((i) => ({ t: 1000 + i * 16, y: i * 110 })),
+    ];
+    expect(windowSpeed(burst, 1080)).toBeCloseTo(550 / 250);
+    // Long after it, the anchor is the last position: no speed.
+    expect(windowSpeed(burst, 1400)).toBe(0);
   });
 });

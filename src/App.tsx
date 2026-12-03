@@ -7,6 +7,7 @@ import { SkipLink } from './components/SkipLink';
 import { type LoadResult, loadSite } from './data/loadSite';
 import { findProjectById } from './data/normalize';
 import { afterFirstScreen } from './lib/afterFirstScreen';
+import { beginFpsCheck } from './lib/fx/liteMode';
 import { introWanted } from './lib/intro';
 import { useMediaQuery } from './lib/useMediaQuery';
 import { story } from './pages/home/storyChunk';
@@ -47,6 +48,11 @@ export function App() {
 
   const firstNavigation = useRef(true);
   const loaded = result !== undefined;
+
+  // The loader and the opening are over: lite mode may measure the frame rate at rest.
+  useEffect(() => {
+    if (loaded && !intro) beginFpsCheck();
+  }, [loaded, intro]);
 
   // Route changes, laid out before the first paint of the new page:
   // - Back / Forward (or a reload) to an entry with a saved place: that

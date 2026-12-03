@@ -2,7 +2,7 @@ import { onLiteMode } from './liteMode';
 import { revealBlocks } from './revealBlocks';
 import { addCover, coveredElements, removeCover, runCover } from './revealCover';
 import { clearParticles, spawnParticles } from './revealParticles';
-import { scrollingFast, watchScrollSpeed } from './scrollSpeed';
+import { scrollingByTouch, scrollingFast, watchScrollSpeed } from './scrollSpeed';
 import { isStaticMode, onStaticMode } from './staticMode';
 
 import './revealEngine.css';
@@ -18,9 +18,13 @@ import './revealEngine.css';
  * - Pictures dissolve in instead (revealCover).
  * - Blocks that enter together go in a cascade, top to bottom, left to right;
  *   past the first few the rest start at once.
- * - During a fast scroll (lib/fx/scrollSpeed) nothing assembles: blocks that
- *   come in, and those already less than a screen and a half below, are shown
- *   finished at once, with no particles. A calm scroll assembles again.
+ * - During a fast scroll (lib/fx/scrollSpeed: over 4.5 screens a second) the
+ *   blocks that come on screen during that very rush are shown finished at
+ *   once, with no particles. With a wheel or trackpad nothing below the
+ *   screen is touched, so once the rush stops the next blocks assemble
+ *   again. A touch flick also finishes the hidden blocks up to a screen and a
+ *   half below: on phones the compositor paints the flick ahead of the main
+ *   thread, and the blocks just below are on screen before it can react.
  * - Lite mode (lib/fx/liteMode) switching on stops everything, like static mode.
  */
 
@@ -40,13 +44,21 @@ const IN_VIEW_SHARE = 0.15;
  * block just below the edge may already be on screen.
  */
 const HIDE_BELOW = 1.5;
-/** During a fast scroll, hidden blocks this far below the viewport are finished ahead. */
+/**
+ * Hidden blocks this far below the viewport are watched for a fast scroll: a
+ * touch flick finishes all of them, a wheel only those already on screen
+ * (the reveal observer itself waits for 15% of a block, 10% above the edge).
+ */
 const NEAR_MARGIN = '0px 0px 150% 0px';
+/** A block that began assembling this recently is finished when a rush is noticed. */
+const RUSH_START_MS = 250;
 
 type Kind = 'card' | 'text' | 'image';
 
 const done = new WeakSet<Element>();
 const waiting = new Set<HTMLElement>();
+/** Blocks assembling now, by when they started (performance.now). */
+const running = new Map<HTMLElement, number>();
 let observer: IntersectionObserver | undefined;
 /** Hidden blocks less than NEAR_MARGIN below the viewport (or in it). */
 const near = new Set<HTMLElement>();
@@ -74,16 +86,27 @@ function finish(el: HTMLElement) {
   el.style.removeProperty('--rv-delay');
   el.style.removeProperty('--rv-dur');
   waiting.delete(el);
+  running.delete(el);
   observer?.unobserve(el);
   near.delete(el);
   nearObserver?.unobserve(el);
 }
 
-/** A fast scroll: whatever is hidden near the screen is shown as it is. */
+/**
+ * A fast scroll: whatever hidden block is on screen (by touch: or less than
+ * NEAR_MARGIN below it) is shown as it is, and so is any block that began
+ * assembling during this rush's first moments, before it counted as fast.
+ */
 function finishNear() {
-  if (near.size === 0 || !scrollingFast()) return;
+  if ((near.size === 0 && running.size === 0) || !scrollingFast()) return;
+  const ahead = scrollingByTouch();
+  const vh = window.innerHeight;
+  const now = performance.now();
+  running.forEach((since, el) => {
+    if (now - since < RUSH_START_MS) finish(el);
+  });
   near.forEach((el) => {
-    if (waiting.has(el)) finish(el);
+    if (waiting.has(el) && (ahead || el.getBoundingClientRect().top < vh)) finish(el);
   });
 }
 
@@ -118,6 +141,7 @@ function run(el: HTMLElement, rect: DOMRectReadOnly, delay: number) {
   observer?.unobserve(el);
   near.delete(el);
   nearObserver?.unobserve(el);
+  running.set(el, performance.now());
   const kind = kindOf(el);
   if (kind === 'image') {
     runCover(el, delay, () => finish(el));
