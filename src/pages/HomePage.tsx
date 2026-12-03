@@ -2,29 +2,13 @@ import { lazy, Suspense } from 'react';
 
 import { PixelEdge } from '../components/PixelEdge';
 import type { Site } from '../data/types';
-import { afterFirstScreen } from '../lib/afterFirstScreen';
 import { hasAbout } from '../lib/home/about';
 
 import { About } from './home/About';
 import { Hero } from './home/Hero';
 import { ProjectsSection } from './home/ProjectsSection';
+import { story } from './home/storyChunk';
 
-/**
- * The sections below the first screen are one separate chunk, fetched once
- * the hero has been painted (lib/afterFirstScreen), so the hero never waits
- * for it or shares bandwidth with it.
- */
-type StoryPart = (props: { site: Site }) => JSX.Element | null;
-const nothing: StoryPart = () => null;
-// If the chunk cannot load, the page still has the hero, every project and About.
-const story: Promise<{ StoryTop: StoryPart; StoryBottom: StoryPart; StoryEnd: StoryPart }> =
-  afterFirstScreen
-    .then(() => import('./home/HomeStory'))
-    .catch(() => ({
-      StoryTop: nothing,
-      StoryBottom: nothing,
-      StoryEnd: nothing,
-    }));
 const StoryTop = lazy(() => story.then((m) => ({ default: m.StoryTop })));
 const StoryBottom = lazy(() => story.then((m) => ({ default: m.StoryBottom })));
 const StoryEnd = lazy(() => story.then((m) => ({ default: m.StoryEnd })));

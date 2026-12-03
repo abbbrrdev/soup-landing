@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { isLite } from '../lib/fx/liteMode';
 import { scrambleFrame } from '../lib/fx/scramble';
+import { scrollingFast } from '../lib/fx/scrollSpeed';
 import { isStaticMode } from '../lib/fx/staticMode';
 import { useReducedMotion } from '../lib/useReducedMotion';
 
@@ -39,7 +41,7 @@ export function ScrambleLabel({ text, className }: ScrambleLabelProps) {
       ([entry]) => {
         if (!entry?.isIntersecting) return;
         io.disconnect();
-        if (!isStaticMode()) run();
+        if (!isStaticMode() && !isLite() && !scrollingFast()) run();
       },
       { rootMargin: '0px 0px -10% 0px' },
     );

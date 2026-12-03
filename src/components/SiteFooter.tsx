@@ -4,6 +4,7 @@ import { footerFacts } from '../lib/home/footer';
 import { safeUrl } from '../lib/safeUrl';
 import { scrollToTop } from '../lib/scrollToTop';
 import { useLoadWhenNear } from '../lib/useLoadWhenNear';
+import { usePauseOffscreen } from '../lib/usePauseOffscreen';
 
 import { LinkList } from './LinkList';
 import { SafeText } from './SafeText';
@@ -26,9 +27,10 @@ export function SiteFooter({ site }: SiteFooterProps) {
   const grass = decor('grass-strip');
   const [ref, ready] = useLoadWhenNear<HTMLDivElement>();
   const mailto = company.contactEmail ? safeUrl(`mailto:${company.contactEmail}`) : undefined;
+  const pauseRef = usePauseOffscreen<HTMLElement>();
 
   return (
-    <footer className={styles.footer}>
+    <footer ref={pauseRef} className={styles.footer}>
       <div className={styles.inner} data-reveal="group">
         <p className={styles.name} dir="auto">
           {company.name}

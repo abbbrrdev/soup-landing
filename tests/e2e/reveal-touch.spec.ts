@@ -33,6 +33,7 @@ test.beforeEach(async ({ page }) => {
     const problems: string[] = [];
     const reported = new Set<string>();
     const assembled = new Set<number>();
+    const hidden = { count: 0 };
     let next = 0;
     const report = (key: string, text: string) => {
       if (reported.has(key)) return;
@@ -132,11 +133,13 @@ test.beforeEach(async ({ page }) => {
           const el = rec.target as HTMLElement;
           const had = (rec.oldValue ?? '').split(/\s+/).includes('rv-wait');
           if (!had && el.classList.contains('rv-wait') && !el.classList.contains('rv-run')) {
+            hidden.count += 1;
             checkHidden(el);
           }
         } else {
           rec.addedNodes.forEach((n) => {
             if (n instanceof HTMLCanvasElement && n.classList.contains('rv-cover')) {
+              hidden.count += 1;
               checkHidden(n.parentElement!);
             }
           });
@@ -149,7 +152,11 @@ test.beforeEach(async ({ page }) => {
       attributeFilter: ['class'],
       attributeOldValue: true,
     });
-    Object.assign(window, { revealProblems: problems, revealAssembled: assembled });
+    Object.assign(window, {
+      revealProblems: problems,
+      revealAssembled: assembled,
+      revealHidden: hidden,
+    });
   });
 });
 
@@ -230,9 +237,12 @@ test('fast flicks and momentum: nothing near the screen is hidden, nothing in vi
   }
   await page.waitForTimeout(1200);
   expect(await problems(page)).toEqual([]);
-  const assembled = await page.evaluate(
-    () => (window as unknown as { revealAssembled: Set<number> }).revealAssembled.size,
+  // The reveal is still on: blocks far below were hidden for it. Blocks that
+  // come in during a flick are shown finished (lib/fx/scrollSpeed), so fast
+  // flicks need not assemble anything; a calm scroll does (reveal.spec,
+  // lowend.spec).
+  const hidden = await page.evaluate(
+    () => (window as unknown as { revealHidden: { count: number } }).revealHidden.count,
   );
-  // The reveal is still on.
-  expect(assembled).toBeGreaterThan(5);
+  expect(hidden).toBeGreaterThan(5);
 });

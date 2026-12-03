@@ -3,6 +3,7 @@ import { SafeText } from '../../components/SafeText';
 import { Sticker } from '../../components/Sticker';
 import type { Company } from '../../data/types';
 import { safeUrl } from '../../lib/safeUrl';
+import { usePauseOffscreen } from '../../lib/usePauseOffscreen';
 import { useIsDark } from '../../lib/useTheme';
 
 import styles from './About.module.css';
@@ -15,9 +16,11 @@ export function About({ company }: AboutProps) {
   const mailto = company.contactEmail ? safeUrl(`mailto:${company.contactEmail}`) : undefined;
   const hasAside = Boolean(company.contactEmail) || company.links.length > 0;
   const dark = useIsDark();
+  const pauseRef = usePauseOffscreen<HTMLElement>();
 
   return (
     <section
+      ref={pauseRef}
       id="about"
       className={styles.section}
       aria-labelledby="about-title"

@@ -195,7 +195,7 @@ export function startDotField(canvas: HTMLCanvasElement, options: DotFieldOption
   /** Full rate while dots move; at rest only the 15 fps flicker. */
   let idleTimer = 0;
   const schedule = () => {
-    if (frame || idleTimer || !visible) return;
+    if (frame || idleTimer || !visible || document.hidden) return;
     if (moving) frame = requestAnimationFrame(tick);
     else
       idleTimer = window.setTimeout(() => {
@@ -209,6 +209,9 @@ export function startDotField(canvas: HTMLCanvasElement, options: DotFieldOption
     if (visible) schedule();
   });
   io.observe(canvas);
+  // A hidden tab: the loop stops (no idle timer either) and resumes on return.
+  const onVisibility = () => schedule();
+  document.addEventListener('visibilitychange', onVisibility);
 
   const onMove = (event: PointerEvent) => {
     const r = canvas.getBoundingClientRect();
@@ -226,6 +229,7 @@ export function startDotField(canvas: HTMLCanvasElement, options: DotFieldOption
   draw();
   return () => {
     io.disconnect();
+    document.removeEventListener('visibilitychange', onVisibility);
     if (frame) cancelAnimationFrame(frame);
     window.clearTimeout(idleTimer);
     canvas.removeEventListener('pointermove', onMove);

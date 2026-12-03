@@ -14,7 +14,7 @@ import { DATASETS } from './tests/e2e/datasets';
  * dissolve, the nav over the hero).
  */
 const CROSS_ENGINE =
-  /(acceptance|no-empty-blocks|security|theme-switch|hero-cards|reveal|reveal-touch|layout-stability|images|dark-mobile)\.spec\.ts$/;
+  /(acceptance|no-empty-blocks|security|theme-switch|hero-cards|reveal|reveal-touch|layout-stability|images|dark-mobile|scroll-return)\.spec\.ts$/;
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -30,7 +30,7 @@ export default defineConfig({
       name: 'webkit-mobile',
       use: { ...devices['iPhone 15 Pro Max'] },
       testMatch:
-        /(acceptance|no-empty-blocks|security|reveal|reveal-touch|layout-stability|dark-mobile)\.spec\.ts$/,
+        /(acceptance|no-empty-blocks|security|reveal|reveal-touch|layout-stability|dark-mobile|scroll-return)\.spec\.ts$/,
     },
     {
       name: 'chromium-mobile',

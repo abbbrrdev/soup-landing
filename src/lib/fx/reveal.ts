@@ -1,3 +1,4 @@
+import { isLite } from './liteMode';
 import { revealBlocks } from './revealBlocks';
 import { isStaticMode } from './staticMode';
 
@@ -6,7 +7,8 @@ import { isStaticMode } from './staticMode';
  * revealEngine.ts, a separate chunk; what a block is: revealBlocks.ts). Off by
  * default, so print, screenshot tools, crawlers and anyone who never scrolls
  * see the whole page: it switches on at the first real user scroll (wheel,
- * touchmove, scroll keys), never under reduced motion or in static mode. Each
+ * touchmove, scroll keys), never under reduced motion, in static mode or in
+ * lite mode (lib/fx/liteMode: weak devices show every block as it is). Each
  * block assembles once.
  *
  * One rule, the same in every engine: a block the visitor has seen is never
@@ -84,7 +86,7 @@ function takeSeen(): WeakSet<Element> {
 function arm(event: Event) {
   if (event instanceof KeyboardEvent && !SCROLL_KEYS.has(event.key)) return;
   disarm();
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || isStaticMode()) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || isStaticMode() || isLite()) {
     takeSeen();
     return;
   }

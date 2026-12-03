@@ -3,7 +3,10 @@ import { createRoot } from 'react-dom/client';
 
 import { App } from './App';
 import { afterFirstScreen } from './lib/afterFirstScreen';
+import { initLiteMode } from './lib/fx/liteMode';
 import { initReveal } from './lib/fx/reveal';
+import { watchScrollSpeed } from './lib/fx/scrollSpeed';
+import { initScrollMemory } from './routing/scrollMemory';
 
 import './styles/fonts.css';
 import './styles/tokens.css';
@@ -13,6 +16,9 @@ import './styles/noise.css';
 const container = document.getElementById('root');
 if (!container) throw new Error('Root element not found');
 
+initScrollMemory();
+initLiteMode();
+watchScrollSpeed();
 initReveal();
 // The metric-matched fallback faces (fonts.css) are local fonts, which some
 // engines (Firefox) load only on first use: one frame in the plain system font,

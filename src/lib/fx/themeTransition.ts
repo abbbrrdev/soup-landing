@@ -1,3 +1,5 @@
+import { isLite } from './liteMode';
+
 /**
  * The theme switch as a pixel circle: the new theme grows from the toggle
  * button out to the farthest corner, with a torn pixel-noise edge (see the
@@ -62,7 +64,8 @@ export function switchThemeFrom(origin: Point, apply: () => void): void {
     switched();
     return;
   }
-  if (!canViewTransition()) {
+  // Lite mode (weak devices): the cross-fade, not a full-screen transition.
+  if (!canViewTransition() || isLite()) {
     crossFade(apply);
     return;
   }

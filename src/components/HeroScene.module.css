@@ -220,6 +220,11 @@
   }
 }
 
+/* Lite mode (lib/fx/liteMode): no fireflies. */
+:global(.fx-lite) .firefly {
+  display: none;
+}
+
 .firefly {
   position: absolute;
   /* A soft round glow, not a square: a frozen square read as a stray pixel. */

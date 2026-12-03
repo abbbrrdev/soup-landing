@@ -61,6 +61,7 @@ export function NightCatalog({ company, projects }: NightCatalogProps) {
         aria-labelledby="catalog-title"
         data-index="Links"
         data-tone="night"
+        data-offscreen={inView ? undefined : ''}
       >
         <div className={styles.sky} aria-hidden="true">
           <span className={styles.starsSmall} />

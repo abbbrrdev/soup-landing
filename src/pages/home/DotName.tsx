@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { type DotNameLayout, layoutName } from '../../lib/fx/dotNameLayout';
+import { useLiteMode } from '../../lib/fx/liteMode';
 import { useStaticMode } from '../../lib/fx/staticMode';
 import { useLoadWhenNear } from '../../lib/useLoadWhenNear';
 import { useReducedMotion } from '../../lib/useReducedMotion';
@@ -32,6 +33,8 @@ export function DotName({ name }: DotNameProps) {
   const [drawn, setDrawn] = useState(false);
   const reduced = useReducedMotion();
   const staticMode = useStaticMode();
+  // Lite mode: the CSS dots stay; the canvas (and its chunk) is never started.
+  const lite = useLiteMode();
   const dark = useIsDark();
   const setBox = useCallback(
     (el: HTMLDivElement | null) => {
@@ -82,7 +85,7 @@ export function DotName({ name }: DotNameProps) {
   useEffect(() => {
     const canvas = canvasRef.current;
     const box = boxRef.current;
-    if (!near || !layout || !canvas || !box) return;
+    if (!near || !layout || !canvas || !box || lite) return;
     let stop: (() => void) | undefined;
     let cancelled = false;
     const style = getComputedStyle(box);
@@ -106,7 +109,7 @@ export function DotName({ name }: DotNameProps) {
       cancelled = true;
       stop?.();
     };
-  }, [near, layout, reduced, staticMode, dark]);
+  }, [near, layout, reduced, staticMode, dark, lite]);
 
   return (
     <div ref={setBox} className={styles.box} data-dot-name="" aria-hidden="true">

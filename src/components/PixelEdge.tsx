@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 
 import { type DissolveBand, drawDissolve } from '../lib/fx/dissolve';
 import { canvasDpr } from '../lib/fx/easing';
+import { useLiteMode } from '../lib/fx/liteMode';
 import { GRAIN_TILE, loadPaperGrain, paperGrainNow } from '../lib/fx/paperGrain';
 import { useStaticMode } from '../lib/fx/staticMode';
 import { THEME_SWITCHED } from '../lib/fx/themeTransition';
@@ -20,7 +21,8 @@ import styles from './PixelEdge.module.css';
  * - `scroll="enter"`: the edge rises through the viewport (progress = how far
  *   it has come up from the bottom); the scene below grows into the one above.
  * - no `scroll`, or reduced motion: a still edge.
- * - static mode (lib/fx/staticMode): frozen at the final state, the hero whole.
+ * - static mode (lib/fx/staticMode) and lite mode (lib/fx/liteMode): frozen
+ *   at the final state, the hero whole.
  *
  * Redrawn only when the progress, the size or the theme changes, and only
  * while on screen.
@@ -63,7 +65,9 @@ export function PixelEdge({ fill, className, scroll, grain = false }: PixelEdgeP
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dark = useIsDark();
   const reduced = useReducedMotion();
-  const frozen = useStaticMode();
+  // Lite mode: the still edge of static mode, no redrawing on scroll.
+  const lite = useLiteMode();
+  const frozen = useStaticMode() || lite;
   const mode = reduced ? undefined : scroll;
 
   useEffect(() => {

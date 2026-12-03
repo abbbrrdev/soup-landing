@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
+import { isLite } from '../lib/fx/liteMode';
+import { scrollingFast } from '../lib/fx/scrollSpeed';
 import { type ParsedHighlight, parseHighlightValue } from '../lib/parseHighlightValue';
 import { useInView } from '../lib/useInView';
 import { useReducedMotion } from '../lib/useReducedMotion';
@@ -26,7 +28,8 @@ export function Counter({ value, className }: CounterProps) {
 
   useEffect(() => {
     if (!parsed) return;
-    if (!inView || reducedMotion) {
+    // Coming in during a fast scroll, or on a weak device: the number as it is.
+    if (!inView || reducedMotion || isLite() || scrollingFast()) {
       setDisplay(format(parsed.number, parsed));
       return;
     }

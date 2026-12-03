@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { Intro } from './components/Intro';
 import { SiteFooter } from './components/SiteFooter';
@@ -9,11 +9,14 @@ import { findProjectById } from './data/normalize';
 import { afterFirstScreen } from './lib/afterFirstScreen';
 import { introWanted } from './lib/intro';
 import { useMediaQuery } from './lib/useMediaQuery';
+import { story } from './pages/home/storyChunk';
 import { HomePage } from './pages/HomePage';
 import { LoadErrorPage } from './pages/LoadErrorPage';
 import { LoadingScreen } from './pages/LoadingScreen';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ProjectPage } from './pages/project/ProjectPage';
+import { projectAnchorId, projectHref } from './routing/routes';
+import { restoreScroll, settleScroll, takePendingCard, takeReturn } from './routing/scrollMemory';
 import { useHashRoute } from './routing/useHashRoute';
 
 /** The hero's text blocks that assemble when the opening animation ends. */
@@ -45,12 +48,38 @@ export function App() {
   const firstNavigation = useRef(true);
   const loaded = result !== undefined;
 
-  // Route changes: a home anchor (#projects, #p-<id>) scrolls to that element;
-  // any other route starts at the top with focus on its heading for screen readers.
-  useEffect(() => {
+  // Route changes, laid out before the first paint of the new page:
+  // - Back / Forward (or a reload) to an entry with a saved place: that
+  //   place, once the home page's lazy sections are in (routing/scrollMemory);
+  // - "← All projects" after Next / Previous: this project's card;
+  // - a home anchor (#projects, #p-<id>): that element;
+  // - anything else: the top, focus on the page heading for screen readers.
+  useLayoutEffect(() => {
     if (!loaded) return;
     const isFirst = firstNavigation.current;
     firstNavigation.current = false;
+
+    const place = takeReturn();
+    if (place) {
+      restoreScroll(place, route.name === 'home' ? story : undefined);
+      return;
+    }
+
+    const card = takePendingCard();
+    if (card && route.name === 'home') {
+      const el = () => document.getElementById(projectAnchorId(card));
+      settleScroll(
+        () => {
+          const target = el();
+          if (!target) return 0;
+          const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+          return target.getBoundingClientRect().top + window.scrollY - margin;
+        },
+        () => el()?.querySelector<HTMLElement>(`a[href="${projectHref(card)}"]`) ?? el(),
+        story,
+      );
+      return;
+    }
 
     if (route.name === 'home' && route.anchor) {
       const target = document.getElementById(route.anchor);

@@ -8,6 +8,7 @@ import type { Project } from '../../data/types';
 import { useSkySentinel } from '../../lib/navOverSky';
 import { isKnownStatus, statusMeaning, statusMeta } from '../../lib/status';
 import { homeHref } from '../../routing/routes';
+import { leaveToHome } from '../../routing/scrollMemory';
 
 import styles from './ProjectPage.module.css';
 
@@ -34,7 +35,12 @@ export function ProjectHeader({ project, updated }: ProjectHeaderProps) {
     >
       <div className={styles.headerInner}>
         <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
-          <a href={homeHref}>
+          <a
+            href={homeHref}
+            onClick={(event) => {
+              if (leaveToHome(project.id)) event.preventDefault();
+            }}
+          >
             <span aria-hidden="true">←</span> All projects
           </a>
         </nav>

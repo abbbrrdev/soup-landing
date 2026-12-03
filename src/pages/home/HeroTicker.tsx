@@ -158,7 +158,7 @@ export function HeroTicker({ projects }: HeroTickerProps) {
   const chipsMore = count - chips.length;
 
   return (
-    <div className={styles.ticker} ref={rootRef}>
+    <div className={styles.ticker} ref={rootRef} data-offscreen={offScreen ? '' : undefined}>
       {/* Phones: flat chips over the roof, a thread down to the chimney. */}
       <ul className={styles.chips} aria-label="Projects at a glance">
         {chips.map((project) => {

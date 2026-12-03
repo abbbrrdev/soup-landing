@@ -60,6 +60,11 @@
   display: block;
 }
 
+/* Lite mode (lib/fx/liteMode): no fireflies. */
+:global(.fx-lite) .fireflies {
+  display: none;
+}
+
 /* Zero-height layer over the grass's lower part; two tiles of soft dots at
    different sizes, so the pattern never lines up into a grid. */
 .fireflies {

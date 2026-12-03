@@ -243,6 +243,11 @@
   }
 }
 
+/* Lite mode (lib/fx/liteMode): no falling leaves. */
+:global(.fx-lite) .leaf {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .leaf,
   .flock {

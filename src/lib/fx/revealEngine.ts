@@ -1,6 +1,8 @@
+import { onLiteMode } from './liteMode';
 import { revealBlocks } from './revealBlocks';
 import { addCover, coveredElements, removeCover, runCover } from './revealCover';
 import { clearParticles, spawnParticles } from './revealParticles';
+import { scrollingFast, watchScrollSpeed } from './scrollSpeed';
 import { isStaticMode, onStaticMode } from './staticMode';
 
 import './revealEngine.css';
@@ -16,6 +18,10 @@ import './revealEngine.css';
  * - Pictures dissolve in instead (revealCover).
  * - Blocks that enter together go in a cascade, top to bottom, left to right;
  *   past the first few the rest start at once.
+ * - During a fast scroll (lib/fx/scrollSpeed) nothing assembles: blocks that
+ *   come in, and those already less than a screen and a half below, are shown
+ *   finished at once, with no particles. A calm scroll assembles again.
+ * - Lite mode (lib/fx/liteMode) switching on stops everything, like static mode.
  */
 
 const CARD_MS = 700;
@@ -34,12 +40,17 @@ const IN_VIEW_SHARE = 0.15;
  * block just below the edge may already be on screen.
  */
 const HIDE_BELOW = 1.5;
+/** During a fast scroll, hidden blocks this far below the viewport are finished ahead. */
+const NEAR_MARGIN = '0px 0px 150% 0px';
 
 type Kind = 'card' | 'text' | 'image';
 
 const done = new WeakSet<Element>();
 const waiting = new Set<HTMLElement>();
 let observer: IntersectionObserver | undefined;
+/** Hidden blocks less than NEAR_MARGIN below the viewport (or in it). */
+const near = new Set<HTMLElement>();
+let nearObserver: IntersectionObserver | undefined;
 let mutations: MutationObserver | undefined;
 let started = false;
 let rescanQueued = false;
@@ -54,6 +65,7 @@ function hide(el: HTMLElement) {
   else el.classList.add('rv-wait');
   waiting.add(el);
   observer?.observe(el);
+  nearObserver?.observe(el);
 }
 
 function finish(el: HTMLElement) {
@@ -63,6 +75,25 @@ function finish(el: HTMLElement) {
   el.style.removeProperty('--rv-dur');
   waiting.delete(el);
   observer?.unobserve(el);
+  near.delete(el);
+  nearObserver?.unobserve(el);
+}
+
+/** A fast scroll: whatever is hidden near the screen is shown as it is. */
+function finishNear() {
+  if (near.size === 0 || !scrollingFast()) return;
+  near.forEach((el) => {
+    if (waiting.has(el)) finish(el);
+  });
+}
+
+function onNear(entries: IntersectionObserverEntry[]) {
+  for (const e of entries) {
+    if (!(e.target instanceof HTMLElement)) continue;
+    if (e.isIntersecting && waiting.has(e.target)) near.add(e.target);
+    else near.delete(e.target);
+  }
+  finishNear();
 }
 
 /**
@@ -85,6 +116,8 @@ function adopt(list: HTMLElement[], seen?: WeakSet<Element>) {
 function run(el: HTMLElement, rect: DOMRectReadOnly, delay: number) {
   waiting.delete(el);
   observer?.unobserve(el);
+  near.delete(el);
+  nearObserver?.unobserve(el);
   const kind = kindOf(el);
   if (kind === 'image') {
     runCover(el, delay, () => finish(el));
@@ -106,6 +139,14 @@ function run(el: HTMLElement, rect: DOMRectReadOnly, delay: number) {
 }
 
 function onIntersect(entries: IntersectionObserverEntry[]) {
+  if (scrollingFast()) {
+    for (const e of entries) {
+      if (e.isIntersecting && e.target instanceof HTMLElement && waiting.has(e.target)) {
+        finish(e.target);
+      }
+    }
+    return;
+  }
   const vh = window.innerHeight;
   const ready = entries
     .filter((e) => {
@@ -133,7 +174,10 @@ function stopAll() {
   document.querySelectorAll<HTMLElement>('.rv-run').forEach(finish);
   clearParticles();
   observer?.disconnect();
+  nearObserver?.disconnect();
+  near.clear();
   mutations?.disconnect();
+  window.removeEventListener('scroll', finishNear);
 }
 
 function queueRescan() {
@@ -157,6 +201,9 @@ export function start(seen?: WeakSet<Element>): void {
     threshold: [0, IN_VIEW_SHARE, 2 * IN_VIEW_SHARE],
     rootMargin: '0px 0px -10% 0px',
   });
+  nearObserver = new IntersectionObserver(onNear, { rootMargin: NEAR_MARGIN });
+  watchScrollSpeed();
+  window.addEventListener('scroll', finishNear, { passive: true });
   adopt(revealBlocks(), seen);
   // Blocks mounted later (route change, filters, a lazy section) join in.
   mutations = new MutationObserver(queueRescan);
@@ -165,6 +212,7 @@ export function start(seen?: WeakSet<Element>): void {
     subtree: true,
   });
   onStaticMode(stopAll);
+  onLiteMode(stopAll);
 }
 
 /**
