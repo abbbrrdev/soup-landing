@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 export interface PictureSource {
   srcSet: string;
@@ -55,16 +55,22 @@ export function usePreloadedPicture(
   image: PictureImage,
 ): boolean {
   const [ready, setReady] = useState(false);
+  // Callers pass fresh arrays and objects on every render: the effect depends
+  // on their content, so the latest values sit in a ref and `key` says when
+  // the content changed.
   const key = JSON.stringify([sources, image]);
+  const latest = useRef({ sources, image });
+  useLayoutEffect(() => {
+    latest.current = { sources, image };
+  });
   useEffect(() => {
     if (!active || ready) return;
     let cancelled = false;
+    const { sources, image } = latest.current;
     void preloadPicture(sources, image).then(() => !cancelled && setReady(true));
     return () => {
       cancelled = true;
     };
-    // `key` stands for the sources and the image.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, ready, key]);
   return ready;
 }
