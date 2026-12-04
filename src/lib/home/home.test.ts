@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { normalizeCompany, normalizeProject } from '../../data/normalize';
 import type { Project } from '../../data/types';
-import { mapEntries, ringPositions } from '../companyMap';
+import { mapEntries } from '../companyMap';
 
 import { hasAbout } from './about';
 import { companySlug, footerFacts } from './footer';
@@ -177,20 +177,6 @@ describe('mapEntries', () => {
     ]);
     expect(entries).toHaveLength(4);
     expect(entries.every((e) => e.parentId === undefined)).toBe(true);
-  });
-});
-
-describe('ringPositions', () => {
-  it('keeps every point inside the box', () => {
-    for (const n of [1, 2, 5, 8]) {
-      for (const p of ringPositions(n)) {
-        expect(p.x).toBeGreaterThanOrEqual(0);
-        expect(p.x).toBeLessThanOrEqual(100);
-        expect(p.y).toBeGreaterThanOrEqual(0);
-        expect(p.y).toBeLessThanOrEqual(100);
-      }
-    }
-    expect(ringPositions(0)).toEqual([]);
   });
 });
 

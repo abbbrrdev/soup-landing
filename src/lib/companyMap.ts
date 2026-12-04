@@ -32,30 +32,3 @@ export function mapEntries(projects: readonly Project[]): MapEntry[] {
   }
   return entries;
 }
-
-export interface Point {
-  x: number;
-  y: number;
-}
-
-/**
- * Evenly spaced points on an ellipse, in percent of the map box (0–100).
- * The start angle is rotated by half a step so that two or four nodes sit
- * beside / at the corners of the centre instead of on top of it.
- */
-export function ringPositions(count: number, radiusX = 38, radiusY = 40): Point[] {
-  if (count <= 0) return [];
-  const step = (2 * Math.PI) / count;
-  const start = -Math.PI / 2 + step / 2;
-  return Array.from({ length: count }, (_, i) => {
-    const angle = start + i * step;
-    return {
-      x: round(50 + radiusX * Math.cos(angle)),
-      y: round(50 + radiusY * Math.sin(angle)),
-    };
-  });
-}
-
-function round(n: number): number {
-  return Math.round(n * 100) / 100;
-}

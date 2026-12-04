@@ -143,3 +143,9 @@ scripts.
   generated with OpenAI Codex, owned by the author. Files in `public/bg/` (the full-size PNG sources
   are kept outside the repo).
 - **Pixel dividers and icons**: original artwork drawn in code for this site.
+- **Simple Icons** (CC0 1.0): the official brand logos on links (GitHub, Discord, Telegram, YouTube,
+  X, PyPI, Product Hunt), their SVG paths imported as is from the `simple-icons` package. LinkedIn is
+  not in Simple Icons (removed at the brand's request), so its links get their kind's icon.
+- **Lucide** (ISC): the other link icons (globe, book, download, document, play, chat, people,
+  envelope, link), imported as is from the `lucide` package; license in
+  `public/licenses/lucide-ISC.txt`.

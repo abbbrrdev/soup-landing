@@ -1,0 +1,102 @@
+/* An isometric plate. Colours come from the status tokens, so both themes
+   follow data-theme; "other" statuses use plain ink. */
+.plate {
+  --tone: var(--status-other-dot);
+  --tone-ink: var(--status-other-fg);
+  --tone-bg: var(--color-surface);
+  display: block;
+  overflow: visible;
+}
+
+.plate[data-status='released'] {
+  --tone: var(--status-released-dot);
+  --tone-ink: var(--status-released-fg);
+  --tone-bg: var(--status-released-bg);
+}
+.plate[data-status='beta'] {
+  --tone: var(--status-beta-dot);
+  --tone-ink: var(--status-beta-fg);
+  --tone-bg: var(--status-beta-bg);
+}
+.plate[data-status='in_development'] {
+  --tone: var(--status-in_development-dot);
+  --tone-ink: var(--status-in_development-fg);
+  --tone-bg: var(--status-in_development-bg);
+}
+.plate[data-status='archived'] {
+  --tone: var(--status-archived-dot);
+  --tone-ink: var(--status-archived-fg);
+  --tone-bg: var(--status-archived-bg);
+}
+
+/* Outline only: dashed edges like the site's frames, a faint glyph. */
+.top,
+.left,
+.right {
+  fill: transparent;
+  stroke: var(--tone);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 3;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition:
+    fill var(--motion-base) var(--ease-standard),
+    stroke var(--motion-base) var(--ease-standard);
+}
+
+.top {
+  fill: color-mix(in srgb, var(--color-surface) 55%, transparent);
+}
+
+.grid {
+  fill: none;
+  stroke: var(--tone);
+  stroke-opacity: 0.18;
+  stroke-width: 1;
+}
+
+.glyph {
+  fill: var(--tone);
+  opacity: 0.42;
+  transition: opacity var(--motion-base) var(--ease-standard);
+}
+
+/* Solid: the picked project (and every small icon). */
+.plate[data-solid] .top {
+  fill: var(--tone-bg);
+  stroke: var(--tone-ink);
+  stroke-dasharray: none;
+}
+.plate[data-solid] .left {
+  fill: color-mix(in srgb, var(--tone) 72%, var(--tone-bg));
+  stroke: var(--tone-ink);
+  stroke-dasharray: none;
+}
+.plate[data-solid] .right {
+  fill: color-mix(in srgb, var(--tone) 38%, var(--tone-bg));
+  stroke: var(--tone-ink);
+  stroke-dasharray: none;
+}
+.plate[data-solid] .grid {
+  stroke-opacity: 0.25;
+}
+.plate[data-solid] .glyph {
+  fill: var(--tone-ink);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top,
+  .left,
+  .right,
+  .glyph {
+    transition: none;
+  }
+}
+
+:global(.fx-lite) .top,
+:global(.fx-lite) .left,
+:global(.fx-lite) .right,
+:global(.fx-lite) .glyph {
+  transition: none;
+}

@@ -1,4 +1,5 @@
 import { LinkGroups } from '../../components/LinkGroups';
+import { LinkIcon } from '../../components/LinkIcon';
 import { SafeText } from '../../components/SafeText';
 import { Sticker } from '../../components/Sticker';
 import type { Company } from '../../data/types';
@@ -73,6 +74,7 @@ export function About({ company }: AboutProps) {
                 <h3 className={styles.label}>Write to us</h3>
                 {mailto ? (
                   <a className={styles.email} href={mailto}>
+                    <LinkIcon name="mail" inline />
                     <SafeText>{company.contactEmail}</SafeText>
                   </a>
                 ) : (

@@ -16,6 +16,15 @@ html {
   text-size-adjust: 100%;
 }
 
+/* In-page anchors (the nav, "See every project", "On this page") glide
+   there; script-driven jumps that must be instant (a new page, "Back")
+   pass behavior: 'instant'. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 /* Anchored sections and cards stop below the sticky nav (height measured in SiteNav). */
 [id] {
   scroll-margin-top: calc(var(--nav-height) + var(--space-4));

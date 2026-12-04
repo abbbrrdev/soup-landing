@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { DecorPicture } from '../../components/DecorPicture';
 import { CatalogLink } from '../../components/LinkCatalog';
+import { LinkIcon } from '../../components/LinkIcon';
 import { SafeText } from '../../components/SafeText';
 import { ScrambleLabel } from '../../components/ScrambleLabel';
 import type { Company, Project } from '../../data/types';
@@ -76,6 +77,7 @@ export function StartCta({ company, projects }: StartCtaProps) {
             </h2>
             {mailto ? (
               <a className={styles.email} href={mailto}>
+                <LinkIcon name="mail" inline />
                 <SafeText>{company.contactEmail}</SafeText>
               </a>
             ) : (

@@ -103,10 +103,17 @@
   text-decoration: none;
   text-transform: lowercase;
   white-space: nowrap;
+  max-inline-size: 14rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  min-width: 0;
+}
+
+.linkText {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-inline-size: 14rem;
-  display: block;
 }
 
 .links a:hover {

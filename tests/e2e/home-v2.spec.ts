@@ -40,19 +40,22 @@ for (const dataset of DATASETS) {
           expect(names.some((n) => squash(title).startsWith(n))).toBe(true);
         }
 
-        // Map: picking another node changes the panel.
-        const nodes = page.locator('ul[aria-label="Projects on the map"] button');
-        await expect(nodes).toHaveCount(raw.length);
+        // Projects stack: one card per project; picking another one changes the panel.
+        const map = page.locator('section[aria-labelledby="map-title"]');
+        const cards = map.locator('ul[aria-label="Projects"] > li > button');
+        await expect(cards).toHaveCount(raw.length);
         if (raw.length > 1) {
-          const panel = page.locator('[aria-live="polite"] h3');
-          const before = await panel.textContent();
-          const pressed = await nodes.evaluateAll((els) =>
-            els.map((e) => e.getAttribute('aria-pressed')),
+          const name = map.locator('#stack-panel h3');
+          const before = await name.textContent();
+          const attr = width >= 768 ? 'aria-selected' : 'aria-expanded';
+          const states = await cards.evaluateAll(
+            (els, a) => els.map((e) => e.getAttribute(a)),
+            attr,
           );
-          const other = nodes.nth(pressed.indexOf('false'));
+          const other = cards.nth(states.indexOf('false'));
           await other.click();
-          await expect(other).toHaveAttribute('aria-pressed', 'true');
-          expect(await panel.textContent()).not.toBe(before);
+          await expect(other).toHaveAttribute(attr, 'true');
+          expect(await name.textContent()).not.toBe(before);
         }
 
         // Nowhere a javascript:/data: link; every external link opens safely.
@@ -74,9 +77,10 @@ for (const dataset of DATASETS) {
         const installs = raw.filter(hasInstall).length;
         if (hasCta)
           await expect(page.locator('#cta-title')).toContainText('Start with one command.');
-        await expect(page.locator('[role="tab"]')).toHaveCount(installs > 1 ? installs : 0);
+        const cta = page.locator('section[aria-labelledby="cta-title"]');
+        await expect(cta.locator('[role="tab"]')).toHaveCount(installs > 1 ? installs : 0);
         if (installs > 1) {
-          const tabs = page.locator('[role="tab"]');
+          const tabs = cta.locator('[role="tab"]');
           // Arrow keys move from the selected tab to the next one, wrapping around.
           const selected = await tabs.evaluateAll((els) =>
             els.findIndex((e) => e.getAttribute('aria-selected') === 'true'),
@@ -112,16 +116,18 @@ for (const dataset of DATASETS) {
         // out of the way over the hero; the last entry active at the very end.
         if (width >= 1280) {
           const index = page.locator('nav[aria-label="On this page"]');
-          await page.evaluate(() => window.scrollTo(0, 0));
+          await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
           await expect(index).toBeHidden();
           const labels = await page
             .locator('main [data-index]')
             .evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.index));
           await expect(index.locator('button')).toHaveCount(labels.length);
-          await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+          await page.evaluate(() =>
+            window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }),
+          );
           await expect(index).toBeVisible();
           await expect(index.locator('button').last()).toHaveAttribute('aria-current', 'true');
-          await page.evaluate(() => window.scrollTo(0, 0));
+          await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         }
 
         // Status line on wide screens only; footer closing line.

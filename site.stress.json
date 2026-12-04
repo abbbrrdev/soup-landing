@@ -628,7 +628,7 @@
         "Train"
       ],
       "license": null,
-      "install": "pip install acme-01",
+      "install": "pip install \"acme-01[train,eval,serve,quantize,distill,export,benchmarks]\" --extra-index-url https://download.example.org/whl/nightly/cu124/a-really-long-path-segment --upgrade --no-cache-dir",
       "links": [
         {
           "kind": "video",

@@ -1,24 +1,36 @@
-/* Dark "details" panel; same colours in both themes (see --panel-* tokens). */
+/* The picked project: paper, ink and the colour of its status (both themes
+   follow the status tokens). */
 .details {
+  --tone: var(--status-other-dot);
+  --tone-ink: var(--status-other-fg);
+  --tone-bg: var(--color-surface-sunken);
   flex: 1;
   display: flex;
-  padding: clamp(var(--space-5), 2.5vw, var(--space-6));
-  background: var(--panel-dark);
-  color: var(--panel-ink);
-  border-radius: var(--radius-md);
-  min-width: 0;
-  --color-ink: var(--panel-ink);
-  --color-ink-soft: var(--panel-ink-soft);
-  --color-focus: var(--panel-ink);
-}
-
-.body {
-  display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: var(--space-4);
+  gap: var(--space-5);
   inline-size: 100%;
   min-width: 0;
+}
+
+.details[data-status='released'] {
+  --tone: var(--status-released-dot);
+  --tone-ink: var(--status-released-fg);
+  --tone-bg: var(--status-released-bg);
+}
+.details[data-status='beta'] {
+  --tone: var(--status-beta-dot);
+  --tone-ink: var(--status-beta-fg);
+  --tone-bg: var(--status-beta-bg);
+}
+.details[data-status='in_development'] {
+  --tone: var(--status-in_development-dot);
+  --tone-ink: var(--status-in_development-fg);
+  --tone-bg: var(--status-in_development-bg);
+}
+.details[data-status='archived'] {
+  --tone: var(--status-archived-dot);
+  --tone-ink: var(--status-archived-fg);
+  --tone-bg: var(--status-archived-bg);
 }
 
 /* A newly picked project; the first one has no entrance of its own. */
@@ -33,98 +45,290 @@
   }
 }
 
-.label {
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--panel-ink-soft);
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.icon {
+  flex: none;
+  inline-size: clamp(3.5rem, 6vw, 4.75rem);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
 }
 
 .name {
-  font-size: var(--fs-h3);
+  font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem);
   font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
   overflow-wrap: anywhere;
 }
 
-.status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--fs-small);
-  min-width: 0;
+.tagline {
+  font-size: var(--fs-lead);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--tone-ink);
+  overflow-wrap: anywhere;
 }
 
 .note {
-  color: var(--panel-ink-soft);
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  color: var(--color-ink-soft);
   overflow-wrap: anywhere;
+}
+
+.parent {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* "How it works": a dashed frame on a wash of the status colour. */
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 5px;
+  padding: var(--space-4) var(--space-5);
+  border: 1px dashed var(--tone);
+  background: color-mix(in srgb, var(--tone-bg) 45%, var(--color-surface));
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--tone-bg) 60%, transparent);
   min-width: 0;
 }
 
-.dot {
-  flex: none;
-  inline-size: 0.625rem;
-  block-size: 0.625rem;
-  border-radius: 2px;
-  background: var(--panel-ink);
+.boxTitle {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tone-ink);
 }
 
-[data-status='released'] > .dot {
-  background: #4fd88a;
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
+  gap: var(--space-4) var(--space-3);
+  margin: 0;
+  min-width: 0;
 }
-[data-status='beta'] > .dot {
-  background: #f2bd4b;
+
+.number {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  container-type: inline-size;
 }
-[data-status='in_development'] > .dot {
-  background: #7fa4f2;
+
+/* One size for all, so the longest value (--chars) fits its cell on one line. */
+.value {
+  font-size: clamp(1.25rem, calc(100cqi / (var(--chars, 4) * 0.62)), 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  white-space: nowrap;
+  color: var(--tone-ink);
+  min-width: 0;
 }
-[data-status='archived'] > .dot {
-  background: #b3ad9f;
+
+.numbers[data-long] .value {
+  font-size: 1.125rem;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  line-height: 1.4;
+  color: var(--color-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.features {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.feature {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-block-start: 1px solid color-mix(in srgb, var(--tone) 30%, transparent);
+  min-width: 0;
+}
+
+.feature:first-child {
+  border-block-start: 0;
+}
+
+.check {
+  flex: none;
+  font-weight: 700;
+  color: var(--tone-ink);
+}
+
+/* One line each; the whole text is in the row's title and on the project page. */
+.featureLine {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--fs-small);
+}
+
+.featureTitle {
+  font-weight: 600;
+}
+
+.featureText {
+  color: var(--color-ink-soft);
 }
 
 .summary {
-  color: var(--panel-ink);
+  overflow: hidden;
   overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  line-height: 1.5;
 }
 
-.audience {
-  font-size: var(--fs-small);
-  color: var(--panel-ink-soft);
-  overflow-wrap: anywhere;
+.chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-1);
+  min-width: 0;
 }
 
-.key {
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  max-inline-size: 100%;
+}
+
+.arrow {
+  flex: none;
+  color: var(--tone-ink);
+  font-weight: 700;
+}
+
+.stepName {
+  min-width: 0;
+  max-inline-size: 11rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
   font-family: var(--font-mono);
   font-size: var(--fs-label);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--panel-ink);
-  margin-inline-end: var(--space-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.more {
+/* A one-line terminal: always dark, in both themes. */
+.term {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  background: #1b1913;
+  color: #f3eee3;
+  border: 1px solid #2f2b22;
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  min-width: 0;
+}
+
+.sigil {
+  flex: none;
+  color: #a89f8a;
+}
+
+/* One line, scrolling sideways inside the terminal if it must (CommandLine). */
+.command {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-block: var(--space-1);
+}
+
+.command:focus-visible {
+  outline-color: #f3eee3;
+}
+
+/* Phones: a smaller (never under 12px) font shows more of the command. */
+@media (max-width: 767px) {
+  .term {
+    gap: var(--space-2);
+    font-size: 12px;
+  }
+}
+
+.term button {
+  flex: none;
+  background: #f3eee3;
+  color: #1b1913;
+  border-color: #f3eee3;
+}
+
+.moreCommands {
+  align-self: flex-start;
+  margin-block-start: calc(-1 * var(--space-2));
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  color: var(--color-ink);
+}
+
+.open {
   align-self: flex-start;
   display: inline-flex;
-  gap: var(--space-2);
-  padding-block: var(--space-2);
-  padding-inline: var(--space-4);
-  border-radius: var(--radius-pill);
-  background: var(--panel-ink);
-  color: var(--panel-dark);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border: 1.5px solid var(--color-ink);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
   font-size: var(--fs-small);
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
+  transition:
+    background-color var(--motion-fast) var(--ease-standard),
+    color var(--motion-fast) var(--ease-standard);
 }
 
-.more:hover {
-  background: #fff;
+.open:hover {
+  background: var(--color-ink);
+  color: var(--color-bg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .body {
+  .swap {
     animation: none;
   }
+}
+
+:global(.fx-lite) .swap {
+  animation: none;
 }

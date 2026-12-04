@@ -189,7 +189,7 @@ async function flicker(page: Page, browserName: string, isMobile: boolean): Prom
             let left = total;
             const step = () => {
               const d = Math.min(left, Math.max(4, v));
-              window.scrollBy(0, d);
+              window.scrollBy({ top: d, behavior: 'instant' });
               left -= d;
               v *= 0.9;
               if (left > 1 && v > 2) requestAnimationFrame(step);

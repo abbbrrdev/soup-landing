@@ -20,8 +20,10 @@
     "fit:scene": "python3 scripts/fit-scene-patches.py"
   },
   "dependencies": {
+    "lucide": "^1.87.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "simple-icons": "^16.39.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.14.0",

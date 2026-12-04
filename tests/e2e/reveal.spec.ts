@@ -103,10 +103,10 @@ test('a reload in the middle of the page, then scrolling: nothing seen is hidden
   test.setTimeout(60_000);
   await page.goto(`${baseUrl(site)}/`, { waitUntil: 'networkidle' });
   // Scrolled without the input the reveal waits for (a scrollbar drag, a restored position).
-  await page.evaluate(() => window.scrollTo(0, 2400));
+  await page.evaluate(() => window.scrollTo({ top: 2400, behavior: 'instant' }));
   await page.waitForTimeout(600);
   // Back up a screen, still without input: the blocks seen just now are below the viewport.
-  await page.evaluate(() => window.scrollBy(0, -window.innerHeight));
+  await page.evaluate(() => window.scrollBy({ top: -window.innerHeight, behavior: 'instant' }));
   await page.waitForTimeout(400);
   const size = page.viewportSize()!;
   await page.mouse.move(size.width / 2, size.height / 2);

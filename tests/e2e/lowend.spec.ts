@@ -203,7 +203,7 @@ test('lite mode: nothing hidden, the name in CSS dots, no leaves or fireflies', 
   await expect(dotName.locator('canvas')).toBeHidden();
   await expect(dotName.locator('span').first()).toBeVisible();
 
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await page.waitForTimeout(2500);
   const moving = await page.evaluate(
     () =>

@@ -18,252 +18,516 @@
   min-width: 0;
 }
 
-.side {
-  display: flex;
-  min-width: 0;
+@media (min-width: 768px) {
+  .panel {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
 }
 
 @media (min-width: 1024px) {
   .panel {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    align-items: center;
-  }
-
-  /* A long grid of nodes: the panel follows the reader down instead of
-     floating in the middle of an empty column. */
-  .panel[data-mode='grid'] {
-    align-items: start;
-  }
-
-  .panel[data-mode='grid'] .side {
-    position: sticky;
-    top: calc(var(--nav-height) + 16px);
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   }
 }
 
-.map {
-  position: relative;
+/* ---------- the list (and, on wide screens, the stack beside it) ---------- */
+
+.listWrap {
   min-width: 0;
 }
 
-.center {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  max-inline-size: 16rem;
-  margin-inline: auto;
-  text-align: center;
+.rows {
+  display: grid;
+  gap: var(--space-3);
   min-width: 0;
 }
 
-/* The shanyrak (or, without the picture, a thin circle): the company itself. */
-.ring {
-  display: block;
-  inline-size: clamp(5.5rem, 12vw, 8rem);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid var(--color-border-strong);
-  background: var(--color-bg);
-  overflow: hidden;
-}
-
-.shanyrak {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-}
-
-.centerName {
-  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-  max-inline-size: 100%;
-}
-
-.nodes {
+.row {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  /* Status colours for the leader line and the picked card. */
+  --tone: var(--status-other-dot);
+  --tone-ink: var(--status-other-fg);
+  --tone-bg: var(--color-surface-sunken);
+}
+
+.row[data-status='released'] {
+  --tone: var(--status-released-dot);
+  --tone-ink: var(--status-released-fg);
+  --tone-bg: var(--status-released-bg);
+}
+.row[data-status='beta'] {
+  --tone: var(--status-beta-dot);
+  --tone-ink: var(--status-beta-fg);
+  --tone-bg: var(--status-beta-bg);
+}
+.row[data-status='in_development'] {
+  --tone: var(--status-in_development-dot);
+  --tone-ink: var(--status-in_development-fg);
+  --tone-bg: var(--status-in_development-bg);
+}
+.row[data-status='archived'] {
+  --tone: var(--status-archived-dot);
+  --tone-ink: var(--status-archived-fg);
+  --tone-bg: var(--status-archived-bg);
+}
+
+/* Many projects: a compact grid of cards (name and status colour); the
+   picked one opens on phones across the whole row. */
+.panel[data-many] .rows {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
   gap: var(--space-2);
-  margin-block-start: var(--space-5);
-  min-width: 0;
 }
 
-/* A dashed stem from the company down to its projects (grid layout). */
-.nodes::before {
-  content: '';
-  position: absolute;
-  inset-inline-start: 50%;
-  top: calc(-1 * var(--space-5));
-  block-size: var(--space-5);
-  border-inline-start: 1px dashed var(--color-border-strong);
+.panel[data-many] .card {
+  gap: 0;
+  padding: var(--space-2) var(--space-3);
 }
 
-.item {
-  min-width: 0;
+.panel[data-many] .cardBadge,
+.panel[data-many] .what,
+.panel[data-many] .who {
+  display: none;
 }
 
-.node {
+.panel[data-many] .cardName {
+  font-size: var(--fs-small);
+}
+
+.panel[data-many] .row:has(.inline) {
+  grid-column: 1 / -1;
+}
+
+.window {
+  display: none;
+}
+
+/* The stack column: only where there is room for it. */
+.stackCell {
+  display: none;
+}
+
+/* ---------- cards ---------- */
+
+.card {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   gap: var(--space-2);
   inline-size: 100%;
   min-width: 0;
-  padding-block: var(--space-2);
-  padding-inline: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   background: var(--color-surface);
   border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   font: inherit;
-  font-size: var(--fs-small);
-  font-weight: 500;
   color: var(--color-ink);
   text-align: start;
   cursor: pointer;
   transition:
-    transform var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard),
     background-color var(--motion-fast) var(--ease-standard),
-    border-color var(--motion-fast) var(--ease-standard);
+    box-shadow var(--motion-fast) var(--ease-standard);
 }
 
-.node:hover {
+.card:hover {
   border-color: var(--color-ink);
 }
 
-.node[aria-pressed='true'] {
-  background: var(--panel-dark);
-  border-color: var(--panel-dark);
-  color: var(--panel-ink);
+.row[data-selected] .card {
+  border-color: var(--tone-ink);
+  background: color-mix(in srgb, var(--tone-bg) 55%, var(--color-surface));
+  box-shadow:
+    inset 4px 0 0 var(--tone),
+    0 0 0 3px color-mix(in srgb, var(--tone-bg) 80%, transparent);
 }
 
-.item[data-child] .node {
-  border-style: dashed;
-}
-
-.dot {
-  flex: none;
-  inline-size: 0.625rem;
-  block-size: 0.625rem;
-  border-radius: 2px;
-  background: var(--status-other-dot);
-}
-
-[data-status='released'] > .dot {
-  background: var(--status-released-dot);
-}
-[data-status='beta'] > .dot {
-  background: var(--status-beta-dot);
-}
-[data-status='in_development'] > .dot {
-  background: var(--status-in_development-dot);
-}
-[data-status='archived'] > .dot {
-  background: var(--status-archived-dot);
-}
-[data-status='other'] > .dot {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px currentColor;
-}
-
-/* Long names are cut on the map only; the full name is in the title, the panel and below. */
-.nodeName {
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   min-width: 0;
+}
+
+.mini {
+  flex: none;
+  inline-size: 1.75rem;
+}
+
+.cardName {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
   overflow: hidden;
+  overflow-wrap: anywhere;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
-  line-height: 1.3;
 }
 
-.lines {
-  display: none;
+.go {
+  flex: none;
+  color: var(--color-ink-soft);
+  transition: transform var(--motion-fast) var(--ease-standard);
 }
 
-@media (min-width: 640px) {
-  .map[data-mode='ring'] {
-    aspect-ratio: 5 / 4;
-    inline-size: 100%;
-    max-inline-size: 40rem;
-    margin-inline: auto;
+.card:hover .go,
+.row[data-selected] .go {
+  color: var(--tone-ink);
+  transform: translateX(2px);
+}
+
+.cardBadge {
+  display: flex;
+  min-width: 0;
+}
+
+.what,
+.who {
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  line-height: 1.35;
+}
+
+.what {
+  font-size: var(--fs-small);
+  color: var(--color-ink);
+}
+
+.who {
+  font-size: var(--fs-small);
+  color: var(--color-ink-soft);
+}
+
+.key {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+
+/* Phones: the picked card's panel unfolds right under it, smoothly by
+   height (0fr → 1fr), its content rising in; the one it replaces folds away
+   at the same time (CompanyMap keeps it until then: FOLD_MS). */
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  min-width: 0;
+  transition: grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fold[data-open] {
+  grid-template-rows: 1fr;
+}
+
+.foldInner {
+  min-block-size: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.fold[data-open] .inline {
+  animation: fold-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.closing {
+  animation: fold-out 200ms ease-out both;
+}
+
+@keyframes fold-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes fold-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.inline {
+  margin-block-start: var(--space-2);
+  padding: var(--space-4);
+  border: 1px dashed var(--tone);
+  background: var(--color-surface);
+  min-width: 0;
+}
+
+/* ---------- the side panel ---------- */
+
+.side {
+  display: flex;
+  min-width: 0;
+  padding-block: var(--space-2);
+}
+
+@media (min-width: 768px) {
+  .side {
+    padding-inline-start: var(--space-6);
+    border-inline-start: 1px dashed var(--color-border-strong);
+    min-block-size: 100%;
+  }
+}
+
+/* ---------- the stack (≥ 1024px) ---------- */
+
+@media (min-width: 1024px) {
+  /* Dotted paper behind the stack and the cards, like a drafting sheet. */
+  .listWrap {
+    background-image: radial-gradient(circle, var(--color-border-strong) 1px, transparent 1.4px);
+    background-size: 20px 20px;
+    background-position: 10px 10px;
   }
 
-  .map[data-mode='ring'] .lines {
+  /* Equal rows, so the plates sit at an even pitch (a long list keeps natural heights). */
+  .panel:not([data-many]) .rows {
+    grid-auto-rows: 1fr;
+  }
+
+  .rows {
+    padding-block: var(--space-7);
+    padding-inline-end: var(--space-2);
+  }
+
+  .panel:not([data-many]) .row {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+    column-gap: var(--space-7);
+  }
+
+  .panel[data-many] .stackCell {
+    display: none;
+  }
+
+  /* Many: the window of six plates beside the compact grid. */
+  .panel[data-many] .listWrap {
+    display: grid;
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+    column-gap: var(--space-5);
+    align-items: start;
+  }
+
+  .panel[data-many] .rows {
+    padding-block: var(--space-4);
+  }
+
+  .window {
+    position: sticky;
+    top: calc(var(--nav-height) + var(--space-5));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    padding-block: var(--space-4);
+  }
+
+  .more {
+    min-block-size: 1.25rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: 0.06em;
+    color: var(--color-ink-soft);
+  }
+
+  .windowPlates {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    inline-size: 100%;
+    padding-block: var(--space-3);
+  }
+
+  /* Plates overlap like a stack: each slot is shorter than its plate. */
+  .windowSlot {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    inline-size: 100%;
+    block-size: 4.25rem;
+  }
+
+  .windowPlate {
+    inline-size: 82%;
+    flex: none;
+    transition: transform var(--motion-base) var(--ease-standard);
+  }
+
+  .windowSlot[data-child] .windowPlate {
+    inline-size: 66%;
+  }
+
+  .windowSlot[data-selected] .windowPlate {
+    transform: translateY(-8px);
+  }
+
+  .panel[data-many] .mini {
     display: block;
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    overflow: visible;
   }
 
-  .line,
-  .childLine {
-    fill: none;
-    stroke: var(--color-ink-muted);
-    stroke-opacity: 0.5;
-    stroke-width: 1.5;
-    stroke-dasharray: 5 5;
-    transition: stroke-opacity var(--motion-base) var(--ease-standard);
+  .stackCell {
+    --plate-w: min(94%, 19rem);
+    --lift: 10px;
+    display: block;
+    position: relative;
+    min-width: 0;
+    pointer-events: none;
   }
 
-  .childLine {
-    stroke-dasharray: 2 4;
+  /* Only one project: a single, larger plate. */
+  .panel[data-single] .stackCell {
+    --plate-w: min(94%, 21rem);
+    min-block-size: 9rem;
   }
 
-  .line[data-active],
-  .childLine[data-active] {
-    stroke: var(--color-accent);
-    stroke-opacity: 1;
-  }
-
-  .map[data-mode='ring'] .center {
+  .plate {
     position: absolute;
     left: 50%;
     top: 50%;
-    transform: translate(-50%, -50%);
-    max-inline-size: 30%;
-    z-index: 1;
+    inline-size: var(--plate-w);
+    /* The top face's centre (43% down the drawing) sits on the row's middle. */
+    transform: translate(-50%, -43.3%);
+    transition: transform var(--motion-base) var(--ease-standard);
   }
 
-  .map[data-mode='ring'] .nodes {
+  .row[data-selected] .plate {
+    transform: translate(-50%, calc(-43.3% - var(--lift)));
+  }
+
+  /* A child stands on its parent: a smaller plate tied to the one below. */
+  .row[data-child] .plate {
+    inline-size: calc(var(--plate-w) * 0.8);
+  }
+
+  .stem {
     position: absolute;
-    inset: 0;
-    display: block;
-    margin: 0;
+    left: 50%;
+    top: 50%;
+    block-size: calc(100% + var(--space-3));
+    border-inline-start: 1.5px dashed var(--tone);
+    opacity: 0.7;
   }
 
-  .map[data-mode='ring'] .nodes::before {
-    content: none;
-  }
-
-  /* Physical left/top: positions come from geometry, not text direction. */
-  .map[data-mode='ring'] .item {
+  /* From the plate's right corner to its card. Physical sides: geometry. */
+  .leader {
     position: absolute;
-    left: var(--x);
-    top: var(--y);
-    inline-size: max-content;
-    max-inline-size: var(--node-max);
-    transform: translate(-50%, -50%);
-    z-index: 2;
+    top: 50%;
+    left: calc(50% + var(--plate-w) / 2);
+    right: calc(-1 * var(--space-7));
+    border-block-start: 1px dashed var(--tone);
+    opacity: 0.55;
+    transition: opacity var(--motion-base) var(--ease-standard);
   }
 
-  .map[data-mode='ring'] .node {
-    inline-size: max-content;
-    max-inline-size: 100%;
+  .row[data-child] .leader {
+    left: calc(50% + var(--plate-w) * 0.4);
   }
 
-  .map[data-mode='ring'] .nodeName {
-    display: block;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+  .row[data-selected] .leader {
+    top: calc(50% - var(--lift));
+    border-block-start: 1.5px solid var(--tone-ink);
+    opacity: 1;
   }
 
-  .map[data-mode='ring'] .node:hover {
-    transform: translateY(-2px);
+  /* The stack already shows each plate. */
+  .mini {
+    display: none;
   }
+
+  /* A plate is clickable on its drawing only (the cell around it lets
+     clicks through), like its card; hovering either lights up both. */
+  .plateHit :global(polygon),
+  .windowSlot :global(polygon) {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .windowSlot {
+    pointer-events: none;
+  }
+
+  .row:has(.plateHit:hover) .card {
+    border-color: var(--color-ink);
+  }
+
+  .row:not([data-selected]):has(.card:hover) .plate,
+  .row:not([data-selected]):has(.plateHit:hover) .plate {
+    transform: translate(-50%, calc(-43.3% - var(--lift) / 2));
+  }
+
+  .row:has(.card:hover) .leader,
+  .row:has(.plateHit:hover) .leader {
+    opacity: 1;
+  }
+
+  .row:not([data-selected]):has(.card:hover) .plate :global(polygon),
+  .row:not([data-selected]):has(.plateHit:hover) .plate :global(polygon),
+  .windowSlot:not([data-selected])[data-hover] :global(polygon) {
+    stroke-dasharray: none;
+  }
+
+  .row[data-hover] .card {
+    border-color: var(--color-ink);
+  }
+
+  .windowSlot:not([data-selected])[data-hover] .windowPlate {
+    transform: translateY(-4px);
+  }
+
+  .more[data-more] {
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 3px;
+  }
+
+  .more[data-more]:hover {
+    color: var(--color-ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold,
+  .plate,
+  .windowPlate,
+  .leader,
+  .go,
+  .card {
+    transition: none;
+  }
+}
+
+:global(.fx-lite) .fold,
+:global(.fx-lite) .plate,
+:global(.fx-lite) .windowPlate,
+:global(.fx-lite) .leader,
+:global(.fx-lite) .go,
+:global(.fx-lite) .card {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold[data-open] .inline,
+  .closing {
+    animation: none;
+  }
+}
+
+:global(.fx-lite) .fold[data-open] .inline,
+:global(.fx-lite) .closing {
+  animation: none;
 }

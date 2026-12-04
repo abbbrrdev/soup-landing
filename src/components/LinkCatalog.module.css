@@ -64,6 +64,17 @@ a.row:hover {
   background: var(--cat-hover);
 }
 
+.icon {
+  align-self: flex-start;
+  margin-block-start: 0.2em;
+  font-size: var(--fs-small);
+  color: var(--cat-soft);
+}
+
+a.row:hover .icon {
+  color: var(--cat-ink);
+}
+
 .text {
   display: flex;
   flex-direction: column;

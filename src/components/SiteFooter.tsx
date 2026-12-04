@@ -6,6 +6,7 @@ import { scrollToTop } from '../lib/scrollToTop';
 import { useLoadWhenNear } from '../lib/useLoadWhenNear';
 import { usePauseOffscreen } from '../lib/usePauseOffscreen';
 
+import { LinkIcon } from './LinkIcon';
 import { LinkList } from './LinkList';
 import { SafeText } from './SafeText';
 
@@ -39,6 +40,7 @@ export function SiteFooter({ site }: SiteFooterProps) {
         {company.contactEmail ? (
           mailto ? (
             <a className={styles.email} href={mailto}>
+              <LinkIcon name="mail" inline />
               <SafeText>{company.contactEmail}</SafeText>
             </a>
           ) : (

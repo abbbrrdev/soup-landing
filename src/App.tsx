@@ -7,6 +7,7 @@ import { SkipLink } from './components/SkipLink';
 import { type LoadResult, loadSite } from './data/loadSite';
 import { findProjectById } from './data/normalize';
 import { afterFirstScreen } from './lib/afterFirstScreen';
+import { focusSection } from './lib/focusSection';
 import { beginFpsCheck } from './lib/fx/liteMode';
 import { introWanted } from './lib/intro';
 import { useMediaQuery } from './lib/useMediaQuery';
@@ -91,12 +92,13 @@ export function App() {
       const target = document.getElementById(route.anchor);
       if (target) {
         const smooth = !isFirst && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
-        if (!isFirst) target.focus({ preventScroll: true });
+        target.scrollIntoView({ behavior: smooth ? 'smooth' : 'instant', block: 'start' });
+        if (!isFirst) focusSection(target);
       }
       return;
     }
-    window.scrollTo(0, 0);
+    // A new page opens at its top at once (the html's smooth scrolling is for anchors).
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     if (!isFirst) document.getElementById('page-title')?.focus();
   }, [route, loaded]);
 

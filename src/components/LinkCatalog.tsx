@@ -1,7 +1,9 @@
 import { type CatalogColumn, type CatalogEntry, linkCaption } from '../lib/home/linkCatalog';
+import { linkIcon } from '../lib/linkIcon';
 import { kindLabel } from '../lib/linkKinds';
 import { safeUrl } from '../lib/safeUrl';
 
+import { LinkIcon } from './LinkIcon';
 import { SafeText } from './SafeText';
 
 import styles from './LinkCatalog.module.css';
@@ -78,12 +80,14 @@ export function CatalogLink({ entry }: { entry: CatalogEntry }) {
   }
   const internal = isInternal(href);
   const opensTab = !href.startsWith('mailto:') && !internal;
+  const icon = href.startsWith('#') ? undefined : linkIcon(link.url, link.kind);
   return (
     <a
       className={styles.row}
       href={href}
       {...(opensTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
     >
+      {icon ? <LinkIcon name={icon} className={styles.icon} /> : null}
       {text}
       <span className={styles.arrow} aria-hidden="true">
         {internal ? '→' : '↗'}

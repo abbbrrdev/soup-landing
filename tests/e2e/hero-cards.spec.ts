@@ -85,3 +85,28 @@ for (const dataset of DATASETS) {
     });
   }
 }
+
+// Wide screens: the stack stands on the roof but never past the right edge
+// (24px clear), the turned cards included, long names too.
+for (const name of ['site', 'stress']) {
+  const dataset = DATASETS.find((d) => d.name === name)!;
+  for (const [width, height] of [
+    [1024, 768],
+    [1440, 900],
+    [1920, 1080],
+    [2256, 1652],
+    [2560, 1440],
+  ] as const) {
+    test(`hero cards stay inside the screen (${name}, ${width}×${height})`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(`${baseUrl(dataset)}/`, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(300);
+      const cards = await visibleCards(page);
+      expect(cards.length).toBeGreaterThan(0);
+      for (const card of cards) {
+        expect(card.x).toBeGreaterThanOrEqual(0);
+        expect(card.x + card.width).toBeLessThanOrEqual(width - 24 + 0.5);
+      }
+    });
+  }
+}

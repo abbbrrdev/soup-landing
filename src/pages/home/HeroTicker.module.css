@@ -19,7 +19,16 @@
     var(--frame-zoom, 1) * var(--frame-h, 56.28cqi) * (100 - var(--roof-y)) / 100 + var(--gap)
   );
   inline-size: var(--stack-w);
-  left: calc(var(--frame-zoom, 1) * var(--roof-x) * 1cqi - var(--stack-w) / 2);
+  /* Centred on the roof, but its layout box ends 24px + 4cqi (room for the
+     turn, which brings the right edge closer) before the right edge;
+     --nudge (HeroTicker) corrects the rest, measured on the drawn box. */
+  left: calc(
+    min(
+        var(--frame-zoom, 1) * var(--roof-x) * 1cqi - var(--stack-w) / 2,
+        100cqi - var(--stack-w) - 24px - 4cqi
+      ) +
+      var(--nudge, 0px)
+  );
   pointer-events: none;
 }
 
@@ -31,9 +40,12 @@
     --gap: 0.5rem;
     --stack-w: min(54cqi, 100cqi - 2 * var(--gutter));
     /* The turn brings the right edge closer (larger): keep 4cqi spare for it. */
-    left: min(
-      var(--roof-x) * 1cqi - var(--stack-w) / 2,
-      100cqi - var(--stack-w) - var(--gutter) - 4cqi
+    left: calc(
+      min(
+          var(--roof-x) * 1cqi - var(--stack-w) / 2,
+          100cqi - var(--stack-w) - var(--gutter) - 4cqi
+        ) +
+        var(--nudge, 0px)
     );
   }
 }

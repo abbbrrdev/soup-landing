@@ -2,9 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { Site } from '../data/types';
 import { companySlug } from '../lib/home/footer';
+import { linkIcon } from '../lib/linkIcon';
 import { kindLabel } from '../lib/linkKinds';
 import { safeUrl } from '../lib/safeUrl';
 import type { Route } from '../routing/routes';
+
+import { LinkIcon } from './LinkIcon';
 
 import styles from './StatusBar.module.css';
 
@@ -129,14 +132,16 @@ function StatusBar({ site, route }: StatusBarProps) {
           {links.map(({ link, href }, i) => (
             <li key={i}>
               <a href={href} target="_blank" rel="noopener noreferrer" dir="auto">
-                {link.label ?? kindLabel(link.kind)}
+                <LinkIcon name={linkIcon(href, link.kind) ?? 'link'} />
+                <span className={styles.linkText}>{link.label ?? kindLabel(link.kind)}</span>
               </a>
             </li>
           ))}
           {mailto ? (
             <li>
               <a href={mailto} dir="auto">
-                {company.contactEmail}
+                <LinkIcon name="mail" />
+                <span className={styles.linkText}>{company.contactEmail}</span>
               </a>
             </li>
           ) : null}

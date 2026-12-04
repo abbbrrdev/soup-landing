@@ -42,7 +42,7 @@ async function scrollTo(page: Page, selector: string): Promise<number> {
     const el = document.querySelector(sel);
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo(0, Math.max(0, top - window.innerHeight * 0.3));
+    window.scrollTo({ top: Math.max(0, top - window.innerHeight * 0.3), behavior: 'instant' });
   }, selector);
   await scrollInput(page, 1);
   await page.waitForTimeout(400);

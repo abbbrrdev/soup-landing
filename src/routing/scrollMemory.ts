@@ -265,7 +265,7 @@ export function settleScroll(
     jump(top());
     const el = focus();
     if (!el) return;
-    if (!inView(el)) el.scrollIntoView({ block: 'center' });
+    if (!inView(el)) el.scrollIntoView({ block: 'center', behavior: 'instant' });
     el.focus({ preventScroll: true });
   };
   const stop = () => finish(true);

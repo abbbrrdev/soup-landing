@@ -1,0 +1,13 @@
+.icon {
+  flex: none;
+  display: inline-block;
+  inline-size: 1em;
+  block-size: 1em;
+  vertical-align: -0.125em;
+  overflow: visible;
+}
+
+/* In running text (an e-mail address): a little room before the words. */
+.inline {
+  margin-inline-end: 0.4em;
+}

@@ -31,7 +31,10 @@ test.describe('feature explorer', () => {
     // Plain scrolling through the section moves the active feature.
     await section.evaluate((el: HTMLElement) => {
       const top = el.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo(0, top + (el.offsetHeight - window.innerHeight) * 0.55);
+      window.scrollTo({
+        top: top + (el.offsetHeight - window.innerHeight) * 0.55,
+        behavior: 'instant',
+      });
     });
     await expect(picks.first()).not.toHaveAttribute('aria-current', 'step');
 

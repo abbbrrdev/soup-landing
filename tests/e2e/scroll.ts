@@ -10,7 +10,7 @@ export async function scrollInput(page: Page, dy: number): Promise<void> {
   } catch {
     await page.evaluate((d) => {
       window.dispatchEvent(new Event('touchmove'));
-      window.scrollBy(0, d);
+      window.scrollBy({ top: d, behavior: 'instant' });
     }, dy);
   }
 }

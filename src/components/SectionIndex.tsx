@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { focusSection } from '../lib/focusSection';
 import type { Route } from '../routing/routes';
 
 import styles from './SectionIndex.module.css';
@@ -119,7 +120,8 @@ export default function SectionIndex({ route }: SectionIndexProps) {
 
   const go = (el: HTMLElement) => {
     const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    el.scrollIntoView({ behavior: smooth ? 'smooth' : 'instant', block: 'start' });
+    focusSection(el);
   };
 
   return (

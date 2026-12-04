@@ -1,7 +1,9 @@
 import type { SiteLink } from '../data/types';
+import { linkIcon } from '../lib/linkIcon';
 import { kindLabel } from '../lib/linkKinds';
 import { safeUrl } from '../lib/safeUrl';
 
+import { LinkIcon } from './LinkIcon';
 import { SafeText } from './SafeText';
 
 import styles from './LinkList.module.css';
@@ -28,6 +30,7 @@ export function SafeLink({ link }: { link: SiteLink }) {
   const href = safeUrl(link.url);
   const text = link.label ?? kindLabel(link.kind);
   const isMailto = href?.startsWith('mailto:');
+  const icon = linkIcon(link.url, link.kind);
 
   if (!href) {
     return (
@@ -43,7 +46,8 @@ export function SafeLink({ link }: { link: SiteLink }) {
       href={href}
       {...(isMailto ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
     >
-      <SafeText>{text}</SafeText>
+      {icon ? <LinkIcon name={icon} /> : null}
+      <SafeText className={styles.text}>{text}</SafeText>
     </a>
   );
 }

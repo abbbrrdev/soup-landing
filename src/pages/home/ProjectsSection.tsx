@@ -10,6 +10,7 @@ import {
   NO_FILTERS,
   type ProjectFilters as Filters,
 } from '../../lib/filterProjects';
+import { focusSection } from '../../lib/focusSection';
 import { groupAnchorId, groupProjects } from '../../lib/groupProjects';
 import { safeDecode } from '../../lib/safeDecode';
 
@@ -55,7 +56,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
     setPendingAnchor(undefined);
     if (!target) return;
     target.scrollIntoView({ block: 'start' });
-    target.focus({ preventScroll: true });
+    focusSection(target);
   }, [pendingAnchor]);
 
   return (

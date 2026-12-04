@@ -31,6 +31,8 @@ const VISIBLE = 3;
 const STEP_MS = 2500;
 /** How long a card takes to leave; then it is parked below the stack, unseen. */
 const LEAVE_MS = 700;
+/** The stack keeps at least this far from the right edge of the screen. */
+const EDGE_PX = 24;
 
 const STATUS_WORDS: Record<string, string> = {
   released: 'Ready to use',
@@ -90,6 +92,39 @@ export function HeroTicker({ projects }: HeroTickerProps) {
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
       observer?.disconnect();
+    };
+  }, []);
+
+  // The stack stands on the roof but never past the right edge of the
+  // screen: its drawn box (turned in 3D, so wider on the right than its
+  // layout box) keeps EDGE_PX clear of it, on any width and in any engine.
+  // The CSS already limits `left`; this corrects what the perspective adds.
+  useEffect(() => {
+    const root = rootRef.current;
+    const stack = ref.current;
+    if (!root || !stack) return;
+    let frame = 0;
+    let nudge = 0;
+    const fit = () => {
+      frame = 0;
+      const r = stack.getBoundingClientRect();
+      if (r.width === 0) return; // phones: the chips instead
+      const limit = document.documentElement.clientWidth - EDGE_PX;
+      // Push left when past the limit; give back what is no longer needed.
+      const next = Math.min(0, Math.round(nudge - (r.right - limit)));
+      if (Math.abs(next - nudge) < 1) return;
+      nudge = next;
+      root.style.setProperty('--nudge', `${nudge}px`);
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(fit);
+    };
+    fit();
+    void document.fonts?.ready.then(schedule);
+    window.addEventListener('resize', schedule);
+    return () => {
+      window.removeEventListener('resize', schedule);
+      if (frame) window.cancelAnimationFrame(frame);
     };
   }, []);
 
